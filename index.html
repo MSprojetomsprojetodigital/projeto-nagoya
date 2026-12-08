@@ -252,16 +252,15 @@ body.claro .tema-btn{background:#e4f0fd}
   </header>
   <div class="topo-fixo">
   <nav id="abas">
-    <button data-aba="territorios">Territórios</button>
+    <button data-aba="territorios">Serviço de Campo / Território</button>
     <button data-aba="relatorio">Relatório de Serviço</button>
-    <button data-aba="assistencia">Assistência</button>
     <button data-aba="anuncios">Anúncios Gerais</button>
     <button data-aba="discurso">Discurso Público</button>
-    <button data-aba="fora">Discursos Fora</button>
     <button data-aba="vida">Vida e Ministério</button>
+    <button data-aba="limpeza">Limpeza do Salão</button>
     <button data-aba="indicadores">Indicadores / Som e Palco</button>
     <button data-aba="zoom">Reunião pelo Zoom</button>
-    <button data-aba="ancioes" class="anc">🔒 Anciãos</button>
+    <button data-aba="ancioes" class="anc">🔒 Admin</button>
   </nav>
   <div id="subbar" class="sub-nav" style="display:none"></div>
   </div>
@@ -381,18 +380,16 @@ if(ls('resetTeste')!=='4'){['aparelhoBloq','errosLogin','idsBloqueados'].forEach
 if(ls('aparelhoBloq')==='1')setTimeout(()=>mostraTrava(true),0);
 document.getElementById('nasc').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 // SÓ NO PROTÓTIPO: entra como Irmão Teste 1 e já libera Anciãos, Assistência e Discursos Fora. Sai antes do site real.
-function entrarTeste(){ls('aparelhoBloq',null);ls('errosLogin',null);mostraTrava(false);ancLiberado=true;asiLiberado=true;foraLiberado=true;
+function entrarTeste(){ls('aparelhoBloq',null);ls('errosLogin',null);mostraTrava(false);ancLiberado=true;papel='anciao';asiLiberado=true;foraLiberado=true;
   document.getElementById('quem').textContent='👤 Irmão Teste 1';mostra('site');abrirAba('territorios',false)}
-function sair(){document.getElementById('senha').value='';ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login')}
+function sair(){document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login')}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
 const prep = t => `<span class="prep" onclick="alert('Aqui abre a Preparação (login de quem prepara) — passo seguinte.')">${t}</span>`;
 const ABAS={
-  territorios:()=>`<div class="terr-aviso" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <span>Territórios — programação de serviço de campo. Se não aparecer abaixo, <a href="${URL_TERRITORIO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</span>
-      <a class="btn" style="padding:6px 12px;font-size:13px;text-decoration:none" href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">🔐 Preparação</a></div>
-     <div class="terr-frame"><iframe src="${URL_TERRITORIO}" title="Territórios" loading="lazy"></iframe></div>`,
+  territorios:()=>`<div class="terr-aviso">Programação do serviço de campo e mapa do território. Se não aparecer abaixo, <a href="${URL_TERRITORIO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>
+     <div class="terr-frame"><iframe src="${URL_TERRITORIO}" title="Serviço de campo e território" loading="lazy"></iframe></div>`,
   relatorio:()=>frameRel('formulario-publicador.html','Relatório de Serviço — enviar o relatório do mês'),
   fora:()=>telaFora(),
   zoom:()=>telaZoomPub(),
@@ -400,15 +397,20 @@ const ABAS={
   anuncios:()=>`<div class="cartao"><h3>Anúncios Gerais</h3><p class="vazio">Cartas, relatório de contas, visita do superintendente, congresso e assembleia — como no quadro atual.</p></div>`,
   discurso:()=>`<div class="cartao"><h3>Discurso Público</h3><p class="vazio">Programação dos discursos (data, presidente, tema, orador, leitor) — como no quadro atual.</p></div>`,
   vida:()=>`<div class="cartao"><h3>Vida e Ministério</h3><p class="vazio">Quadro no formato S-140 — como no quadro atual.</p></div>`,
-  indicadores:()=>`<div class="cartao"><h3>Indicadores / Som e Palco</h3><p class="vazio">Programação de indicadores e som/palco — como está hoje.</p>${prep('Preparação da lista')} <span class="tag">preparação dos indicadores: sem mudança</span></div>`,
+  indicadores:()=>`<div class="cartao"><h3>Indicadores / Som e Palco</h3><p class="vazio">Programação de indicadores e som/palco — como está hoje.</p></div>`,
+  limpeza:()=>`<div class="cartao"><h3>🧹 Limpeza do Salão do Reino</h3><p class="vazio">Lista de limpeza — em breve.</p></div>`,
 };
-let ancLiberado=false, ancSub='corpo';
+let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
+let PIN_SERVOS="333333"; // senha de 6 números dos servos ministeriais
+const NOME_PAPEL={anciao:'Ancião',servo:'Servo ministerial'};
+const SUBS_SERVO=['terrserv','indprog','limpprog','assist']; // Discursos Fora: só anciãos
+function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
 function abrirAba(aba,aberta){
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
-  {const ab=document.querySelector('#abas button.anc'),nb=idsBloq().length+avisosNovos();ab.innerHTML='🔒 Anciãos'+(nb?' <span class="badge">'+nb+'</span>':'')}
+  {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.innerHTML=(papel?'🔓 '+NOME_PAPEL[papel]:'🔒 Admin')+(nb?' <span class="badge">'+nb+'</span>':'')}
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
-  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaPin();iniciaPin()}return}
+  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
   p.innerHTML=ABAS[aba](aberta);
 }
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>{abrirAba(b.dataset.aba,false);window.scrollTo({top:0,behavior:'smooth'})});
@@ -434,10 +436,21 @@ const SUBS={
   coordenador:['Coordenador de Discurso Público',['Lista de temas','Históricos','Preparação da programação'],'Discurso Público — como funciona hoje.'],
   login:['👥 Lista do login',[],''],
   zoom:['🎥 Reunião pelo Zoom',[],''],
+  terrserv:['Territórios — Anciãos e Servos',[],''],
+  indprog:['Programação dos Indicadores',[],''],
+  limpprog:['Programação da Limpeza',[],''],
+  assist:['Assistência às Reuniões',[],''],
+  fora:['Discursos Fora',[],''],
   senhas:['🔑 Senhas',[],''],
 };
-function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return Object.entries(SUBS).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')}
+function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&k==='servico')).map(k=>[k,SUBS[k]]).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+`<button onclick="saiAdmin()" style="background:#475569">Sair do admin</button>`}
 function telaAnciaos(){
+  if(!subsDoPapel().includes(ancSub))ancSub=subsDoPapel()[0];
+  if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
+  if(ancSub==='indprog')return `<div class="cartao"><h3>Programação dos Indicadores / Som e Palco</h3><p class="vazio">Preparação da lista dos indicadores — como está hoje (sem mudança).</p></div>`;
+  if(ancSub==='limpprog')return `<div class="cartao"><h3>🧹 Programação da Limpeza do Salão do Reino</h3><p class="vazio">Preparação da lista de limpeza — em breve.</p></div>`;
+  if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
+  if(ancSub==='fora'){foraLiberado=true;return telaFora()}
   if(ancSub==='corpo')return telaCorpo();
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
@@ -603,18 +616,14 @@ function telaSenhas(){return `
   <p style="color:var(--sub);font-size:14px;margin:6px 0 12px">Uma senha de 6 números para todos os publicadores. Ao trocar, todos passam a usar a nova.</p>
   ${campoSenha('pubAtual','Chave mestre',1)}${campoSenha('pubNova','Nova senha (6 números)',1)}${campoSenha('pubConf','Repita a nova senha',1)}
   <div class="erro" id="msgPub"></div><button class="btn" onclick="trocaPub()">Trocar senha dos publicadores</button></div>
- <div class="cartao"><h3>Trocar PIN dos anciãos</h3>
+ <div class="cartao"><h3>Trocar senha dos anciãos</h3>
   <p style="color:var(--sub);font-size:14px;margin:6px 0 12px">Um PIN de 6 números para todos os anciãos. Ao trocar, todos passam a usar o novo.</p>
   ${campoSenha('ancAtual','Chave mestre',1)}${campoSenha('ancNova','Novo PIN (6 números)',1)}${campoSenha('ancConf','Repita o novo PIN',1)}
   <div class="erro" id="msgAnc"></div><button class="btn" onclick="trocaAnc()">Trocar PIN dos anciãos</button></div>
- <div class="cartao"><h3>Trocar senha dos indicadores</h3>
-  <p style="color:var(--sub);font-size:14px;margin:6px 0 12px">Senha de 6 números pedida ao abrir a aba Assistência. Ao trocar, avise os indicadores.</p>
-  ${campoSenha('asiAtual','Chave mestre',1)}${campoSenha('asiNova','Nova senha (6 números)',1)}${campoSenha('asiConf','Repita a nova senha',1)}
-  <div class="erro" id="msgAsi"></div><button class="btn" onclick="trocaAsiPin()">Trocar senha dos indicadores</button></div>
- <div class="cartao"><h3>Trocar senha dos Discursos Fora</h3>
-  <p style="color:var(--sub);font-size:14px;margin:6px 0 12px">Senha de 6 números pedida ao abrir a aba Discursos Fora. Ao trocar, avise os oradores.</p>
-  ${campoSenha('foraAtual','Chave mestre',1)}${campoSenha('foraNova','Nova senha (6 números)',1)}${campoSenha('foraConf','Repita a nova senha',1)}
-  <div class="erro" id="msgFora"></div><button class="btn" onclick="trocaForaPin()">Trocar senha dos Discursos Fora</button></div>
+ <div class="cartao"><h3>Trocar senha dos servos ministeriais</h3>
+  <p style="color:var(--sub);font-size:14px;margin:6px 0 12px">Senha de 6 números dos servos ministeriais (botão Admin → Servo ministerial).</p>
+  ${campoSenha('srvAtual','Chave mestre',1)}${campoSenha('srvNova','Nova senha (6 números)',1)}${campoSenha('srvConf','Repita a nova senha',1)}
+  <div class="erro" id="msgSrv"></div><button class="btn" onclick="trocaSrv()">Trocar senha dos servos</button></div>
 `}
 function trocaAsiPin(){
   if(!okMestre('asiAtual','msgAsi'))return;
@@ -710,6 +719,11 @@ function pedeMestre(titulo,acao){
     if(k.value!==CHAVE_MESTRE)return document.getElementById('erroCM').textContent='Chave mestre incorreta.';m.remove();acao()};
   document.getElementById('okCM').onclick=ir;k.onkeydown=e=>{if(e.key==='Enter')ir()};
 }
+function trocaSrv(){if(!okMestre('srvAtual','msgSrv'))return;
+  if(!/^\d{6}$/.test(v('srvNova')))return msg('msgSrv','A nova senha precisa ter exatamente 6 números.');
+  if(v('srvNova')!==v('srvConf'))return msg('msgSrv','As duas novas senhas não são iguais.');
+  if(v('srvNova')===PIN_ANCIAOS)return msg('msgSrv','A senha dos servos não pode ser igual à dos anciãos.');
+  PIN_SERVOS=v('srvNova');['srvAtual','srvNova','srvConf'].forEach(i=>document.getElementById(i).value='');msg('msgSrv','✔ Senha dos servos trocada. Avise os servos ministeriais.',1)}
 function trocaPub(){
   if(!okMestre('pubAtual','msgPub'))return;
   if(!/^\d{6}$/.test(v('pubNova')))return msg('msgPub','A nova senha precisa ter exatamente 6 números.');
@@ -1039,6 +1053,40 @@ function textoDiaReuniao(s){if(!s)return 'Sem data: o anúncio não aparece em n
   const [a,m,dd]=s.split('-').map(Number),d=new Date(a,m-1,dd),ini=inicioSemana(d),fim=new Date(ini);fim.setDate(fim.getDate()+6);
   return `Reunião de ${DIAS[d.getDay()]}, ${fmtData(s)} — aparece no S-140 da semana de ${fmtData(iso(ini))} a ${fmtData(iso(fim))}.`}
 function mostraDiaReuniao(){const p=document.getElementById('diaReuniao');if(p)p.textContent=textoDiaReuniao(document.getElementById('aData').value)}
+
+/* ===== Admin: escolher Ancião ou Servo ministerial ===== */
+let escolhaAdm=null;
+function idDoAparelho(pp){return ls('adm_'+pp)}
+function telaAdmin(){
+  if(!escolhaAdm)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Admin</h2><p>Escolha:</p>
+    <div style="display:grid;gap:10px;margin-top:10px">
+     <button class="btn" style="padding:16px;font-size:17px" onclick="escolhaAdm='anciao';abrirAba('ancioes')">Ancião</button>
+     <button class="btn" style="padding:16px;font-size:17px;background:#0e7490" onclick="escolhaAdm='servo';abrirAba('ancioes')">Servo ministerial</button></div></div>`;
+  const pp=escolhaAdm,id=idDoAparelho(pp);
+  return `<div class="caixa" style="margin:0 auto"><h2>${NOME_PAPEL[pp]}</h2>
+    ${id?`<p>Entrando como <b>${esc(id)}</b>. Digite a senha.</p>`:`<p>Primeira vez neste aparelho: digite seu ID, a senha e o seu número pessoal.</p>
+      <label>ID</label><input id="admID" autocomplete="off" spellcheck="false">`}
+    <label>Senha</label><input id="admSenha" type="password" inputmode="numeric" maxlength="6" onkeydown="if(event.key==='Enter')entraAdmin()">
+    ${id?'':`<label>Número pessoal</label><input id="admNum" type="password" inputmode="numeric" maxlength="8" onkeydown="if(event.key==='Enter')entraAdmin()">`}
+    <div class="erro" id="erroAdm"></div>
+    <button class="btn" style="width:100%" onclick="entraAdmin()">Entrar</button>
+    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px">
+     <a href="#" style="color:var(--sub)" onclick="escolhaAdm=null;abrirAba('ancioes');return false">‹ Voltar</a>
+     ${id?`<a href="#" style="color:var(--sub)" onclick="ls('adm_${pp}',null);abrirAba('ancioes');return false">Não é ${esc(id)}?</a>`:''}</div>
+    <div class="dica">Protótipo: senha dos anciãos <b>123456</b> · senha dos servos <b>333333</b></div></div>`;
+}
+function entraAdmin(){
+  const pp=escolhaAdm,salvo=idDoAparelho(pp),e=document.getElementById('erroAdm');
+  const n=salvo||acheID(v('admID')),s=v('admSenha'),senhaOk=s===(pp==='anciao'?PIN_ANCIAOS:PIN_SERVOS);
+  const numOk=salvo?true:(n&&v('admNum')===CODIGOS[n]);
+  if(n&&idsBloq().includes(n)){e.textContent='Acesso bloqueado. Entre em contato com o secretário.';return}
+  if(!n||!senhaOk||!numOk){
+    const t=(+ls('errosAdm')||0)+1;ls('errosAdm',String(t));
+    if(t>=MAX_ERROS){ls('errosAdm',null);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}registraBloq(n);ls('aparelhoBloq','1');sair();mostraTrava(true);return}
+    e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
+  ls('errosAdm',null);ls('adm_'+pp,n);papel=pp;ancLiberado=true;ancSub=subsDoPapel()[0];escolhaAdm=null;abrirAba('ancioes');
+}
+function saiAdmin(){papel=null;ancLiberado=false;editorLiberado=false;escolhaAdm=null;abrirAba('territorios',false);window.scrollTo(0,0)}
 </script>
 </body>
 </html>
