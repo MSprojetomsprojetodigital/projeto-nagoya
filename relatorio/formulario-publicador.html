@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>
+/* projeto-nagoya: guarda os dados deste site separados do Relatório de Serviço antigo (mesmo endereço base) */
+(function(){var P='pn_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
+S.clear=function(){for(var i=this.length-1;i>=0;i--){var k=S.key.call(this,i);if(k&&k.indexOf(P)===0)r.call(this,k)}};})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Relatório de Serviço</title>
