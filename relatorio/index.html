@@ -6920,5 +6920,22 @@ switchAdminTab = function(tab) {
 };
 
 </script>
+
+<script>
+/* Dentro do portal (?portal=1): o portal já pediu o PIN dos anciãos, então este painel abre direto, sem o PIN antigo */
+(function(){
+  var noPortal=/[?&]portal=1/.test(location.search)&&window.parent!==window;
+  if(!noPortal)return;
+  var css=document.createElement('style');
+  css.textContent='.mode-toggle,#btnFecharTopo,#btnTrocarPinTopo,#pinOverlay,#telaFechada{display:none!important}';
+  document.head.appendChild(css);
+  document.addEventListener('DOMContentLoaded',function(){
+    try{MINUTOS_BLOQUEIO=1e9}catch(e){}
+    adminUnlocked=true;
+    var o=document.getElementById('pinOverlay');if(o)o.style.display='none';
+    switchMode('admin');
+  });
+})();
+</script>
 </body>
 </html>

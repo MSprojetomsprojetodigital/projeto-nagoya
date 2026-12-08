@@ -442,7 +442,7 @@ function telaAnciaos(){
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login')return telaAcessos();
-  if(ancSub==='secretario')return frameRel('index.html','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
+  if(ancSub==='secretario')return frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
   if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
