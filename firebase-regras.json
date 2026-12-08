@@ -1,0 +1,41 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "membros": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())"
+    },
+    "config": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())"
+    },
+    "s3": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && (newData.exists() || (auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())))"
+      }
+    },
+    "relatorios": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())",
+      "$id": {
+        ".write": "auth != null && (newData.exists() || (auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())))"
+      }
+    },
+
+    "s88":       { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())" },
+    "s21":       { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())" },
+    "inativos":  { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())" },
+    "contatos":  { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())" },
+    "remocoes":  { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())" },
+    "visitas61": { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())", ".write": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || root.child('acesso/ajudantes/' + auth.uid).exists())" },
+
+    "acesso": {
+      ".read": "auth != null && auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2'",
+      ".write": "auth != null && auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2'",
+      "chave": { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('acesso/ajudantes/' + auth.uid).exists()" },
+      "pin":   { ".read": "auth != null && auth.token.firebase.sign_in_provider != 'anonymous' && root.child('acesso/ajudantes/' + auth.uid).exists()" }
+    }
+  }
+}
