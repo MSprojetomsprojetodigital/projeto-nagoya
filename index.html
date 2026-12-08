@@ -431,7 +431,7 @@ function iniciaPin(){
 const SUBS={
   corpo:['Coordenador do Corpo de Anciãos',[],''],
   secretario:['Secretário',['Relatório de Serviço','S-21 (cartões dos publicadores)','S-88','Resumo, Histórico, Compilação','Publicadores e pioneiros'],'Relatório de Serviço — como funciona hoje.'],
-  servico:['Sup. de Serviço',['Territórios da congregação','Programação de serviço de campo','Troca de territórios'],'Site dos territórios (Anciãos e Servos Ministeriais) — como funciona hoje.'],
+  servico:['Sup. de Serviço (Territórios)',['Territórios da congregação','Programação de serviço de campo','Troca de territórios'],'Site dos territórios (Anciãos e Servos Ministeriais) — como funciona hoje.'],
   escola:['Sup. da Escola Vida e Ministério',['Apostilas (caixa de entrada do jw.org)','S-140','Preparação das designações','S-89 e envio por WhatsApp'],'Vida e Ministério — como funciona hoje.'],
   coordenador:['Coordenador de Discurso Público',['Lista de temas','Históricos','Preparação da programação'],'Discurso Público — como funciona hoje.'],
   login:['👥 Lista do login',[],''],
@@ -443,9 +443,9 @@ const SUBS={
   fora:['Discursos Fora',[],''],
   senhas:['🔑 Senhas',[],''],
 };
-function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&k==='servico')).map(k=>[k,SUBS[k]]).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+`<button onclick="saiAdmin()" style="background:#475569">Sair do admin</button>`}
+function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&k==='terrserv')).map(k=>[k,SUBS[k]]).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+`<button onclick="saiAdmin()" style="background:#475569">Sair do admin</button>`}
 function telaAnciaos(){
-  if(!subsDoPapel().includes(ancSub))ancSub=subsDoPapel()[0];
+  if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
   if(ancSub==='indprog')return `<div class="cartao"><h3>Programação dos Indicadores / Som e Palco</h3><p class="vazio">Preparação da lista dos indicadores — como está hoje (sem mudança).</p></div>`;
   if(ancSub==='limpprog')return `<div class="cartao"><h3>🧹 Programação da Limpeza do Salão do Reino</h3><p class="vazio">Preparação da lista de limpeza — em breve.</p></div>`;
