@@ -298,6 +298,25 @@ const URL_TERRITORIO_ADMIN = "https://msprojetomsprojetodigital.github.io/territ
 // 2ª senha: código de 8 números de cada publicador, criado automaticamente (no site real: Firebase, ligado ao S-21)
 const CODIGOS={"Irmão Teste 1":"48213907","Irmão Teste 2":"73150268","Irmã Teste 3":"26594183"};
 function novoCodigo(){let c;do{c=String(Math.floor(10000000+Math.random()*90000000))}while(Object.values(CODIGOS).includes(c));return c}
+/* Superintendente de circuito (titular e substituto): nome + número pessoal; trocar o nome cria número novo */
+const SUPERS={titular:{nome:'',rot:'Superintendente de Circuito'},subst:{nome:'',rot:'Superintendente Substituto'}};
+function ehSuper(n){return Object.values(SUPERS).some(s=>s.nome&&s.nome===n)}
+function rotSuper(n){const s=Object.values(SUPERS).find(s=>s.nome===n);return s?s.rot:''}
+function salvaSuper(k){
+  const novo=v('sup_'+k).trim().replace(/\s+/g,' '),s=SUPERS[k],m='msgSup_'+k;
+  if(novo===s.nome)return msg(m,'Nada mudou.');
+  if(novo&&acheID(novo))return msg(m,'Esse nome já está na lista do login.');
+  pedeMestre(novo?(s.nome?'Trocar '+s.rot:'Cadastrar '+s.rot):'Tirar '+s.rot,()=>{
+    if(s.nome){const i=PUBLICADORES.indexOf(s.nome);if(i>=0)PUBLICADORES.splice(i,1);delete CODIGOS[s.nome];salvaBloq(idsBloq().filter(x=>x!==s.nome));salvaNeg(negados().filter(x=>x!==s.nome))}
+    s.nome=novo;if(novo){PUBLICADORES.push(novo);CODIGOS[novo]=novoCodigo()}
+    abrirAba('ancioes');msg(m,novo?`✔ ${novo} cadastrado. Número pessoal: ${CODIGOS[novo]}`:'✔ Nome tirado. O número pessoal antigo não funciona mais.',1)});
+}
+function quadroSupers(){return `<div class="cartao" style="border-color:var(--ouro)"><h3>🧳 Superintendente de Circuito</h3>
+  <p style="color:var(--sub);font-size:14px;margin:6px 0 10px">A cada troca de superintendente, apague o nome e coloque o novo: o número pessoal antigo deixa de funcionar e um novo é criado sozinho. Pede a chave mestre.</p>
+  ${Object.entries(SUPERS).map(([k,s])=>`<span class="rotulo">${s.rot}</span>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sup_${k}" value="${esc(s.nome)}" placeholder="Nome completo" style="flex:1;min-width:180px"><button class="btn" onclick="salvaSuper('${k}')">Salvar</button></div>
+   ${s.nome?`<p style="margin-top:6px;font-size:14px">Número pessoal: <span class="codigo">${CODIGOS[s.nome]}</span> &nbsp;<button class="btn cinza mini" onclick="abreCartoes('${esc(s.nome)}')">🖨️ Mensagem</button></p>`:''}
+   <div class="erro" id="msgSup_${k}"></div>`).join('')}</div>`}
 function acrescentaPublicador(nome){nome=nome.trim().replace(/\s+/g,' ');if(!nome||acheID(nome))return false;PUBLICADORES.push(nome);CODIGOS[nome]=novoCodigo();return true}
 const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 function acheID(t){return PUBLICADORES.find(n=>semAcento(n)===semAcento(t))}
@@ -715,10 +734,11 @@ function telaAcessos(){
   if(verCartoes)return telaCartoes();
   const bl=idsBloq(),log=logBloq(),novos=log.filter(x=>!x.visto);
   return `${bl.length||novos.length?`<div class="alerta-sec">⚠️ <b>Atenção, anciãos:</b> ${bl.length?`${bl.length} ${bl.length===1?'publicador está':'publicadores estão'} com o acesso bloqueado.`:''} ${novos.length?`${novos.length} ${novos.length===1?'bloqueio novo':'bloqueios novos'} por erro de senha.`:''}</div>`:''}
+  ${quadroSupers()}
   <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>👥 Lista de nomes do login</h3><button class="btn" style="padding:8px 14px;font-size:14px" onclick="verCartoes=true;abrirAba('ancioes');window.scrollTo(0,0)">🖨️ Mensagens para imprimir</button></div>
    <p style="color:var(--sub);font-size:14px;margin:6px 0 10px">Todos os nomes (ID) que podem entrar no site. <b>Bloquear</b> nega o acesso da pessoa. Depois de 3 erros no login, o ID também fica bloqueado até um ancião desbloquear aqui. No site real, os nomes vêm dos cartões S-21.</p>
    <div class="s3wrap"><table class="s3" style="min-width:0"><thead><tr><th style="text-align:left;padding-left:12px">Nome (ID)</th><th>Número pessoal</th><th>Situação</th></tr></thead><tbody>
-   ${[...PUBLICADORES].sort((a,b)=>bl.includes(b)-bl.includes(a)||negados().includes(b)-negados().includes(a)||a.localeCompare(b)).map(n=>`<tr class="${bl.includes(n)?'linha-bloq':negados().includes(n)?'linha-neg':''}"><td class="nome">${esc(n)}</td>
+   ${[...PUBLICADORES].sort((a,b)=>bl.includes(b)-bl.includes(a)||negados().includes(b)-negados().includes(a)||a.localeCompare(b)).map(n=>`<tr class="${bl.includes(n)?'linha-bloq':negados().includes(n)?'linha-neg':''}"><td class="nome">${esc(n)}${ehSuper(n)?`<br><span class="tag" style="margin-left:0">${rotSuper(n)}</span>`:''}</td>
      <td><span class="codigo">${CODIGOS[n]}</span><br><button class="btn cinza mini" onclick="if(confirmaNovo('${esc(n)}'))abrirAba('ancioes')">Novo código</button> <button class="btn cinza mini" onclick="abreCartoes('${esc(n)}')">🖨️ Mensagem</button></td>
      <td>${negados().includes(n)?`<span style="color:#f97316;font-size:14px">⛔ Acesso negado</span><br><button class="btn mini" onclick="liberaNeg('${esc(n)}')">Liberar acesso</button>`
         :bl.includes(n)?`<span style="color:#ef4444">🔒 Bloqueado</span><br><button class="btn mini" onclick="desbloqID('${esc(n)}')">Desbloquear</button>`
