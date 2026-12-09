@@ -178,6 +178,20 @@ body.claro .editor-barra{background:#c4dbf7}body.claro .editor-barra button,body
 .visita input{width:20px;height:20px}.visita.on{border-color:var(--ouro);background:#3a2f0a55;color:var(--ouro);font-weight:700}
 .tag-visita{display:inline-block;background:var(--ouro);color:#1a1300;border-radius:6px;font-size:11px;padding:1px 7px;font-weight:700;letter-spacing:0;text-transform:none;margin-left:4px}
 .dia-txt{font-size:13px;color:var(--sub);margin:4px 0 6px}
+ #limpPrint{display:none}
+@media print{
+ body.print-limp>*:not(#printArea){display:none!important}
+ body.print-limp #printArea #limpPrint{display:block!important;color:#000;font-family:Arial,sans-serif}
+ body.print-limp #printArea,body.print-limp #printArea *{visibility:visible!important}
+ body.print-limp{background:#fff!important}
+ #limpPrint h1{font-size:20pt;text-align:center;margin:0 0 2mm}
+ #limpPrint .lp-sub{text-align:center;font-size:11pt;margin:0 0 6mm;color:#333}
+ #limpPrint table{width:100%;border-collapse:collapse;font-size:11.5pt}
+ #limpPrint th{background:#d9e2f1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;border:1px solid #000;padding:2.5mm;text-align:left}
+ #limpPrint td{border:1px solid #000;padding:2.5mm}
+ #limpPrint tr{break-inside:avoid}
+ #limpPrint .lp-resp{margin-top:6mm;font-size:12pt}
+ @page{size:A4 portrait;margin:12mm}}
 .limp-lista{display:grid;gap:10px;margin-top:10px}
 .limp-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0b1a36}
 .limp-lin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;font-size:14px}
@@ -1195,14 +1209,24 @@ function telaLimpezaPrep(){const L=LIMP();
      <div><span class="rotulo">Fim de semana</span>${campoData(s.id,'fim',s.fim)}<p class="dia-txt">${fmtDia(s.fim)}</p>${selGrupo(s.id,'gFim',s.gFim,L.grupos)}</div>
     </div>
     <div style="text-align:right;margin-top:8px"><button class="btn cinza mini" onclick="apagaSemana(${s.id})">Apagar semana</button></div></div>`).join('')}
-  <button class="btn" style="width:100%" onclick="novaSemana()">+ Adicionar semana</button>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="novaSemana()">+ Adicionar semana</button>
+   <button class="btn cinza" onclick="imprimeLimpeza()">🖨️ Imprimir (A4)</button></div>${folhaLimpeza(L,L.semanas.filter(s=>s.seg>=iso(inicioSemana(new Date()))))}
   <p style="font-size:12px;color:var(--sub);margin-top:8px">Meio de semana: segunda até dezembro de 2026, terça a partir de 2027. Fim de semana: sábado. Marcando "Visita do superintendente", a reunião daquela semana passa para segunda.</p>`}
+function folhaLimpeza(L,sem){return `<div id="limpPrint"><h1>Limpeza do Salão do Reino</h1><p class="lp-sub">Congregação Nagoya de Língua Portuguesa</p>
+  <table><thead><tr><th>Meio de semana</th><th>Grupo</th><th>Fim de semana</th><th>Grupo</th></tr></thead><tbody>
+  ${sem.map(s=>`<tr><td>${s.meio?fmtDia(s.meio):'—'}${s.visita?' <i>(Visita do sup.)</i>':''}</td><td>${esc(s.gMeio)||'—'}</td><td>${s.fim?fmtDia(s.fim):'—'}</td><td>${esc(s.gFim)||'—'}</td></tr>`).join('')}
+  </tbody></table><p class="lp-resp">Responsável: <b>${esc(L.resp)}</b></p></div>`}
+function imprimeLimpeza(){const L=LIMP(),sem=L.semanas.filter(s=>s.seg>=iso(inicioSemana(new Date())));
+  let a=document.getElementById('printArea');if(!a){a=document.createElement('div');a.id='printArea';document.body.appendChild(a)}
+  a.innerHTML=folhaLimpeza(L,sem);document.body.classList.add('print-limp');try{window.print()}catch(e){}
+  setTimeout(()=>{document.body.classList.remove('print-limp');a.innerHTML=''},800)}
 function telaLimpezaPub(){const L=LIMP(),hoje=iso(inicioSemana(new Date())),sem=L.semanas.filter(s=>s.seg>=hoje);
   return `<div class="cartao"><h3>🧹 Limpeza do Salão do Reino</h3>
    ${sem.length?`<div class="limp-lista">${sem.map(s=>`<div class="limp-item">
       <div class="limp-lin"><span class="limp-qd">Meio de semana</span><span>${fmtDia(s.meio)}${s.visita?' <span class="tag-visita">Visita do sup.</span>':''}</span><b>${esc(s.gMeio)||'—'}</b></div>
       <div class="limp-lin"><span class="limp-qd">Fim de semana</span><span>${fmtDia(s.fim)}</span><b>${esc(s.gFim)||'—'}</b></div></div>`).join('')}</div>`:'<p class="vazio" style="margin-top:8px">A lista ainda não foi preparada.</p>'}
-   <p style="margin-top:12px;font-size:14px">Responsável: <b>${esc(L.resp)}</b></p></div>`}
+   <p style="margin-top:12px;font-size:14px">Responsável: <b>${esc(L.resp)}</b></p>
+   ${sem.length?`<button class="btn" style="margin-top:12px" onclick="imprimeLimpeza()">🖨️ Imprimir (A4)</button>`:''}</div>${folhaLimpeza(L,sem)}`}
 </script>
 </body>
 </html>
