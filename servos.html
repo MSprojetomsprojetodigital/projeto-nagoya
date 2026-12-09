@@ -172,6 +172,21 @@ body.claro .negado{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .editor ul,.anuncio-txt ul{margin-left:22px}
 .anuncio-txt{line-height:1.5;overflow-wrap:anywhere}
 body.claro .editor-barra{background:#c4dbf7}body.claro .editor-barra button,body.claro .editor-barra .cor,body.claro .editor{background:#f3f8ff}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#132a52;border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;font-size:14px}
+.chip button{background:none;border:0;color:#ff7b7b;font-size:15px;cursor:pointer}
+.visita{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px}
+.visita input{width:20px;height:20px}.visita.on{border-color:var(--ouro);background:#3a2f0a55;color:var(--ouro);font-weight:700}
+.tag-visita{display:inline-block;background:var(--ouro);color:#1a1300;border-radius:6px;font-size:11px;padding:1px 7px;font-weight:700;letter-spacing:0;text-transform:none;margin-left:4px}
+.dia-txt{font-size:13px;color:var(--sub);margin:4px 0 6px}
+.limp-lista{display:grid;gap:10px;margin-top:10px}
+.limp-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#0b1a36}
+.limp-lin{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) minmax(0,1fr);gap:8px;align-items:center;padding:5px 0;font-size:14px}
+.limp-lin+.limp-lin{border-top:1px dashed var(--line)}
+.limp-qd{color:var(--ciano);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.limp-lin b{text-align:right}
+body.claro .limp-item{background:#d8e8fb}
+.limp-tab td{font-size:14px!important;font-weight:500!important;text-align:left!important}
+body.claro .chip{background:#d8e8fb}
 .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:#1e3566;color:var(--sub);margin-left:6px}
 
 /* ===== MODO CLARO (cada pessoa escolhe; fica salvo no aparelho) ===== */
@@ -449,7 +464,7 @@ const ABAS={
   discurso:()=>`<div class="cartao"><h3>Discurso Público</h3><p class="vazio">Programação dos discursos (data, presidente, tema, orador, leitor) — como no quadro atual.</p></div>`,
   vida:()=>`<div class="cartao"><h3>Vida e Ministério</h3><p class="vazio">Quadro no formato S-140 — como no quadro atual.</p></div>`,
   indicadores:()=>`<div class="cartao"><h3>Indicadores / Som e Palco</h3><p class="vazio">Programação de indicadores e som/palco — como está hoje.</p></div>`,
-  limpeza:()=>`<div class="cartao"><h3>🧹 Limpeza do Salão do Reino</h3><p class="vazio">Lista de limpeza — em breve.</p></div>`,
+  limpeza:()=>telaLimpezaPub(),
 };
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
 let PIN_SERVOS="333333"; // senha de 6 números dos servos ministeriais
@@ -499,7 +514,7 @@ function telaAnciaos(){
   if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
   if(ancSub==='indprog')return `<div class="terr-aviso">Preparação dos Indicadores / Som e Palco — entre com o login dos indicadores (como hoje). Se não aparecer abaixo, <a href="${URL_PREPARACAO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_PREPARACAO}" title="Preparação dos Indicadores" loading="lazy"></iframe></div>`;
-  if(ancSub==='limpprog')return `<div class="cartao"><h3>🧹 Programação da Limpeza do Salão do Reino</h3><p class="vazio">Preparação da lista de limpeza — em breve.</p></div>`;
+  if(ancSub==='limpprog')return telaLimpezaPrep();
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora'){foraLiberado=true;return telaFora()}
   if(ancSub==='corpo')return telaCorpo();
@@ -1139,6 +1154,55 @@ function entraAdmin(){
   ls('errosAdm',null);ls('adm_'+pp,n);papel=pp;ancLiberado=true;ancSub=subsDoPapel()[0];escolhaAdm=null;abrirAba('ancioes');
 }
 function saiAdmin(){papel=null;ancLiberado=false;editorLiberado=false;escolhaAdm=null;abrirAba('territorios',false);window.scrollTo(0,0)}
+
+/* ===== LIMPEZA DO SALÃO DO REINO ===== */
+// Guardado no navegador por enquanto (protótipo); no site real: Firebase
+function LIMP(){try{return JSON.parse(ls('limpeza')||'null')||{resp:'Choji Machida',grupos:[],semanas:[]}}catch(e){return{resp:'Choji Machida',grupos:[],semanas:[]}}}
+function salvaLIMP(d){ls('limpeza',JSON.stringify(d))}
+const DSEM=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+function dt(s){const [a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)}
+function maisDias(s,n){const d=dt(s);d.setDate(d.getDate()+n);return iso(d)}
+function diaMeio(seg){return dt(seg).getFullYear()>=2027?maisDias(seg,1):seg} // segunda até 2026; terça a partir de 2027
+function fmtDia(s){if(!s)return '<span class="vazio">sem data</span>';const d=dt(s);return `${DSEM[d.getDay()]}, ${fmtData(s)}`}
+function novaSemana(){const L=LIMP();let seg;
+  if(L.semanas.length){seg=maisDias(L.semanas[L.semanas.length-1].seg,7)}else{seg=iso(inicioSemana(new Date()));}
+  L.semanas.push({id:Date.now(),seg,meio:diaMeio(seg),fim:maisDias(seg,5),gMeio:'',gFim:'',visita:false});salvaLIMP(L);abrirAba('ancioes')}
+function mudaLimp(id,campo,val){const L=LIMP(),s=L.semanas.find(x=>x.id===id);if(!s)return;s[campo]=val;
+  if(campo==='visita'){s.meio=val?s.seg:diaMeio(s.seg)}
+  if(campo==='meio'&&val){s.seg=iso(inicioSemana(dt(val)))}
+  salvaLIMP(L);abrirAba('ancioes')}
+function apagaSemana(id){const L=LIMP();L.semanas=L.semanas.filter(x=>x.id!==id);salvaLIMP(L);abrirAba('ancioes')}
+function addGrupo(){const n=v('limpNovoGrupo').trim();if(!n)return msg('msgGrupo','Digite o nome do grupo.');const L=LIMP();
+  if(L.grupos.some(g=>g.toLowerCase()===n.toLowerCase()))return msg('msgGrupo','Esse grupo já existe.');L.grupos.push(n);salvaLIMP(L);abrirAba('ancioes');msg('msgGrupo','✔ Grupo criado.',1)}
+function tiraGrupo(i){const L=LIMP();L.grupos.splice(i,1);salvaLIMP(L);abrirAba('ancioes')}
+function salvaResp(){const n=v('limpResp').trim();if(!n)return msg('msgResp','Digite o nome do responsável.');const L=LIMP();L.resp=n;salvaLIMP(L);abrirAba('ancioes');msg('msgResp','✔ Responsável salvo.',1)}
+function selGrupo(id,campo,val,grupos){return `<select onchange="mudaLimp(${id},'${campo}',this.value)"><option value="">— escolher grupo —</option>${grupos.map(g=>`<option ${g===val?'selected':''}>${esc(g)}</option>`).join('')}</select>`}
+function campoData(id,campo,val){return `<div style="display:flex;gap:6px"><input type="date" value="${val||''}" onclick="abreCal(this)" onchange="mudaLimp(${id},'${campo}',this.value)" style="flex:1">
+  <button class="btn cinza mini" style="margin-top:0" title="Deixar sem data" onclick="mudaLimp(${id},'${campo}','')">Sem data</button></div>`}
+function telaLimpezaPrep(){const L=LIMP();
+  return `<div class="cartao"><h3>🧹 Programação da Limpeza do Salão do Reino</h3>
+   <span class="rotulo">Responsável</span>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="limpResp" value="${esc(L.resp)}" style="flex:1;min-width:180px"><button class="btn" onclick="salvaResp()">Salvar</button></div><div class="erro" id="msgResp"></div>
+   <span class="rotulo">Grupos</span>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${L.grupos.length?L.grupos.map((g,i)=>`<span class="chip">${esc(g)} <button onclick="tiraGrupo(${i})" title="Tirar">✕</button></span>`).join(''):'<span class="vazio">Nenhum grupo ainda.</span>'}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="limpNovoGrupo" placeholder="Nome do grupo (ex.: Grupo 1)" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')addGrupo()"><button class="btn" onclick="addGrupo()">Criar grupo</button></div><div class="erro" id="msgGrupo"></div></div>
+  ${L.semanas.map(s=>`<div class="cartao limp-sem">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+     <b>Semana de ${fmtData(s.seg)}</b>
+     <label class="visita ${s.visita?'on':''}"><input type="checkbox" ${s.visita?'checked':''} onchange="mudaLimp(${s.id},'visita',this.checked)"> Visita do superintendente</label></div>
+    <div class="grade2" style="margin-top:6px">
+     <div><span class="rotulo">Meio de semana ${s.visita?'<span class="tag-visita">Visita do sup.</span>':''}</span>${campoData(s.id,'meio',s.meio)}<p class="dia-txt">${fmtDia(s.meio)}</p>${selGrupo(s.id,'gMeio',s.gMeio,L.grupos)}</div>
+     <div><span class="rotulo">Fim de semana</span>${campoData(s.id,'fim',s.fim)}<p class="dia-txt">${fmtDia(s.fim)}</p>${selGrupo(s.id,'gFim',s.gFim,L.grupos)}</div>
+    </div>
+    <div style="text-align:right;margin-top:8px"><button class="btn cinza mini" onclick="apagaSemana(${s.id})">Apagar semana</button></div></div>`).join('')}
+  <button class="btn" style="width:100%" onclick="novaSemana()">+ Adicionar semana</button>
+  <p style="font-size:12px;color:var(--sub);margin-top:8px">Meio de semana: segunda até dezembro de 2026, terça a partir de 2027. Fim de semana: sábado. Marcando "Visita do superintendente", a reunião daquela semana passa para segunda.</p>`}
+function telaLimpezaPub(){const L=LIMP(),hoje=iso(inicioSemana(new Date())),sem=L.semanas.filter(s=>s.seg>=hoje);
+  return `<div class="cartao"><h3>🧹 Limpeza do Salão do Reino</h3>
+   ${sem.length?`<div class="limp-lista">${sem.map(s=>`<div class="limp-item">
+      <div class="limp-lin"><span class="limp-qd">Meio de semana</span><span>${fmtDia(s.meio)}${s.visita?' <span class="tag-visita">Visita do sup.</span>':''}</span><b>${esc(s.gMeio)||'—'}</b></div>
+      <div class="limp-lin"><span class="limp-qd">Fim de semana</span><span>${fmtDia(s.fim)}</span><b>${esc(s.gFim)||'—'}</b></div></div>`).join('')}</div>`:'<p class="vazio" style="margin-top:8px">A lista ainda não foi preparada.</p>'}
+   <p style="margin-top:12px;font-size:14px">Responsável: <b>${esc(L.resp)}</b></p></div>`}
 </script>
 </body>
 </html>
