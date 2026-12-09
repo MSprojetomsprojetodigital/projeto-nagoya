@@ -289,6 +289,7 @@ let foraLiberado=false;
 // Território: abre sem senha, igual ao site atual (a página atual tem o próprio PIN para portas)
 const URL_TERRITORIO = "https://msprojetomsprojetodigital.github.io/territorio-global/";           // publicadores
 let terrModo='pub';
+const URL_PREPARACAO="https://dispu-8b465.web.app/coordenador.html"; // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="relatorio/${pag}" title="${titulo}"></iframe></div>`}
 const URL_TERRITORIO_ADMIN = "https://msprojetomsprojetodigital.github.io/territorio-global/admin.html"; // anciãos
@@ -478,7 +479,7 @@ function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPap
 function telaAnciaos(){
   if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
-  if(ancSub==='indprog')return `<div class="cartao"><h3>Programação dos Indicadores / Som e Palco</h3><p class="vazio">Preparação da lista dos indicadores — como está hoje (sem mudança).</p></div>`;
+  if(ancSub==='indprog')return `<div class="terr-aviso">Preparação dos Indicadores / Som e Palco — entre com o login dos indicadores (como hoje). Se não aparecer abaixo, <a href="${URL_PREPARACAO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_PREPARACAO}" title="Preparação dos Indicadores" loading="lazy"></iframe></div>`;
   if(ancSub==='limpprog')return `<div class="cartao"><h3>🧹 Programação da Limpeza do Salão do Reino</h3><p class="vazio">Preparação da lista de limpeza — em breve.</p></div>`;
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora'){foraLiberado=true;return telaFora()}
