@@ -49,9 +49,10 @@ nav button.anc{color:var(--ouro)}
 .lista-terr{list-style:none}.lista-terr li{padding:10px;border-bottom:1px solid var(--line)}
 .prep{display:block;text-align:right;font-size:11px;color:#5d76a6;margin-top:14px;cursor:pointer}
 .prep:hover{color:var(--ciano)}
-.sub-nav{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line)}
+.sub-nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.sub-nav .quebra{flex-basis:100%;height:0}
 .sub-nav button{white-space:nowrap}
-.sub-nav button{background:#0f1f42;border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:10px;cursor:pointer}
+.sub-nav button{background:#0f1f42;border:1px solid var(--line);color:var(--txt);padding:9px 12px;border-radius:10px;cursor:pointer}
 .sub-nav button.ativa{background:var(--ouro);color:#1a1300;border-color:var(--ouro)}
 .pin{display:flex;gap:8px;justify-content:center;margin:16px 0}
 .pin input{width:44px;text-align:center;font-size:22px;padding:10px 0}
@@ -239,6 +240,7 @@ body.claro .tema-btn{background:#e4f0fd}
  body.claro nav button.ativa{background:#dbeefe;color:#0b3a66}
  .sub-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px 10px;overflow:visible}
  .sub-nav button{white-space:normal;line-height:1.2;font-size:13px;padding:9px 6px;min-height:44px}
+ .sub-nav .quebra{display:none}
  .topo-fixo{position:static}
 }
 </style>
@@ -524,7 +526,7 @@ const SUBS={
   fora:['Discursos Fora',[],''],
   senhas:['🔑 Senhas',[],''],
 };
-function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&k==='terrserv')).map(k=>[k,SUBS[k]]).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+''}
+function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&k==='terrserv')).map(k=>[k,SUBS[k]]).map(([k,v])=>`${k==='login'&&papel==='anciao'?'<div class="quebra"></div>':''}<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+''}
 function telaAnciaos(){
   if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
