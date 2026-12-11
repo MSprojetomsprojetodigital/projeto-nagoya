@@ -483,7 +483,7 @@ const ABAS={
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
 let PIN_SERVOS="333333"; // senha de 6 números dos servos ministeriais
 const NOME_PAPEL={anciao:'Ancião',servo:'Servo ministerial'};
-const SUBS_SERVO=['terrserv','indprog','limpprog','assist']; // Discursos Fora: só anciãos
+const SUBS_SERVO=['terrserv','indprog','limpprog','assist','contas']; // Discursos Fora: só anciãos
 function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
 function abrirAba(aba,aberta){
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
@@ -511,6 +511,7 @@ function iniciaPin(){
 const SUBS={
   corpo:['Coordenador do Corpo de Anciãos',[],''],
   secretario:['Secretário',['Relatório de Serviço','S-21 (cartões dos publicadores)','S-88','Resumo, Histórico, Compilação','Publicadores e pioneiros'],'Relatório de Serviço — como funciona hoje.'],
+  contas:['💰 Contas da Congregação',[],''],
   servico:['Sup. de Serviço (Territórios)',['Territórios da congregação','Programação de serviço de campo','Troca de territórios'],'Site dos territórios (Anciãos e Servos Ministeriais) — como funciona hoje.'],
   escola:['Sup. da Escola Vida e Ministério',['Apostilas (caixa de entrada do jw.org)','S-140','Preparação das designações','S-89 e envio por WhatsApp'],'Vida e Ministério — como funciona hoje.'],
   coordenador:['Coordenador de Discurso Público',['Lista de temas','Históricos','Preparação da programação'],'Discurso Público — como funciona hoje.'],
@@ -529,6 +530,7 @@ function telaAnciaos(){
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
   if(ancSub==='indprog')return `<div class="terr-aviso">Preparação dos Indicadores / Som e Palco — entre com o login dos indicadores (como hoje). Se não aparecer abaixo, <a href="${URL_PREPARACAO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_PREPARACAO}" title="Preparação dos Indicadores" loading="lazy"></iframe></div>`;
   if(ancSub==='limpprog')return telaLimpezaPrep();
+  if(ancSub==='contas')return telaContas();
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora'){foraLiberado=true;return telaFora()}
   if(ancSub==='corpo')return telaCorpo();
@@ -542,6 +544,53 @@ function telaAnciaos(){
   return `<div class="cartao"><h3>${s[0]}</h3><ul style="margin:12px 0 0 20px;line-height:1.9">${s[1].map(i=>`<li>${i}</li>`).join('')}</ul>
    <p class="vazio" style="margin-top:10px">${s[2]}</p></div>${ancSub==='escola'?blocoS140():''}${ancSub==='secretario'?telaS3():''}`;
 }
+
+/* ===== Contas da Congregação: pastas por ano e mês (5 anos, a partir de 2023) ===== */
+const MESES_CT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const CONTAS_INICIO=2023,CONTAS_ANOS=5;
+function contasFaixa(){const atual=new Date().getFullYear();const max=Math.max(atual,CONTAS_INICIO);return [Math.max(CONTAS_INICIO,max-CONTAS_ANOS+1),max]}
+let contasAno=contasFaixa()[1],contasMes=null,CONTAS_DOCS=null;
+function abreDBContas(){return new Promise((ok,erro)=>{const r=indexedDB.open('contasCongregacao',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})}
+async function contasCarrega(){try{const db=await abreDBContas();CONTAS_DOCS=await new Promise(ok=>{const q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>ok(q.result)})}catch(e){CONTAS_DOCS=[]}if(ancSub==='contas')abrirAba('ancioes')}
+async function contasSalva(d){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').put(d);t.oncomplete=ok})}
+async function contasApagaDB(id){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=ok})}
+function contasDoMes(a,m){return (CONTAS_DOCS||[]).filter(d=>d.ano===a&&d.mes===m).sort((x,y)=>x.id-y.id)}
+function contasAnoMuda(n){const [mi,ma]=contasFaixa();contasAno=Math.min(ma,Math.max(mi,contasAno+n));contasMes=null;abrirAba('ancioes')}
+function telaContas(){
+  if(CONTAS_DOCS===null){CONTAS_DOCS=[];contasCarrega()}
+  const [mi,ma]=contasFaixa();if(contasAno<mi||contasAno>ma)contasAno=ma;
+  const seta=(n,ok,t)=>`<button class="btn" style="min-width:52px;font-size:22px;padding:6px 14px;${ok?'':'opacity:.3;pointer-events:none'}" onclick="contasAnoMuda(${n})" aria-label="${t}">${n<0?'◀':'▶'}</button>`;
+  const topo=`<div class="cartao"><h3>💰 Contas da Congregação</h3>
+   <p class="vazio" style="margin:6px 0 12px">Cartas e documentos das contas, guardados por mês. Ficam guardados os últimos ${CONTAS_ANOS} anos.</p>
+   <div style="display:flex;align-items:center;justify-content:center;gap:16px">${seta(-1,contasAno>mi,'Ano anterior')}
+   <div style="font-size:28px;font-weight:700;min-width:90px;text-align:center">${contasAno}</div>${seta(1,contasAno<ma,'Próximo ano')}</div></div>`;
+  if(contasMes===null){
+    return topo+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length;
+      return `<button class="cartao" style="cursor:pointer;text-align:center;padding:16px 8px;margin:0;font:inherit;color:inherit" onclick="contasMes=${m};abrirAba('ancioes')">
+       <div style="font-size:34px">${q?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">${n}</div>
+       <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'}</div></button>`}).join('')}</div>`;
+  }
+  const docs=contasDoMes(contasAno,contasMes);
+  return topo+`<div class="cartao"><button class="btn" style="background:#3a4766;color:var(--txt)" onclick="contasMes=null;abrirAba('ancioes')">← Voltar aos meses</button>
+   <h3 style="margin-top:12px">📂 ${MESES_CT[contasMes]} de ${contasAno}</h3>
+   <div id="contasDrop" style="border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;margin:12px 0;cursor:pointer" onclick="document.getElementById('contasArq').click()"
+     ondragover="event.preventDefault();this.style.borderColor='var(--ciano)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';contasAdiciona(event.dataTransfer.files)">
+     📎 Toque aqui ou arraste os documentos (PDF ou foto)</div>
+   <input type="file" id="contasArq" accept="application/pdf,image/*" multiple style="display:none" onchange="contasAdiciona(this.files)">
+   <div id="msgContas"></div>
+   ${docs.length?docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0">
+     <span style="font-size:22px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
+     <a href="${urlDe(d,'ct-'+d.id)}" target="_blank" rel="noopener" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
+     <button class="btn" style="background:#7a1f2b;color:#fff;padding:6px 10px" onclick="contasApaga(${d.id})">Apagar</button></div>`).join('')
+     :'<p class="vazio">Nenhum documento nesta pasta ainda.</p>'}</div>`;
+}
+async function contasAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^image\//.test(f.type)||/\.pdf$/i.test(f.name));
+  if(!fs.length){msg('msgContas','Só PDF ou foto.');return}
+  let id=Date.now();for(const f of fs){const d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f};await contasSalva(d);CONTAS_DOCS.push(d)}
+  abrirAba('ancioes');msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
+function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
+  pedeMestre('Apagar documento — '+esc(d.nome),async()=>{await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
 /* S-140: no fim da página, só para anciãos */
 function inicioSemana(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}

@@ -4,3 +4,8 @@
 - Tirar a tela de login do coordenador ("Esta página é só para o coordenador de discurso público. Entre com o seu e-mail e senha.") da Programação dos Indicadores.
 - A preparação dos indicadores passa a ser feita direto pelos servos ministeriais, dentro do portal, sem login separado.
 - Mostrar na seção dos servos: **Responsável: Amarildo Teixeira** · **Ajudante: Massumi Tanaka**.
+
+## Contas da Congregação (aba nova — anciãos e servos)
+- Hoje os documentos ficam só no aparelho de quem colocou (teste).
+- Antes de colocar documentos de verdade: guardar no Firebase protegido (só anciãos e servos logados podem ver), como o S-21.
+- Mostra os últimos 5 anos, começando em 2023.
