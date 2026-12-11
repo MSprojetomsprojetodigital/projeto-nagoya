@@ -537,7 +537,7 @@ function telaAnciaos(){
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login')return telaAcessos();
-  if(ancSub==='secretario')return frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
+  if(ancSub==='secretario')return blocoLink(LINKS_CORPO[0])+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
   if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
@@ -758,7 +758,7 @@ function telaCorpo(){
     <button class="btn" onclick="salvarAnuncio()">Salvar anúncio</button></div>
    <h3 style="margin:18px 0 10px">Anúncios salvos</h3>
    ${listaAnunciosHTML(true)}
-${blocoMestre()}`;
+`;
 }
 function blocoMestre(){return `<div class="cartao" style="border-color:var(--ouro)"><h3>🔐 Chave mestre</h3>
      <p style="font-size:14px;margin:6px 0 4px"><b>Situação:</b> ${CHAVE_MESTRE?'<span style="color:var(--verde)">criada</span>':'<span style="color:#ef4444">ainda não criada</span>'}</p>
@@ -912,7 +912,7 @@ function telaAcessos(){
      +(novos.length?`<button class="btn cinza" style="margin-top:10px" onclick="marcaVistos()">Marcar avisos como vistos</button>`:'')
     :'<p class="vazio">Nenhum bloqueio até agora.</p>'}</div>`;
 }
-function okMestre(campo,saida){if(!CHAVE_MESTRE){msg(saida,'A chave mestre ainda não foi criada (em Coordenador do Corpo de Anciãos).');return false}
+function okMestre(campo,saida){if(!CHAVE_MESTRE){msg(saida,'A chave mestre ainda não foi criada (na aba Senhas).');return false}
   if(v(campo)!==CHAVE_MESTRE){msg(saida,'Chave mestre incorreta. Nada foi trocado.');return false}return true}
 /* Janela que pede a chave mestre antes de uma ação */
 function pedeMestre(titulo,acao){
@@ -923,7 +923,7 @@ function pedeMestre(titulo,acao){
    <div style="display:flex;gap:10px"><button class="btn cinza" style="flex:1" onclick="document.getElementById('modalCM').remove()">Cancelar</button>
    <button class="btn" style="flex:1" id="okCM">Confirmar</button></div></div>`;
   document.body.appendChild(m);const k=document.getElementById('kCM');k.focus();
-  const ir=()=>{if(!CHAVE_MESTRE)return document.getElementById('erroCM').textContent='A chave mestre ainda não foi criada (em Coordenador do Corpo de Anciãos).';
+  const ir=()=>{if(!CHAVE_MESTRE)return document.getElementById('erroCM').textContent='A chave mestre ainda não foi criada (na aba Senhas).';
     if(k.value!==CHAVE_MESTRE)return document.getElementById('erroCM').textContent='Chave mestre incorreta.';m.remove();acao()};
   document.getElementById('okCM').onclick=ir;k.onkeydown=e=>{if(e.key==='Enter')ir()};
 }
