@@ -740,14 +740,15 @@ function telaCorpo(){
     <button class="btn" onclick="salvarAnuncio()">Salvar anúncio</button></div>
    <h3 style="margin:18px 0 10px">Anúncios salvos</h3>
    ${listaAnunciosHTML(true)}
-   <div class="cartao" style="border-color:var(--ouro)"><h3>🔐 Chave mestre</h3>
+${blocoMestre()}`;
+}
+function blocoMestre(){return `<div class="cartao" style="border-color:var(--ouro)"><h3>🔐 Chave mestre</h3>
      <p style="font-size:14px;margin:6px 0 4px"><b>Situação:</b> ${CHAVE_MESTRE?'<span style="color:var(--verde)">criada</span>':'<span style="color:#ef4444">ainda não criada</span>'}</p>
      ${!CHAVE_MESTRE?`<span class="rotulo">Criar chave mestre</span>${campoSenha('cmNova','Chave mestre (6 números)',1)}${campoSenha('cmConf','Repita a chave mestre',1)}
        <div class="erro" id="msgCm"></div><button class="btn" style="background:var(--ouro);color:#1a1300" onclick="salvaMestre()">Salvar chave mestre</button>`
      :trocandoCM?`<span class="rotulo">Trocar chave mestre</span>${campoSenha('cmAtual','Chave mestre atual',1)}${campoSenha('cmNova','Nova chave mestre (6 números)',1)}${campoSenha('cmConf','Repita a nova chave',1)}
        <div class="erro" id="msgCm"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" style="background:var(--ouro);color:#1a1300" onclick="salvaMestre()">Salvar nova chave</button><button class="btn cinza" onclick="trocandoCM=false;abrirAba('ancioes')">Cancelar</button></div>`
-     :`<div class="erro" id="msgCm"></div><button class="btn" style="background:var(--ouro);color:#1a1300" onclick="trocandoCM=true;abrirAba('ancioes')">🔑 Trocar chave mestre</button>`}</div>`;
-}
+     :`<div class="erro" id="msgCm"></div><button class="btn" style="background:var(--ouro);color:#1a1300" onclick="trocandoCM=true;abrirAba('ancioes')">🔑 Trocar chave mestre</button>`}</div>`}
 function salvaMestre(){
   if(CHAVE_MESTRE&&v('cmAtual')!==CHAVE_MESTRE)return msg('msgCm','Chave mestre atual incorreta.');
   if(!/^\d{6}$/.test(v('cmNova')))return msg('msgCm','A chave mestre precisa ter exatamente 6 números.');
@@ -798,6 +799,7 @@ function confirmarApagar(id){
 /* ===== Trocar senhas ===== */
 function campoSenha(id,ph,num){return `<input id="${id}" type="password" placeholder="${ph}" ${num?'inputmode="numeric" maxlength="6"':''} style="margin-bottom:8px">`}
 function telaSenhas(){return `
+ ${blocoMestre()}
 
  <div class="cartao"><h3>Trocar senha dos publicadores</h3>
   <p style="color:var(--sub);font-size:14px;margin:6px 0 12px">Uma senha de 6 números para todos os publicadores. Ao trocar, todos passam a usar a nova.</p>
