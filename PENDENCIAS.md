@@ -8,4 +8,4 @@
 ## Contas da Congregação (aba nova — anciãos e servos)
 - Hoje os documentos ficam só no aparelho de quem colocou (teste).
 - Antes de colocar documentos de verdade: guardar no Firebase protegido (só anciãos e servos logados podem ver), como o S-21.
-- Mostra os últimos 5 anos, começando em 2023.
+- Começa em 2022. Guarda o ano atual + 5 anteriores; em 2028 apaga o 2022 automaticamente (e assim por diante).
