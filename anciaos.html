@@ -574,10 +574,14 @@ function telaContas(){
   const docs=contasDoMes(contasAno,contasMes);
   return topo+`<div class="cartao"><button class="btn" style="background:#3a4766;color:var(--txt)" onclick="contasMes=null;abrirAba('ancioes')">← Voltar aos meses</button>
    <h3 style="margin-top:12px">📂 ${MESES_CT[contasMes]} de ${contasAno}</h3>
-   <div id="contasDrop" style="border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;margin:12px 0;cursor:pointer" onclick="document.getElementById('contasArq').click()"
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+     <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('contasArq').click()">📎 Anexar documento</button>
+     <button class="btn" style="flex:1;min-width:140px;background:#3a4766;color:var(--txt)" onclick="document.getElementById('contasFoto').click()">📷 Tirar foto</button></div>
+   <div id="contasDrop" style="border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin:10px 0 12px;cursor:pointer" onclick="document.getElementById('contasArq').click()"
      ondragover="event.preventDefault();this.style.borderColor='var(--ciano)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';contasAdiciona(event.dataTransfer.files)">
-     📎 Toque aqui ou arraste os documentos (PDF ou foto)</div>
+     ou arraste os documentos para cá (PDF ou foto)</div>
    <input type="file" id="contasArq" accept="application/pdf,image/*" multiple style="display:none" onchange="contasAdiciona(this.files)">
+   <input type="file" id="contasFoto" accept="image/*" capture="environment" style="display:none" onchange="contasAdiciona(this.files)">
    <div id="msgContas"></div>
    ${docs.length?docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0">
      <span style="font-size:22px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
