@@ -705,9 +705,25 @@ function listaAnunciosHTML(editar){
      :'<p class="vazio">Nenhum anúncio ainda.</p>';
 }
 let editorLiberado=false;
+
+/* Link do JW Hub (em cima dos anúncios do coordenador) — salvo no aparelho por enquanto */
+let JWHUB=(()=>{try{return localStorage.getItem('linkJwhub')||''}catch(e){return ''}})(),editJwhub=false;
+function blocoJwhub(){const tem=JWHUB&&!editJwhub;
+  return `<div class="cartao" style="padding:14px 16px"><h3 style="margin-bottom:8px">🌐 JW Hub</h3>
+   ${tem?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+     <a class="btn" href="${esc(JWHUB)}" target="_blank" rel="noopener" style="flex:2;min-width:180px;text-align:center;text-decoration:none">🌐 Abrir o JW Hub</a>
+     <button class="btn cinza" style="flex:1;min-width:110px" onclick="editJwhub=true;abrirAba('ancioes')">Trocar link</button></div>
+     <div style="font-size:12px;color:var(--sub);margin-top:6px;word-break:break-all">${esc(JWHUB)}</div>`
+   :`<div style="display:flex;gap:10px;flex-wrap:wrap"><input id="jwLink" style="flex:3;min-width:200px;margin:0" placeholder="Cole aqui o link do JW Hub (https://hub.jw.org/...)" value="${esc(JWHUB)}">
+     <button class="btn" style="flex:1;min-width:110px" onclick="salvaJwhub()">Salvar link</button>
+     ${JWHUB?`<button class="btn cinza" onclick="editJwhub=false;abrirAba('ancioes')">Cancelar</button>`:''}</div>`}
+   <div class="erro" id="msgJw"></div></div>`}
+function salvaJwhub(){const l=v('jwLink').trim();
+  if(!/^https:\/\/\S+$/i.test(l))return msg('msgJw','Cole o link completo, começando com https://');
+  JWHUB=l;editJwhub=false;try{localStorage.setItem('linkJwhub',l)}catch(e){}abrirAba('ancioes');msg('msgJw','✔ Link salvo.',1)}
 function telaCorpo(){
   if(!carregou){carregou=true;carregaAnuncios()}
-  const topo=`<h3 style="margin-bottom:4px">Anúncios para o final da reunião Vida e Ministério</h3>
+  const topo=blocoJwhub()+`<h3 style="margin-bottom:4px">Anúncios para o final da reunião Vida e Ministério</h3>
     <p style="font-size:13px;color:var(--sub);margin-bottom:12px">Lidos no final de cada reunião do meio de semana. Só os anciãos veem — não aparecem no quadro de anúncios dos publicadores. Para apagar, são pedidos o PIN dos anciãos e a chave mestre.</p>`;
   return topo+`<div class="cartao"><h3>Novo anúncio</h3>
     <label>Semana (data da reunião)</label>
