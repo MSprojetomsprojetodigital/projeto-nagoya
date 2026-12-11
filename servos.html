@@ -537,7 +537,7 @@ function telaAnciaos(){
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login')return telaAcessos();
-  if(ancSub==='secretario')return blocoLink(LINKS_CORPO[0])+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
+  if(ancSub==='secretario')return blocoJwhub()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
   if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
@@ -706,8 +706,8 @@ function listaAnunciosHTML(editar){
 }
 let editorLiberado=false;
 
-/* Links rápidos (em cima dos anúncios do coordenador) — salvos no aparelho por enquanto */
-const LINKS_CORPO=[{k:'linkJwhub',t:'JW Hub',ic:'🌐',ph:'https://hub.jw.org/...'},{k:'linkDocsJw',t:'Documentos JW',ic:'📑',ph:'https://...'}];
+/* Link dos Documentos JW (Coordenador e Secretário) — salvos no aparelho por enquanto */
+const LINKS_CORPO=[{k:'linkDocsJw',t:'Documentos JW',ic:'📑',ph:'https://...'}]; // JW Hub tirado a pedido
 const LINKV={},editLink={};LINKS_CORPO.forEach(o=>{try{LINKV[o.k]=localStorage.getItem(o.k)||''}catch(e){LINKV[o.k]=''}});
 function blocoLink(o){const L=LINKV[o.k],tem=L&&!editLink[o.k];
   return `<div class="cartao" style="padding:14px 16px"><h3 style="margin-bottom:8px">${o.ic} ${o.t}</h3>
