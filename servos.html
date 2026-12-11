@@ -713,13 +713,16 @@ function blocoLink(o){const L=LINKV[o.k],tem=L&&!editLink[o.k];
   return `<div class="cartao" style="padding:14px 16px"><h3 style="margin-bottom:8px">${o.ic} ${o.t}</h3>
    ${tem?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
      <a class="btn" href="${esc(L)}" target="_blank" rel="noopener" style="flex:2;min-width:180px;text-align:center;text-decoration:none">${o.ic} Abrir ${o.t}</a>
-     <button class="btn cinza" style="flex:1;min-width:110px" onclick="editLink['${o.k}']=true;abrirAba('ancioes')">Trocar link</button></div>
+     <button class="btn cinza" style="flex:1;min-width:110px" onclick="editLink['${o.k}']=true;abrirAba('ancioes')">Trocar link</button>
+     <button class="btn" style="flex:1;min-width:110px;background:#b91c1c" onclick="limpaLink('${o.k}',this)">Limpar</button></div>
      <div style="font-size:12px;color:var(--sub);margin-top:6px;word-break:break-all">${esc(L)}</div>`
    :`<div style="display:flex;gap:10px;flex-wrap:wrap"><input id="in_${o.k}" style="flex:3;min-width:200px;margin:0" placeholder="Cole aqui o link do ${o.t} (${o.ph})" value="${esc(L)}">
      <button class="btn" style="flex:1;min-width:110px" onclick="salvaLink('${o.k}')">Salvar link</button>
      ${L?`<button class="btn cinza" onclick="editLink['${o.k}']=false;abrirAba('ancioes')">Cancelar</button>`:''}</div>`}
    <div class="erro" id="msg_${o.k}" style="min-height:0;margin:4px 0 0"></div></div>`}
 function blocoJwhub(){return LINKS_CORPO.map(blocoLink).join('')}
+function limpaLink(k,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para limpar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Limpar'}},4000);return}
+  LINKV[k]='';editLink[k]=false;try{localStorage.removeItem(k)}catch(e){}abrirAba('ancioes');msg('msg_'+k,'✔ Link apagado.',1)}
 function salvaLink(k){const l=v('in_'+k).trim();
   if(!/^https:\/\/\S+$/i.test(l))return msg('msg_'+k,'Cole o link completo, começando com https://');
   LINKV[k]=l;editLink[k]=false;try{localStorage.setItem(k,l)}catch(e){}abrirAba('ancioes');msg('msg_'+k,'✔ Link salvo.',1)}
