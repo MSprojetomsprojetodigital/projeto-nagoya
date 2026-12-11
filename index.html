@@ -549,7 +549,7 @@ function telaAnciaos(){
 const MESES_CT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const CONTAS_INICIO=2022,CONTAS_ANOS=6; // ano atual + 5 anteriores (em 2028 sai o 2022)
 function contasFaixa(){const atual=new Date().getFullYear();const max=Math.max(atual,CONTAS_INICIO);return [Math.max(CONTAS_INICIO,max-CONTAS_ANOS+1),max]}
-let contasAno=contasFaixa()[1],contasMes=null,CONTAS_DOCS=null;
+let contasAno=contasFaixa()[1],contasMes=null,CONTAS_DOCS=null;const CONTAS_SEL=new Set();
 function abreDBContas(){return new Promise((ok,erro)=>{const r=indexedDB.open('contasCongregacao',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})}
 async function contasCarrega(){try{const db=await abreDBContas();CONTAS_DOCS=await new Promise(ok=>{const q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>ok(q.result)})}catch(e){CONTAS_DOCS=[]}
@@ -569,10 +569,12 @@ function telaContas(){
    <div style="display:flex;align-items:center;justify-content:center;gap:16px">${seta(-1,contasAno>mi,'Ano anterior')}
    <div style="font-size:28px;font-weight:700;min-width:90px;text-align:center">${contasAno}</div>${seta(1,contasAno<ma,'Próximo ano')}</div></div>`;
   if(contasMes===null){
-    return topo+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length;
-      return `<button class="cartao" style="cursor:pointer;text-align:center;padding:16px 8px;margin:0;font:inherit;color:inherit" onclick="contasMes=${m};abrirAba('ancioes')">
+    const anc=papel==='anciao';
+    return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length,k=contasAno+'-'+m,mk=CONTAS_SEL.has(k);
+      return `<div style="position:relative"><button class="cartao" style="cursor:pointer;text-align:center;padding:16px 8px;margin:0;width:100%;font:inherit;color:inherit;${mk?'outline:3px solid var(--ouro)':''}" onclick="contasMes=${m};abrirAba('ancioes')">
        <div style="font-size:34px">${q?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">${n}</div>
-       <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'}</div></button>`}).join('')}</div>`;
+       <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'}</div></button>
+       ${anc?`<label style="position:absolute;top:6px;right:8px;display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer" title="Marcar para enviar"><input type="checkbox" style="width:20px;height:20px" ${mk?'checked':''} onchange="contasMarca('${k}',this.checked)"></label>`:''}</div>`}).join('')}</div>`;
   }
   const docs=contasDoMes(contasAno,contasMes);
   return topo+`<div class="cartao"><button class="btn" style="background:#3a4766;color:var(--txt)" onclick="contasMes=null;abrirAba('ancioes')">← Voltar aos meses</button>
@@ -598,6 +600,55 @@ async function contasAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^
   abrirAba('ancioes');msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
 function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar documento — '+esc(d.nome),async()=>{await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
+
+/* Enviar pastas por Gmail (só anciãos): escolhe período ou marca pastas de anos diferentes, junta num .zip */
+function contasMarca(k,on){on?CONTAS_SEL.add(k):CONTAS_SEL.delete(k);abrirAba('ancioes')}
+function contasOpcoesMes(mi,ma,sel){let o='';for(let a=mi;a<=ma;a++)for(let m=0;m<12;m++)o+=`<option value="${a}-${m}" ${sel===a+'-'+m?'selected':''}>${MESES_CT[m]} de ${a}</option>`;return o}
+function contasSelLista(){return [...CONTAS_SEL].map(k=>k.split('-').map(Number)).sort((x,y)=>x[0]-y[0]||x[1]-y[1])}
+function contasCaixaEnvio(mi,ma){const L=contasSelLista(),hoje=new Date();
+  let ate=hoje.getFullYear()+'-'+hoje.getMonth(),dIni=new Date(hoje.getFullYear(),hoje.getMonth()-5,1);let de=Math.max(mi,dIni.getFullYear())+'-'+(dIni.getFullYear()<mi?0:dIni.getMonth());
+  if(L.length){de=L[0].join('-');ate=L[L.length-1].join('-')}
+  const nDocs=L.reduce((t,[a,m])=>t+contasDoMes(a,m).length,0);
+  return `<div class="cartao"><h3>📧 Enviar por Gmail</h3>
+   <p class="vazio" style="margin:4px 0 10px">Escolha o período (pode passar de um ano para o outro) ou marque ☑ as pastas abaixo, em qualquer ano.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <label>De <select id="ctDe">${contasOpcoesMes(mi,ma,de)}</select></label>
+    <label>até <select id="ctAte">${contasOpcoesMes(mi,ma,ate)}</select></label>
+    <button class="btn" onclick="contasPeriodo()">Marcar período</button></div>
+   <div style="margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px">
+    ${L.length?`<b>${L.length} ${L.length>1?'pastas marcadas':'pasta marcada'}</b> (${nDocs} documento${nDocs===1?'':'s'}):<br>
+     <span style="line-height:1.9">${L.map(([a,m])=>`<span style="display:inline-block;background:#3a4766;border-radius:8px;padding:2px 8px;margin:2px">${MESES_CT[m].slice(0,3)}/${a} <a href="#" style="color:var(--txt);text-decoration:none" onclick="contasMarca('${a}-${m}',false);return false">✕</a></span>`).join('')}</span>`
+     :'<span class="vazio">Nenhuma pasta marcada.</span>'}
+   </div><div id="msgEnvio" style="margin-top:6px"></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+    <button class="btn" style="flex:2;min-width:170px" ${L.length?'':'disabled'} onclick="contasEnviar()">📧 Enviar por Gmail</button>
+    <button class="btn" style="flex:1;min-width:120px;background:#3a4766;color:var(--txt)" ${L.length?'':'disabled'} onclick="CONTAS_SEL.clear();abrirAba('ancioes')">Limpar</button></div></div>`}
+function contasPeriodo(){const [a1,m1]=document.getElementById('ctDe').value.split('-').map(Number),[a2,m2]=document.getElementById('ctAte').value.split('-').map(Number);
+  let i=a1*12+m1,f=a2*12+m2;if(i>f)[i,f]=[f,i];CONTAS_SEL.clear();for(let x=i;x<=f;x++)CONTAS_SEL.add(Math.floor(x/12)+'-'+(x%12));abrirAba('ancioes')}
+/* ZIP simples (sem compressão) feito no próprio navegador */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function fazZip(arqs){const enc=new TextEncoder(),partes=[],central=[];let pos=0;
+  for(const a of arqs){const dados=new Uint8Array(await a.blob.arrayBuffer()),nome=enc.encode(a.nome),crc=crc32(dados);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,dados.length,true);h.setUint32(22,dados.length,true);h.setUint16(26,nome.length,true);
+    partes.push(h,nome,dados);
+    const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,dados.length,true);c.setUint32(24,dados.length,true);c.setUint16(28,nome.length,true);c.setUint32(42,pos,true);
+    central.push(c,nome);pos+=30+nome.length+dados.length}
+  const tam=central.reduce((t,x)=>t+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,arqs.length,true);e.setUint16(10,arqs.length,true);e.setUint32(12,tam,true);e.setUint32(16,pos,true);
+  return new Blob([...partes,...central,e],{type:'application/zip'})}
+async function contasEnviar(){const L=contasSelLista(),arqs=[],vazios=[];
+  for(const [a,m] of L){const ds=contasDoMes(a,m);if(!ds.length)vazios.push(MESES_CT[m]+'/'+a);
+    const pasta=a+'-'+String(m+1).padStart(2,'0')+' '+MESES_CT[m];const usados=new Set();
+    ds.forEach(d=>{let n=d.nome,i=2;while(usados.has(n))n=d.nome.replace(/(\.[^.]*)?$/,' ('+(i++)+')$1');usados.add(n);arqs.push({nome:pasta+'/'+n,blob:d.blob})})}
+  if(!arqs.length){msg('msgEnvio','As pastas marcadas estão vazias.');return}
+  const [a1,m1]=L[0],[a2,m2]=L[L.length-1],per=MESES_CT[m1]+' de '+a1+(L.length>1?' a '+MESES_CT[m2]+' de '+a2:'');
+  const nomeZip='Contas da Congregação - '+per+'.zip',zip=new File([await fazZip(arqs)],nomeZip,{type:'application/zip'});
+  const assunto='Contas da Congregação — '+per,texto='Segue em anexo os documentos das contas da congregação ('+per+').';
+  const aviso=vazios.length?' Atenção: sem documentos em '+vazios.join(', ')+'.':'';
+  try{if(navigator.canShare&&navigator.canShare({files:[zip]})){await navigator.share({files:[zip],title:assunto,text:texto});msg('msgEnvio','✔ Escolha o Gmail na lista para enviar.'+aviso,1);return}}catch(e){if(e.name==='AbortError')return}
+  const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=nomeZip;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(texto),'_blank','noopener');
+  msg('msgEnvio','✔ O arquivo "'+nomeZip+'" foi baixado e o Gmail abriu. No Gmail, toque no clipe 📎 e anexe esse arquivo.'+aviso,1)}
 /* S-140: no fim da página, só para anciãos */
 function inicioSemana(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
