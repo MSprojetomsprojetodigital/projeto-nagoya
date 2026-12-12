@@ -497,6 +497,12 @@ function voltaInicio(){
   abrirAba('territorios',false);window.scrollTo({top:0,behavior:'smooth'});
   const f=document.querySelector('.terr-frame iframe');if(!f)return;
   f.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{n++;try{if(typeof f.contentWindow.sv==='function'){f.contentWindow.sv('vp');clearInterval(t)}}catch(e){clearInterval(t)}if(n>40)clearInterval(t)},250)},{once:true})}
+/* Muda só no portal o título da página dos territórios (o site atual continua igual) */
+function tituloTerr(f){try{const d=f.contentDocument;if(!d)return;
+  const aplica=()=>{const a=d.querySelector('.hd1'),b=d.querySelector('.hd2');
+    if(a&&a.textContent.trim()==='Territórios')a.textContent='Território';
+    if(b&&/Anciãos e Servos Ministeriais/.test(b.textContent))b.textContent='Congregação Nagoya de Língua Portuguesa'};
+  aplica();const h=d.querySelector('header.hd');if(h)new MutationObserver(aplica).observe(h,{subtree:true,childList:true,characterData:true})}catch(e){}}
 function abrirAba(aba,aberta){
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
@@ -539,7 +545,7 @@ const SUBS={
 function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&k==='terrserv')).map(k=>[k,SUBS[k]]).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+''}
 function telaAnciaos(){
   if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
-  if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
+  if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
   if(ancSub==='indprog')return `<div class="terr-aviso">Preparação dos Indicadores / Som e Palco — entre com o login dos indicadores (como hoje). Se não aparecer abaixo, <a href="${URL_PREPARACAO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_PREPARACAO}" title="Preparação dos Indicadores" loading="lazy"></iframe></div>`;
   if(ancSub==='limpprog')return telaLimpezaPrep();
   if(ancSub==='contas')return telaContas();
@@ -550,7 +556,7 @@ function telaAnciaos(){
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login')return telaAcessos();
   if(ancSub==='secretario')return blocoJwhub()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
-  if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy"></iframe></div>`;
+  if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
   return `<div class="cartao"><h3>${s[0]}</h3><ul style="margin:12px 0 0 20px;line-height:1.9">${s[1].map(i=>`<li>${i}</li>`).join('')}</ul>
