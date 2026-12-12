@@ -522,7 +522,7 @@ function abrirAba(aba,aberta){
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
-  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=BTN_PREP+telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
+  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
   p.innerHTML=(aba==='territorios'?'':BTN_VOLTA)+ABAS[aba](aberta);
 }
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>{abrirAba(b.dataset.aba,false);window.scrollTo({top:0,behavior:'smooth'})});
