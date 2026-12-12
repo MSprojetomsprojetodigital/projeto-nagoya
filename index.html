@@ -485,17 +485,18 @@ let PIN_SERVOS="333333"; // senha de 6 números dos servos ministeriais
 const NOME_PAPEL={anciao:'Ancião',servo:'Servo ministerial'};
 const SUBS_SERVO=['terrserv','indprog','limpprog','assist','contas']; // Discursos Fora: só anciãos
 function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
-/* Volta a página dos Territórios (dentro do portal) para a tela com toda a programação */
-function voltaProgTerr(){const f=document.querySelector('.terr-frame iframe');
-  try{const w=f.contentWindow;if(typeof w.sv==='function'){w.sv('vp');w.scrollTo(0,0);f.scrollIntoView({behavior:'smooth'});return}}catch(e){}
-  f.src=f.src;f.scrollIntoView({behavior:'smooth'})}
+/* Botão no alto de cada página: volta para a programação (Serviço de Campo / Território) */
+const BTN_VOLTA=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaInicio()">← Voltar para a programação</button></div>`;
+function voltaInicio(){abrirAba('territorios',false);window.scrollTo({top:0,behavior:'smooth'});
+  const f=document.querySelector('.terr-frame iframe');if(!f)return;
+  f.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{n++;try{if(typeof f.contentWindow.sv==='function'){f.contentWindow.sv('vp');clearInterval(t)}}catch(e){clearInterval(t)}if(n>40)clearInterval(t)},250)},{once:true})}
 function abrirAba(aba,aberta){
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
-  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
-  p.innerHTML=ABAS[aba](aberta);
+  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=BTN_VOLTA+telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
+  p.innerHTML=(aba==='territorios'?'':BTN_VOLTA)+ABAS[aba](aberta);
 }
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>{abrirAba(b.dataset.aba,false);window.scrollTo({top:0,behavior:'smooth'})});
 
@@ -531,7 +532,7 @@ const SUBS={
 function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&k==='terrserv')).map(k=>[k,SUBS[k]]).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+''}
 function telaAnciaos(){
   if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
-  if(ancSub==='terrserv')return `<div class="terr-aviso"><button class="btn" style="padding:8px 14px;margin:8px 10px 8px 0" onclick="voltaProgTerr()">← Voltar para a programação</button>Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
+  if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy"></iframe></div>`;
   if(ancSub==='indprog')return `<div class="terr-aviso">Preparação dos Indicadores / Som e Palco — entre com o login dos indicadores (como hoje). Se não aparecer abaixo, <a href="${URL_PREPARACAO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_PREPARACAO}" title="Preparação dos Indicadores" loading="lazy"></iframe></div>`;
   if(ancSub==='limpprog')return telaLimpezaPrep();
   if(ancSub==='contas')return telaContas();
@@ -542,7 +543,7 @@ function telaAnciaos(){
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login')return telaAcessos();
   if(ancSub==='secretario')return blocoJwhub()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
-  if(ancSub==='servico')return `<div class="terr-aviso"><button class="btn" style="padding:8px 14px;margin:8px 10px 8px 0" onclick="voltaProgTerr()">← Voltar para a programação</button>Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy"></iframe></div>`;
+  if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
   return `<div class="cartao"><h3>${s[0]}</h3><ul style="margin:12px 0 0 20px;line-height:1.9">${s[1].map(i=>`<li>${i}</li>`).join('')}</ul>
