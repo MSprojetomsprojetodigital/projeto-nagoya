@@ -9,3 +9,7 @@
 - Hoje os documentos ficam só no aparelho de quem colocou (teste).
 - Antes de colocar documentos de verdade: guardar no Firebase protegido (só anciãos e servos logados podem ver), como o S-21.
 - Começa em 2022. Guarda o ano atual + 5 anteriores; em 2028 apaga o 2022 automaticamente (e assim por diante).
+
+## Território x Lista do login
+- Hoje: bloquear na Lista do login só impede entrar no portal; o site dos territórios (territorio-global) aberto pelo link direto não confere o login.
+- Ao ligar ao Firebase: o território deve conferir o login do portal (bloqueado / acesso negado / apagado por mudança não podem abrir nem marcar).
