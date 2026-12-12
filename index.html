@@ -885,6 +885,20 @@ function confirmaNovo(n){pedeMestre('Novo número pessoal — '+esc(n),()=>{CODI
 let pedeNeg=null;function negaID(n){if(pedeNeg!==n){pedeNeg=n;setTimeout(()=>{if(pedeNeg===n)pedeNeg=null},4000);
   msg('msgNovo',`Toque de novo em "Bloquear" de ${n} para confirmar. Ele verá "Seu acesso foi negado" ao tentar entrar.`);return}
   pedeNeg=null;const a=negados();if(!a.includes(n)){a.push(n);salvaNeg(a)}abrirAba('ancioes');msg('msgNovo',`⛔ Acesso de ${n} negado.`)}
+/* Publicador que mudou: marca o quadradinho, aparece Apagar, confirma e o nome sai da lista do login */
+const MUDOU=new Set();
+function marcaMudou(n,on){on?MUDOU.add(n):MUDOU.delete(n);abrirAba('ancioes')}
+function apagaMudou(n){const m=document.createElement('div');m.id='modalMudou';
+  m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:60;padding:20px';
+  m.innerHTML=`<div class="caixa"><h2>Confirmar a mudança?</h2>
+   <p><b>${esc(n)}</b> mudou de congregação?</p>
+   <p style="font-size:14px;color:var(--sub)">O nome sai da lista do login e o número pessoal dele deixa de funcionar. Faça também a mudança no cartão S-21.</p>
+   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn cinza" style="flex:1" onclick="document.getElementById('modalMudou').remove()">Cancelar</button>
+   <button class="btn" style="flex:1;background:#b91c1c" id="okMudou">Sim, apagar</button></div></div>`;
+  document.body.appendChild(m);document.getElementById('okMudou').onclick=()=>{m.remove();
+    const i=PUBLICADORES.indexOf(n);if(i>=0)PUBLICADORES.splice(i,1);delete CODIGOS[n];MUDOU.delete(n);
+    salvaBloq(idsBloq().filter(x=>x!==n));salvaNeg(negados().filter(x=>x!==n));if(window.selCart instanceof Set)selCart.delete(n);
+    abrirAba('ancioes');msg('msgNovo',`✔ ${n} foi apagado da lista do login.`,1)}}
 function liberaNeg(n){salvaNeg(negados().filter(x=>x!==n));abrirAba('ancioes');msg('msgNovo',`✔ Acesso de ${n} liberado.`,1)}
 function desbloqID(n){salvaBloq(idsBloq().filter(x=>x!==n));abrirAba('ancioes')}
 function logBloq(){try{return JSON.parse(ls('logBloq')||'[]')}catch(e){return[]}} // no site real: Firebase
@@ -930,12 +944,14 @@ function telaAcessos(){
   ${quadroSupers()}
   <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>👥 Lista de nomes do login</h3><button class="btn" style="padding:8px 14px;font-size:14px" onclick="verCartoes=true;abrirAba('ancioes');window.scrollTo(0,0)">🖨️ Mensagens para imprimir</button></div>
    <p style="color:var(--sub);font-size:14px;margin:6px 0 10px">Todos os nomes (ID) que podem entrar no site. <b>Bloquear</b> nega o acesso da pessoa. Depois de 3 erros no login, o ID também fica bloqueado até um ancião desbloquear aqui. No site real, os nomes vêm dos cartões S-21.</p>
-   <div class="s3wrap"><table class="s3" style="min-width:0"><thead><tr><th style="text-align:left;padding-left:12px">Nome (ID)</th><th>Número pessoal</th><th>Situação</th></tr></thead><tbody>
+   <div class="s3wrap"><table class="s3" style="min-width:0"><thead><tr><th style="text-align:left;padding-left:12px">Nome (ID)</th><th>Número pessoal</th><th>Situação</th><th>Mudou de<br>congregação</th></tr></thead><tbody>
    ${[...PUBLICADORES].sort((a,b)=>bl.includes(b)-bl.includes(a)||negados().includes(b)-negados().includes(a)||a.localeCompare(b)).map(n=>`<tr class="${bl.includes(n)?'linha-bloq':negados().includes(n)?'linha-neg':''}"><td class="nome">${esc(n)}${ehSuper(n)?`<br><span class="tag" style="margin-left:0">${rotSuper(n)}</span>`:''}</td>
      <td><span class="codigo">${CODIGOS[n]}</span><br><button class="btn cinza mini" onclick="if(confirmaNovo('${esc(n)}'))abrirAba('ancioes')">Novo código</button> <button class="btn cinza mini" onclick="abreCartoes('${esc(n)}')">🖨️ Mensagem</button></td>
      <td>${negados().includes(n)?`<span style="color:#f97316;font-size:14px">⛔ Acesso negado</span><br><button class="btn mini" onclick="liberaNeg('${esc(n)}')">Liberar acesso</button>`
         :bl.includes(n)?`<span style="color:#ef4444">🔒 Bloqueado</span><br><button class="btn mini" onclick="desbloqID('${esc(n)}')">Desbloquear</button>`
-        :`<span style="font-size:14px;color:var(--verde)">✔ Liberado</span><br><button class="btn mini" style="background:#b91c1c" onclick="negaID('${esc(n)}')">Bloquear</button>`}</td></tr>`).join('')}
+        :`<span style="font-size:14px;color:var(--verde)">✔ Liberado</span><br><button class="btn mini" style="background:#b91c1c" onclick="negaID('${esc(n)}')">Bloquear</button>`}</td>
+     <td style="text-align:center">${ehSuper(n)?'<span style="font-size:12px;color:var(--sub)">—</span>':`<input type="checkbox" style="width:22px;height:22px;cursor:pointer" title="Marque se o publicador mudou" ${MUDOU.has(n)?'checked':''} onchange="marcaMudou('${esc(n)}',this.checked)">
+       ${MUDOU.has(n)?`<br><button class="btn mini" style="background:#b91c1c;margin-top:6px" onclick="apagaMudou('${esc(n)}')">🗑 Apagar</button>`:''}`}</td></tr>`).join('')}
    </tbody></table></div>
    <p style="font-size:13px;color:var(--sub);margin-top:8px">Passe a cada publicador o nome (ID), a senha e o número pessoal dele. "Novo código" troca só o número pessoal dessa pessoa.</p>
    <div style="margin-top:14px;border-top:1px dashed var(--line);padding-top:12px">
