@@ -487,6 +487,11 @@ const SUBS_SERVO=['terrserv','indprog','limpprog','assist','contas']; // Discurs
 function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
 /* Botão no alto de cada página: volta para a programação (Serviço de Campo / Território) */
 const BTN_VOLTA=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaInicio()">← Voltar para a programação</button></div>`;
+const BTN_PREP=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaPrep()">← Voltar para a preparação</button></div>`;
+/* Recarrega do começo a página aberta na área dos Servos/Anciãos (sai de Discurso Fora etc.) */
+function voltaPrep(){abrirAba('ancioes');window.scrollTo({top:0,behavior:'smooth'});
+  const f=document.querySelector('.terr-frame iframe');if(!f)return;
+  f.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{n++;try{if(typeof f.contentWindow.sv==='function'){f.contentWindow.sv('vp');clearInterval(t)}}catch(e){clearInterval(t)}if(n>40)clearInterval(t)},250)},{once:true})}
 function voltaInicio(){abrirAba('territorios',false);window.scrollTo({top:0,behavior:'smooth'});
   const f=document.querySelector('.terr-frame iframe');if(!f)return;
   f.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{n++;try{if(typeof f.contentWindow.sv==='function'){f.contentWindow.sv('vp');clearInterval(t)}}catch(e){clearInterval(t)}if(n>40)clearInterval(t)},250)},{once:true})}
@@ -495,7 +500,7 @@ function abrirAba(aba,aberta){
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
-  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=BTN_VOLTA+telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
+  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=BTN_PREP+telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
   p.innerHTML=(aba==='territorios'?'':BTN_VOLTA)+ABAS[aba](aberta);
 }
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>{abrirAba(b.dataset.aba,false);window.scrollTo({top:0,behavior:'smooth'})});
