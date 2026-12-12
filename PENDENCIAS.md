@@ -13,3 +13,4 @@
 ## Território x Lista do login
 - Hoje: bloquear na Lista do login só impede entrar no portal; o site dos territórios (territorio-global) aberto pelo link direto não confere o login.
 - Ao ligar ao Firebase: o território deve conferir o login do portal (bloqueado / acesso negado / apagado por mudança não podem abrir nem marcar).
+- Já existe no protótipo: "🗺️ Bloquear território" por nome na Lista do login (esconde Territórios, Mapa e Território dentro do portal; a programação e o local de encontro continuam). Para valer também pelo link direto, precisa da ligação ao Firebase.

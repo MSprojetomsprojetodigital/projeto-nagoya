@@ -483,7 +483,7 @@ document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='En
 const prep = t => `<span class="prep" onclick="alert('Aqui abre a Preparação (login de quem prepara) — passo seguinte.')">${t}</span>`;
 const ABAS={
   territorios:()=>`<div class="terr-aviso">Programação do serviço de campo e mapa do território. Se não aparecer abaixo, <a href="${URL_TERRITORIO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>
-     <div class="terr-frame"><iframe src="${URL_TERRITORIO}" title="Serviço de campo e território" loading="lazy"></iframe></div>`,
+     <div class="terr-frame"><iframe src="${URL_TERRITORIO}" title="Serviço de campo e território" loading="lazy" onload="terrLimitado(this)"></iframe></div>`,
   relatorio:()=>frameRel('formulario-publicador.html','Relatório de Serviço — enviar o relatório do mês'),
   fora:()=>telaFora(),
   zoom:()=>telaZoomPub(),
@@ -899,6 +899,17 @@ function apagaMudou(n){const m=document.createElement('div');m.id='modalMudou';
     const i=PUBLICADORES.indexOf(n);if(i>=0)PUBLICADORES.splice(i,1);delete CODIGOS[n];MUDOU.delete(n);
     salvaBloq(idsBloq().filter(x=>x!==n));salvaNeg(negados().filter(x=>x!==n));if(window.selCart instanceof Set)selCart.delete(n);
     abrirAba('ancioes');msg('msgNovo',`✔ ${n} foi apagado da lista do login.`,1)}}
+/* Bloquear só o território: a pessoa vê a programação (e o local de encontro), mas não Territórios, Mapa nem abre território */
+function terrBloq(){try{return JSON.parse(ls('terrBloq')||'[]')}catch(e){return[]}} // no site real: Firebase
+function bloqTerr(n){const a=terrBloq();if(!a.includes(n)){a.push(n);ls('terrBloq',JSON.stringify(a))}abrirAba('ancioes');msg('msgNovo',`🚫 Território bloqueado para ${n}. A pessoa ainda vê a programação e o local de encontro.`)}
+function liberaTerr(n){ls('terrBloq',JSON.stringify(terrBloq().filter(x=>x!==n)));abrirAba('ancioes');msg('msgNovo',`✔ Território liberado para ${n}.`,1)}
+function terrLimitado(f){if(!(MODO==='pub'&&terrBloq().includes(quemLogado())))return;
+  let n=0;const t=setInterval(()=>{n++;let w,d;try{w=f.contentWindow;d=f.contentDocument}catch(e){return clearInterval(t)}
+    if(d&&!d.getElementById('estiloBloqTerr')){const st=d.createElement('style');st.id='estiloBloqTerr';
+      st.textContent='.nv [data-v="vi"],.nv [data-v="vm"],.nv [data-v="vt"],#tbt,#tbx,#vi,#vm,#vt{display:none!important}';(d.head||d.documentElement).appendChild(st)}
+    if(w&&typeof w.sv==='function'&&!w.__bloqTerr){w.__bloqTerr=1;const sv0=w.sv;
+      w.sv=function(v){return sv0(['vi','vm','vt'].includes(v)?'vp':v)};w.openT=function(){};try{w.sv('vp')}catch(e){}clearInterval(t)}
+    if(n>120)clearInterval(t)},250)}
 function liberaNeg(n){salvaNeg(negados().filter(x=>x!==n));abrirAba('ancioes');msg('msgNovo',`✔ Acesso de ${n} liberado.`,1)}
 function desbloqID(n){salvaBloq(idsBloq().filter(x=>x!==n));abrirAba('ancioes')}
 function logBloq(){try{return JSON.parse(ls('logBloq')||'[]')}catch(e){return[]}} // no site real: Firebase
@@ -949,7 +960,10 @@ function telaAcessos(){
      <td><span class="codigo">${CODIGOS[n]}</span><br><button class="btn cinza mini" onclick="if(confirmaNovo('${esc(n)}'))abrirAba('ancioes')">Novo código</button> <button class="btn cinza mini" onclick="abreCartoes('${esc(n)}')">🖨️ Mensagem</button></td>
      <td>${negados().includes(n)?`<span style="color:#f97316;font-size:14px">⛔ Acesso negado</span><br><button class="btn mini" onclick="liberaNeg('${esc(n)}')">Liberar acesso</button>`
         :bl.includes(n)?`<span style="color:#ef4444">🔒 Bloqueado</span><br><button class="btn mini" onclick="desbloqID('${esc(n)}')">Desbloquear</button>`
-        :`<span style="font-size:14px;color:var(--verde)">✔ Liberado</span><br><button class="btn mini" style="background:#b91c1c" onclick="negaID('${esc(n)}')">Bloquear</button>`}</td>
+        :`<span style="font-size:14px;color:var(--verde)">✔ Liberado</span><br><button class="btn mini" style="background:#b91c1c" onclick="negaID('${esc(n)}')">Bloquear</button>`}
+       <div style="margin-top:6px;border-top:1px dashed var(--line);padding-top:6px">${terrBloq().includes(n)
+         ?`<span style="font-size:13px;color:#f97316">🚫 Território bloqueado</span><br><button class="btn mini" onclick="liberaTerr('${esc(n)}')">Liberar território</button>`
+         :`<button class="btn mini cinza" onclick="bloqTerr('${esc(n)}')">🗺️ Bloquear território</button>`}</div></td>
      <td style="text-align:center">${ehSuper(n)?'<span style="font-size:12px;color:var(--sub)">—</span>':`<input type="checkbox" style="width:22px;height:22px;cursor:pointer" title="Marque se o publicador mudou" ${MUDOU.has(n)?'checked':''} onchange="marcaMudou('${esc(n)}',this.checked)">
        ${MUDOU.has(n)?`<br><button class="btn mini" style="background:#b91c1c;margin-top:6px" onclick="apagaMudou('${esc(n)}')">🗑 Apagar</button>`:''}`}</td></tr>`).join('')}
    </tbody></table></div>
