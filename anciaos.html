@@ -718,11 +718,11 @@ const URLS={};function urlDe(p,k){if(!URLS[k])URLS[k]=URL.createObjectURL(p.blob
 async function carregaAnuncios(){try{ANUNCIOS=await dbTudo()}catch(e){ANUNCIOS=[]}if(ancSub==='corpo'&&document.querySelector('#abas button.anc.ativa'))abrirAba('ancioes')}
 /* Texto fixo no pé de todos os anúncios do coordenador */
 const RODAPE_ANUNCIOS=`<div class="rodape-anuncio">
-  <p>Se aparecer outro anúncio no <a href="https://www.jw.org/pt/" target="_blank" rel="noopener">jw.org</a>, vou avisar ao presidente.</p>
-  <ul><li>Se outros irmãos tiverem os anúncios que precisa dar nesta semana, ou se estiver faltando algum anúncio, por favor, me avise.</li>
+  <ul><li>Se aparecer outro anúncio no <a href="https://www.jw.org/pt/" target="_blank" rel="noopener">jw.org</a>, vou avisar ao presidente.</li>
+  <li>Se outros irmãos tiverem os anúncios que precisa dar nesta semana, ou se estiver faltando algum anúncio, por favor, me avise.</li>
   <li>O presidente da Reunião Nossa Vida Cristã poderá pedir que os irmãos que participarão na seção Nossa Vida Cristã reduzam suas partes. (S-38)</li></ul>
   <p>Muito obrigado.</p>
-  <div class="assina"><div class="linha"></div>Congregação de Nagoya de Língua Portuguesa<br><b>NORIYUKI KAMEI</b></div></div>`;
+  <div class="assina"><div class="linha"></div>Congregação de Nagoya de Língua Portuguesa<br><b>NORIYUKI KAMEI</b>　/　<a href="mailto:nrykkmi@gmail.com">nrykkmi@gmail.com</a></div></div>`;
 function listaAnunciosHTML(editar){
   const lista=[...ANUNCIOS].sort((a,b)=>(!a.data)-(!b.data)||b.data.localeCompare(a.data));
   return lista.length?lista.map(a=>`<div class="cartao"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
@@ -784,6 +784,8 @@ function telaCorpo(){
       <button type="button" title="Limpar formatação" onclick="edCmd('removeFormat')">✕ formato</button>
     </div>
     <div id="aTexto" class="editor" contenteditable="true" data-ph="Digite os anúncios desta semana..."></div>
+    <div style="margin:8px 0 4px;font-size:13px;color:var(--sub)">⬇ Este final entra sozinho em todos os anúncios (não precisa digitar):</div>
+    <div style="opacity:.85">${RODAPE_ANUNCIOS}</div>
     <label>Anexar cartas (PDF) — até 10</label>
     <div id="zona" onclick="document.getElementById('aPdf').click()" ondragover="event.preventDefault();this.classList.add('sobre')" ondragleave="this.classList.remove('sobre')" ondrop="soltar(event)">
       📄 Arraste os PDFs para cá<br><small>ou clique para escolher os arquivos</small></div>
