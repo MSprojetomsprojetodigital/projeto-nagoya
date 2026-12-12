@@ -34,6 +34,8 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 header h1{font-size:20px;letter-spacing:.6px;word-spacing:3px;line-height:1.35}header small{display:block;color:var(--sub);font-size:12px;letter-spacing:3px;word-spacing:4px;margin-top:6px}
 .usuario{font-size:14px;color:var(--sub)}
 .globo-site{text-align:center;padding:10px 0 30px}
+.globo-mini{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 6px #4aa3ff88)}
+@media (max-width:700px){.globo-mini{width:40px;height:40px}}
 .globo-site canvas{width:min(70vw,360px);height:min(70vw,360px)}
 .mapa{margin:16px;border-radius:16px;overflow:hidden;border:1px solid var(--line);position:relative}
 .mapa img{width:100%;display:block;pointer-events:none;user-select:none}
@@ -139,7 +141,7 @@ body.claro .negado{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .sel-lin{display:flex;align-items:center;gap:8px;font-weight:700;color:#1d4ed8;margin-bottom:8px;cursor:pointer}.sel-lin input{width:20px;height:20px}
 .cartao-pub.fora-sel{opacity:.35}
 @media print{.cartao-pub.fora-sel{display:none}
- body.print-cartoes header,body.print-cartoes .topo-fixo,body.print-cartoes .icone-aviso,body.print-cartoes .globo-site,body.print-cartoes #abertura,body.print-cartoes #login,body.print-cartoes .no-print,body.print-cartoes #temaLogin{display:none!important}
+ body.print-cartoes header,body.print-cartoes .topo-fixo,body.print-cartoes .icone-aviso,body.print-cartoes .globo-site,body.print-cartoes .globo-mini,body.print-cartoes #abertura,body.print-cartoes #login,body.print-cartoes .no-print,body.print-cartoes #temaLogin{display:none!important}
  body.print-cartoes{background:#fff!important}body.print-cartoes *{visibility:visible!important}
  body.print-cartoes #site{display:block!important}body.print-cartoes .painel{padding:0}
  body.print-cartoes #cartoesPrint{position:static!important}
@@ -277,7 +279,7 @@ body.claro .tema-btn{background:#e4f0fd}
 <!-- 3. SITE -->
 <section id="site" class="tela">
   <header>
-    <div><h1>Congregação Nagoya de Língua Portuguesa</h1><small>TERRITÓRIO · ANÚNCIOS · REUNIÕES</small></div>
+    <div style="display:flex;align-items:center;gap:12px"><canvas id="globo2" width="140" height="140" class="globo-mini" aria-hidden="true"></canvas><div><h1>Congregação Nagoya de Língua Portuguesa</h1><small>TERRITÓRIO · ANÚNCIOS · REUNIÕES</small></div></div>
     <div class="usuario"><button class="tema-btn" onclick="trocaTema()" id="temaBtn"></button> &nbsp;<span id="quem"></span> &nbsp;<button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="sair()">Sair</button></div>
   </header>
   <div class="topo-fixo">
@@ -360,6 +362,19 @@ function proj(lat,lon){
   return {x:C+x*R,y:C-y2*R,z:z2};
 }
 function linha(pts){cx.beginPath();let on=false;for(const p of pts){if(p.z>0){on?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y);on=true}else on=false}cx.stroke()}
+/* Globo pequeno no cabeçalho: desenho próprio, com linhas mais grossas para aparecer bem pequeno */
+function miniGlobo(){const c=document.getElementById('globo2');if(!c||!c.offsetParent)return;
+  const x=c.getContext('2d'),w=c.width,r=w*0.36,m=w/2;
+  const pj=(lat,lon)=>{const a=Math.cos(lat)*Math.sin(lon+rot),b=Math.sin(lat),z=Math.cos(lat)*Math.cos(lon+rot);return{x:m+a*r,y:m-(b*Math.cos(tilt)-z*Math.sin(tilt))*r,z:b*Math.sin(tilt)+z*Math.cos(tilt)}};
+  const ln=pts=>{x.beginPath();let on=false;for(const p of pts){if(p.z>0){on?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y);on=true}else on=false}x.stroke()};
+  x.clearRect(0,0,w,w);const g=x.createRadialGradient(m-r*.3,m-r*.3,r*.1,m,m,r*1.1);g.addColorStop(0,'#2558b0');g.addColorStop(1,'#0a1630');
+  x.fillStyle=g;x.beginPath();x.arc(m,m,r,0,7);x.fill();
+  x.strokeStyle='#5ec8ff55';x.lineWidth=1;for(let lo=0;lo<360;lo+=30){const p=[];for(let la=-90;la<=90;la+=6)p.push(pj(la*Math.PI/180,lo*Math.PI/180));ln(p)}
+  for(let la=-60;la<=60;la+=30){const p=[];for(let lo=0;lo<=360;lo+=6)p.push(pj(la*Math.PI/180,lo*Math.PI/180));ln(p)}
+  x.strokeStyle='#9be3ff';x.lineWidth=2;for(const t of TERRA){if(t.length<40)continue;const p=[];for(let i=0;i<t.length;i+=4)p.push(pj(t[i+1]*Math.PI/180,t[i]*Math.PI/180));ln(p)}
+  x.strokeStyle='#5ec8ffcc';x.lineWidth=2.5;x.beginPath();x.arc(m,m,r,0,7);x.stroke();
+  x.strokeStyle='#e0bd62';x.lineWidth=3;x.beginPath();x.ellipse(m,m,r*1.3,r*0.4,-0.35,0,7);x.stroke();
+  const n=pj(nagoya.lat,nagoya.lon);if(n.z>0){x.fillStyle='#ff5a5a';x.beginPath();x.arc(n.x,n.y,5,0,7);x.fill()}}
 function desenha(){
   cx.clearRect(0,0,W,W);
   const g=cx.createRadialGradient(C-R*.3,C-R*.3,R*.1,C,C,R*1.1);
@@ -384,7 +399,7 @@ function desenha(){
   // ponto
   const n=proj(nagoya.lat,nagoya.lon);
   if(n.z>0){cx.fillStyle='#ff5a5a';cx.shadowColor='#ff5a5a';cx.shadowBlur=20;cx.beginPath();cx.arc(n.x,n.y,10,0,7);cx.fill();cx.shadowBlur=0}
-  const c2=document.getElementById('globo2');if(c2&&c2.offsetParent){const x=c2.getContext('2d');x.clearRect(0,0,W,W);x.drawImage(cv,0,0)}
+  miniGlobo();
   if(girando){rot+=0.006;requestAnimationFrame(desenha)}
 }
 desenha();
