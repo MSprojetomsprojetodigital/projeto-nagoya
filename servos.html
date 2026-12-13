@@ -1390,7 +1390,7 @@ function telaZoomAnc(){return `<div class="cartao"><h3>🎥 Reunião pelo Zoom</
 function salvaZoom(){
   const l=v('zLink').trim();
   if(!/^https:\/\/\S+$/i.test(l))return msg('msgZoom','Cole o link completo, começando com https://');
-  ZOOM={link:l,id:v('zId').trim(),senha:v('zSenha').trim()};if(nvSessao())NV.db.ref('portal/geral/zoom').set(ZOOM);abrirAba('ancioes');msg('msgZoom','✔ Link salvo. Os publicadores já veem na aba "Reunião pelo Zoom".',1);
+  ZOOM={link:l,id:v('zId').trim(),senha:v('zSenha').trim()};if(nvSessao())NV.db.ref('portal/geral/zoom').set(ZOOM).catch(e=>alert('⚠️ A nuvem não aceitou salvar o link do Zoom ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.'));else alert('⚠️ Você entrou no modo de teste: o link fica só neste aparelho e os publicadores não veem. Entre com "Entrar como responsável".');abrirAba('ancioes');msg('msgZoom','✔ Link salvo. Os publicadores já veem na aba "Reunião pelo Zoom".',1);
 }
 
 /* ===== Tema: Futurista (escuro) ou Claro — escolha de cada pessoa, salva no aparelho ===== */
