@@ -411,13 +411,29 @@ function nvSync(){if(!NV.on)return Promise.resolve();const novo={},upd={};
 async function nvCriaContas(){if(!NV.on||NV.criando)return;const falta=Object.entries(NVP).filter(([k,p])=>!p.uid&&p.numero);if(!falta.length)return;NV.criando=true;
   try{const a2=(firebase.apps.find(a=>a.name==='criador')||firebase.initializeApp(window.CONFIG_FIREBASE,'criador')).auth();
     try{await a2.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(e){}
+    let feitas=0;const prog=()=>{const m=document.getElementById('msgImp');if(m&&falta.length>2){m.style.color='var(--verde)';m.textContent=feitas<falta.length?`⏳ Criando contas: ${feitas} de ${falta.length}… (não feche a página)`:`✔ Pronto: ${falta.length} contas criadas.`}};prog();
     for(const [pid,p] of falta){const c=credDe(p.nome,p.numero);let u=null;
       try{u=(await a2.createUserWithEmailAndPassword(c.email,c.senha)).user}catch(e){
         if(e&&e.code==='auth/email-already-in-use'){try{u=(await a2.signInWithEmailAndPassword(c.email,c.senha)).user}catch(e2){}}}
       if(!u)continue;try{await a2.signOut()}catch(e){}
       await nvRef().update({['pessoas/'+pid+'/uid']:u.uid,['pessoas/'+pid+'/contaNum']:p.numero,
-        ['uids/'+u.uid]:{pid,nome:p.nome,papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr}})}
+        ['uids/'+u.uid]:{pid,nome:p.nome,papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr}});feitas++;prog()}
   }catch(e){console.warn('contas',e)}finally{NV.criando=false}}
+/* Importa os nomes do Relatório (grupos) e a função marcada no S-21 (ancião / servo) */
+async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('msgImp');
+  m.style.color='var(--sub)';m.textContent='Lendo os nomes do Relatório…';
+  let grupos,s21;try{grupos=(await NV.db.ref('membros').once('value')).val();s21=(await NV.db.ref('s21').once('value')).val()||{}}
+  catch(e){m.style.color='#ef4444';m.textContent='Não foi possível ler o Relatório: '+(e.message||e);return}
+  try{grupos=typeof grupos==='string'?JSON.parse(grupos):grupos}catch(e){grupos=null}
+  if(!grupos||!Object.keys(grupos).length){m.style.color='#ef4444';m.textContent='Nenhum nome no Relatório do projeto novo. Primeiro restaure o backup do S-21 no Relatório (Secretário → Restaurar Backup).';return}
+  const lista=[];Object.values(grupos).forEach(arr=>(arr||[]).forEach(x=>{if(x&&x.nome&&x.nome.trim()){let c={};try{c=JSON.parse((s21||{})['pub_'+x.id]||'{}')||{}}catch(e){}
+    lista.push({nome:x.nome.trim().replace(/\s+/g,' '),papel:c.anciao?'anciao':c.servo?'servo':'pub'})}}));
+  const novos=lista.filter(x=>!acheID(x.nome)),velhos=lista.length-novos.length;
+  const anc=lista.filter(x=>x.papel==='anciao').length,srv=lista.filter(x=>x.papel==='servo').length;
+  if(!confirm(`Encontrados ${lista.length} nomes no Relatório (${anc} anciãos, ${srv} servos ministeriais).\n${novos.length} novos para a Lista do login${velhos?`, ${velhos} já estão nela (só a função é atualizada)`:''}.\n\nCada novo ganha um número pessoal e uma conta. Continuar?`)){m.textContent='';return}
+  lista.forEach(x=>{const ja=acheID(x.nome);if(ja){if(!ehSuper(ja))PAPEL[ja]=x.papel}else{PUBLICADORES.push(x.nome);CODIGOS[x.nome]=novoCodigo();PAPEL[x.nome]=x.papel}});
+  m.style.color='var(--verde)';m.textContent=`✔ ${novos.length} nomes acrescentados. As contas estão sendo criadas (pode levar 1 ou 2 minutos, não feche a página)…`;
+  await nvSync()}
 function nvSituacao(){return NV.on?'<span style="color:var(--verde)">☁️ Nuvem ligada: a lista fica no Firebase e vale em todos os aparelhos.</span>'
   :'<span style="color:var(--ouro)">🧪 Modo de teste: a lista fica só neste aparelho.</span>'}
 function setPapel(n,p){PAPEL[n]=p;nvSync();abrirAba('ancioes');msg('msgNovo',`✔ ${n}: ${({pub:'Publicador',servo:'Servo ministerial',anciao:'Ancião'})[p]}.`,1)}
@@ -1049,6 +1065,8 @@ function telaAcessos(){
   ${quadroSupers()}
   <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>👥 Lista de nomes do login</h3><button class="btn" style="padding:8px 14px;font-size:14px" onclick="verCartoes=true;abrirAba('ancioes');window.scrollTo(0,0)">🖨️ Mensagens para imprimir</button></div>
    <p style="font-size:13px;margin:4px 0 0">${nvSituacao()}</p>
+   ${NV.on?`<div style="margin:10px 0;padding:10px;border:1px dashed var(--line);border-radius:10px"><button class="btn" onclick="nvImportaS21()">📥 Importar nomes do S-21</button>
+     <span style="font-size:13px;color:var(--sub);margin-left:6px">Traz todos os nomes do Relatório, com a função marcada no S-21 (ancião / servo).</span><div id="msgImp" style="margin-top:6px;font-size:14px"></div></div>`:''}
    <p style="color:var(--sub);font-size:14px;margin:6px 0 10px">Todos os nomes (ID) que podem entrar no site. <b>Bloquear</b> nega o acesso da pessoa. Depois de 3 erros no login, o ID também fica bloqueado até um ancião desbloquear aqui. No site real, os nomes vêm dos cartões S-21.</p>
    <div class="s3wrap"><table class="s3" style="min-width:0"><thead><tr><th style="text-align:left;padding-left:12px">Nome (ID)</th><th>Número pessoal</th><th>Situação</th><th>Mudou de<br>congregação</th></tr></thead><tbody>
    ${[...PUBLICADORES].sort((a,b)=>bl.includes(b)-bl.includes(a)||negados().includes(b)-negados().includes(a)||a.localeCompare(b)).map(n=>`<tr class="${bl.includes(n)?'linha-bloq':negados().includes(n)?'linha-neg':''}"><td class="nome">${esc(n)}${ehSuper(n)?`<br><span class="tag" style="margin-left:0">${rotSuper(n)}</span>`
