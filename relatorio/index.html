@@ -1162,7 +1162,8 @@ th[style*="var(--gold)"],th[style*="background:var(--blue)"]{background:rgba(56,
       '<label style="font-size:11px;font-weight:600;color:#93C5FD;text-transform:uppercase;letter-spacing:1px">E-mail</label>' +
       '<input id="nuvemEmail" type="email" autocomplete="username" style="' + est + '">' +
       '<label style="display:block;margin-top:12px;font-size:11px;font-weight:600;color:#93C5FD;text-transform:uppercase;letter-spacing:1px">Senha</label>' +
-      '<input id="nuvemSenha" type="password" autocomplete="current-password" style="' + est + '">' +
+      '<div style="position:relative"><input id="nuvemSenha" type="password" autocomplete="current-password" style="' + est + ';padding-right:48px">' +
+      '<button type="button" aria-label="Mostrar senha" onclick="var i=document.getElementById(\'nuvemSenha\');i.type=i.type===\'password\'?\'text\':\'password\';this.textContent=i.type===\'password\'?\'👁\':\'🙈\'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;cursor:pointer;color:#9FB3CF">👁</button></div>' +
       '<div id="nuvemErro" style="color:#FB7185;font-size:12px;margin-top:8px;display:none"></div>' +
       '<div style="display:flex;gap:8px;margin-top:16px">' +
       '<button id="nuvemCancelar" style="flex:1;padding:11px;border:none;border-radius:8px;background:#1E3A66;font-size:14px;cursor:pointer">Agora não</button>' +
