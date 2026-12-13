@@ -26,4 +26,5 @@
 - Anciãos que entram pelo portal abrem o Relatório (S-21, S-88) sem "Entrar na nuvem" (regras novas).
 - Primeira vez: o dono entra no Relatório com "Entrar na nuvem" e depois em anciaos.html → "Entrar como responsável".
 - Antes de lançar: tirar o modo de teste (nomes/números de teste no código e o botão "Entrar direto").
-- Próximo: importar os nomes do S-21 para a Lista do login; levar para a nuvem anúncios, Zoom, Documentos JW, Contas, Limpeza.
+- Feito (13/12): S-21 restaurado no Relatório novo e 61 nomes importados para a Lista do login, com contas.
+- Próximo: levar para a nuvem anúncios, Zoom, Documentos JW, Contas, Limpeza.
