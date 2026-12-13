@@ -437,6 +437,44 @@ async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('
 function nvSituacao(){return NV.on?'<span style="color:var(--verde)">☁️ Nuvem ligada: a lista fica no Firebase e vale em todos os aparelhos.</span>'
   :'<span style="color:var(--ouro)">🧪 Modo de teste: a lista fica só neste aparelho.</span>'}
 function setPapel(n,p){PAPEL[n]=p;nvSync();abrirAba('ancioes');msg('msgNovo',`✔ ${n}: ${({pub:'Publicador',servo:'Servo ministerial',anciao:'Ancião'})[p]}.`,1)}
+/* ===================== NUVEM: dados compartilhados =====================
+   portal/geral/zoom (todos leem, anciãos mudam) · portal/geral/limpeza (todos leem, servos e anciãos mudam)
+   portal/anc/docsJw (anciãos) · portal/anuncios (anciãos) · portal/contas (servos e anciãos)
+   Arquivos (PDF/foto) vão em pedaços de texto: .../arq/{id}/{n}. Fotos grandes são diminuídas antes. */
+const nvSessao=()=>NV.ok&&!!NV.eu;
+const nvPapel=()=>NV.eu?NV.eu.papel:null;
+let LIMP_NV=null;
+function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nvPapel(),re=t=>{try{if(document.getElementById('site').classList.contains('ativa')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&t())abrirAba(abaAtual,false)}catch(e){}};
+  NV.db.ref('portal/geral/zoom').on('value',s=>{ZOOM=Object.assign({link:'',id:'',senha:''},s.val()||{});re(()=>abaAtual==='zoom'||(abaAtual==='ancioes'&&ancSub==='zoom'))});
+  NV.db.ref('portal/geral/limpeza').on('value',s=>{LIMP_NV=s.val()||{resp:'Choji Machida',grupos:[],semanas:[]};LIMP_NV.grupos=LIMP_NV.grupos||[];LIMP_NV.semanas=LIMP_NV.semanas||[];
+    re(()=>abaAtual==='limpeza'||(abaAtual==='ancioes'&&ancSub==='limpprog'))});
+  if(p==='anciao'){
+    NV.db.ref('portal/anc/docsJw').on('value',s=>{LINKV.linkDocsJw=s.val()||'';re(()=>abaAtual==='ancioes'&&(ancSub==='corpo'||ancSub==='secretario'))});
+    NV.db.ref('portal/anuncios/lista').on('value',s=>{ANUNCIOS=Object.values(s.val()||{}).map(a=>Object.assign({pdfs:[]},a));re(()=>abaAtual==='ancioes'&&ancSub==='corpo')})}
+  if(p==='anciao'||p==='servo'){
+    NV.db.ref('portal/contas/docs').on('value',async s=>{CONTAS_DOCS=Object.values(s.val()||{});const mi=contasFaixa()[0];
+      for(const d of CONTAS_DOCS.filter(d=>d.ano<mi))await nvApagaArq('contas',d.id,'docs');   // apaga sozinho os anos que passaram do prazo
+      CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi);re(()=>abaAtual==='ancioes'&&ancSub==='contas')})}
+}
+/* arquivos em pedaços */
+const PEDACO=500000;
+function blobB64(b){return new Promise((ok,erro)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=erro;r.readAsDataURL(b)})}
+async function diminuiFoto(f){if(!/^image\//.test(f.type)||f.size<600000)return f;
+  try{const im=await createImageBitmap(f),k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',0.75));
+    return b&&b.size<f.size?new File([b],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
+async function nvSobeArq(area,id,f){const b64=await blobB64(f),n=Math.max(1,Math.ceil(b64.length/PEDACO)),upd={};
+  for(let i=0;i<n;i++)upd[i]=b64.slice(i*PEDACO,(i+1)*PEDACO);await NV.db.ref(`portal/${area}/arq/${id}`).set(upd);return n}
+async function nvBaixaArq(area,id,tipo){const v=(await NV.db.ref(`portal/${area}/arq/${id}`).once('value')).val();if(!v)throw new Error('arquivo não encontrado');
+  const b64=Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]).join(''),bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new Blob([u],{type:tipo||'application/octet-stream'})}
+async function nvApagaArq(area,id,lista){const upd={};upd[`arq/${id}`]=null;if(lista)upd[`${lista}/${id}`]=null;return NV.db.ref('portal/'+area).update(upd)}
+/* links #arq-área-id abrem o arquivo baixando da nuvem */
+const ARQ_TIPO={};
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[href^="#arq-"]');if(!a)return;ev.preventDefault();
+  const [,area,id]=a.getAttribute('href').match(/^#arq-([a-z]+)-(.+)$/)||[];if(!area)return;
+  const w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;padding:20px">Abrindo o arquivo…</p>');
+  nvBaixaArq(area,id,ARQ_TIPO[area+id]).then(b=>{const u=URL.createObjectURL(b);if(w)w.location.href=u;else location.href=u}).catch(e=>{if(w)w.document.body.innerHTML='<p style="font-family:sans-serif;padding:20px">Não foi possível abrir: '+esc(String(e.message||e))+'</p>'})},true);
 
 /* ===== Globo girando ===== */
 const cv=document.getElementById('globo'),cx=cv.getContext('2d');
@@ -529,7 +567,7 @@ async function entrar(){
    if(u){const eu=await nvMeu(u);
      if(eu&&await nvSenhaOk('pub',s,SENHA_PUB)){
        if(eu.negado){await NV.auth.signOut();e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
-       NV.eu=eu;ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
+       NV.eu=eu;nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
        document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);return}
      try{await NV.auth.signOut()}catch(x){}}}
   // Toda vez: ID (nome) + senha geral de 6 números + 2ª senha = código de 8 números da pessoa
@@ -566,7 +604,7 @@ async function entrarPapel(){
     const eu=u?await nvMeu(u):null;
     if(eu&&papelServe(eu.papel,MODO)&&await nvSenhaOk(MODO==='anciao'?'anciao':'servo',s,MODO==='anciao'?PIN_ANCIAOS:PIN_SERVOS)){
       if(eu.negado){await NV.auth.signOut();ls('adm_'+MODO,null);e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
-      NV.eu=eu;ls('errosLogin',null);ls('adm_'+MODO,eu.nome);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
+      NV.eu=eu;nvAtivaDados();ls('errosLogin',null);ls('adm_'+MODO,eu.nome);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
       papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];if(eu.papel==='anciao')nvAtivaAnc();
       document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes');return}
     if(u&&eu&&!papelServe(eu.papel,MODO)){await NV.auth.signOut();ls('adm_'+MODO,null);e.textContent='Este link não é para a sua função. Use o link que os anciãos passaram para você.';return}
@@ -583,9 +621,9 @@ async function entrarPapel(){
   papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];
   document.getElementById('quem').textContent='👤 '+n;mostra('site');abrirAba('ancioes');
 }
-function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao'};nvAtivaAnc();
+function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao'};nvAtivaAnc();nvAtivaDados();
   document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes')}
-function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut()}NV.eu=null;document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
+function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
@@ -626,7 +664,8 @@ function tituloTerr(f){try{const d=f.contentDocument;if(!d)return;
     if(a&&a.textContent.trim()==='Territórios')a.textContent='Território';
     if(b&&/Anciãos e Servos Ministeriais/.test(b.textContent))b.textContent='Congregação Nagoya de Língua Portuguesa'};
   aplica();const h=d.querySelector('header.hd');if(h)new MutationObserver(aplica).observe(h,{subtree:true,childList:true,characterData:true})}catch(e){}}
-function abrirAba(aba,aberta){
+let abaAtual='territorios';
+function abrirAba(aba,aberta){abaAtual=aba;
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
@@ -693,7 +732,7 @@ function contasFaixa(){const atual=new Date().getFullYear();const max=Math.max(a
 let contasAno=contasFaixa()[1],contasMes=null,CONTAS_DOCS=null;const CONTAS_SEL=new Set();
 function abreDBContas(){return new Promise((ok,erro)=>{const r=indexedDB.open('contasCongregacao',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})}
-async function contasCarrega(){try{const db=await abreDBContas();CONTAS_DOCS=await new Promise(ok=>{const q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>ok(q.result)})}catch(e){CONTAS_DOCS=[]}
+async function contasCarrega(){if(nvSessao()&&(nvPapel()==='anciao'||nvPapel()==='servo'))return;try{const db=await abreDBContas();CONTAS_DOCS=await new Promise(ok=>{const q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>ok(q.result)})}catch(e){CONTAS_DOCS=[]}
   const mi=contasFaixa()[0],velhos=CONTAS_DOCS.filter(d=>d.ano<mi); // apaga sozinho os anos que passaram do prazo
   for(const d of velhos)await contasApagaDB(d.id);CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi);
   if(ancSub==='contas')abrirAba('ancioes')}
@@ -737,10 +776,15 @@ function telaContas(){
 }
 async function contasAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^image\//.test(f.type)||/\.pdf$/i.test(f.name));
   if(!fs.length){msg('msgContas','Só PDF ou foto.');return}
+  if(nvSessao()){msg('msgContas','⏳ Guardando na nuvem…',1);let id=Date.now();
+    try{for(const f0 of fs){const f=await diminuiFoto(f0),d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type||'application/pdf',nv:true};
+      await nvSobeArq('contas',d.id,f);await NV.db.ref('portal/contas/docs/'+d.id).set(d)}}
+    catch(e){return msg('msgContas','Não foi possível guardar na nuvem: '+(e.message||e))}
+    abrirAba('ancioes');return msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+' na nuvem.',1)}
   let id=Date.now();for(const f of fs){const d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f};await contasSalva(d);CONTAS_DOCS.push(d)}
   abrirAba('ancioes');msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
 function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
-  pedeMestre('Apagar documento — '+esc(d.nome),async()=>{await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
+  pedeMestre('Apagar documento — '+esc(d.nome),async()=>{if(d.nv){await nvApagaArq('contas',id,'docs');return}await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
 
 /* Enviar pastas por Gmail (só anciãos): escolhe período ou marca pastas de anos diferentes, junta num .zip */
 function contasMarca(k,on){on?CONTAS_SEL.add(k):CONTAS_SEL.delete(k);abrirAba('ancioes')}
@@ -780,7 +824,9 @@ async function fazZip(arqs){const enc=new TextEncoder(),partes=[],central=[];let
 async function contasEnviar(){const L=contasSelLista(),arqs=[],vazios=[];
   for(const [a,m] of L){const ds=contasDoMes(a,m);if(!ds.length)vazios.push(MESES_CT[m]+'/'+a);
     const pasta=a+'-'+String(m+1).padStart(2,'0')+' '+MESES_CT[m];const usados=new Set();
-    ds.forEach(d=>{let n=d.nome,i=2;while(usados.has(n))n=d.nome.replace(/(\.[^.]*)?$/,' ('+(i++)+')$1');usados.add(n);arqs.push({nome:pasta+'/'+n,blob:d.blob})})}
+    ds.forEach(d=>{let n=d.nome,i=2;while(usados.has(n))n=d.nome.replace(/(\.[^.]*)?$/,' ('+(i++)+')$1');usados.add(n);arqs.push({nome:pasta+'/'+n,blob:d.blob,d})})}
+  if(arqs.some(x=>!x.blob))msg('msgEnvio','⏳ Baixando os documentos da nuvem…',1);
+  for(const x of arqs)if(!x.blob){try{x.blob=await nvBaixaArq('contas',x.d.id,x.d.tipo)}catch(e){return msg('msgEnvio','Não foi possível baixar '+x.d.nome+'.')}}
   if(!arqs.length){msg('msgEnvio','As pastas marcadas estão vazias.');return}
   const [a1,m1]=L[0],[a2,m2]=L[L.length-1],per=MESES_CT[m1]+' de '+a1+(L.length>1?' a '+MESES_CT[m2]+' de '+a2:'');
   const nomeZip='Contas da Congregação - '+per+'.zip',zip=new File([await fazZip(arqs)],nomeZip,{type:'application/zip'});
@@ -823,8 +869,8 @@ function abreDB(){return new Promise((ok,erro)=>{const r=indexedDB.open('anuncio
 async function dbTudo(){const db=await abreDB();return new Promise(ok=>{const q=db.transaction('anuncios').objectStore('anuncios').getAll();q.onsuccess=()=>ok(q.result)})}
 async function dbSalva(a){const db=await abreDB();return new Promise(ok=>{const t=db.transaction('anuncios','readwrite');t.objectStore('anuncios').put(a);t.oncomplete=ok})}
 async function dbApaga(id){const db=await abreDB();return new Promise(ok=>{const t=db.transaction('anuncios','readwrite');t.objectStore('anuncios').delete(id);t.oncomplete=ok})}
-const URLS={};function urlDe(p,k){if(!URLS[k])URLS[k]=URL.createObjectURL(p.blob);return URLS[k]}
-async function carregaAnuncios(){try{ANUNCIOS=await dbTudo()}catch(e){ANUNCIOS=[]}if(ancSub==='corpo'&&document.querySelector('#abas button.anc.ativa'))abrirAba('ancioes')}
+const URLS={};function urlDe(p,k){if(p.fid){ARQ_TIPO['anuncios'+p.fid]=p.tipo||'application/pdf';return '#arq-anuncios-'+p.fid}if(p.nv){ARQ_TIPO['contas'+p.id]=p.tipo;return '#arq-contas-'+p.id}if(!URLS[k])URLS[k]=URL.createObjectURL(p.blob);return URLS[k]}
+async function carregaAnuncios(){if(nvSessao()&&nvPapel()==='anciao')return;try{ANUNCIOS=await dbTudo()}catch(e){ANUNCIOS=[]}if(ancSub==='corpo'&&document.querySelector('#abas button.anc.ativa'))abrirAba('ancioes')}
 /* Texto fixo no pé de todos os anúncios do coordenador */
 const RODAPE_ANUNCIOS=`<div class="rodape-anuncio">
   <ul><li>Se aparecer outro anúncio no <a href="https://www.jw.org/pt/" target="_blank" rel="noopener">jw.org</a>, vou avisar ao presidente.</li>
@@ -863,10 +909,10 @@ function blocoLink(o){const L=LINKV[o.k],tem=L&&!editLink[o.k];
    <div class="erro" id="msg_${o.k}" style="min-height:0;margin:4px 0 0"></div></div>`}
 function blocoJwhub(){return LINKS_CORPO.map(blocoLink).join('')}
 function limpaLink(k,b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para limpar';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Limpar'}},4000);return}
-  LINKV[k]='';editLink[k]=false;try{localStorage.removeItem(k)}catch(e){}abrirAba('ancioes');msg('msg_'+k,'✔ Link apagado.',1)}
+  LINKV[k]='';editLink[k]=false;if(nvSessao()&&k==='linkDocsJw')NV.db.ref('portal/anc/docsJw').remove();else try{localStorage.removeItem(k)}catch(e){}abrirAba('ancioes');msg('msg_'+k,'✔ Link apagado.',1)}
 function salvaLink(k){const l=v('in_'+k).trim();
   if(!/^https:\/\/\S+$/i.test(l))return msg('msg_'+k,'Cole o link completo, começando com https://');
-  LINKV[k]=l;editLink[k]=false;try{localStorage.setItem(k,l)}catch(e){}abrirAba('ancioes');msg('msg_'+k,'✔ Link salvo.',1)}
+  LINKV[k]=l;editLink[k]=false;if(nvSessao()&&k==='linkDocsJw')NV.db.ref('portal/anc/docsJw').set(l);else try{localStorage.setItem(k,l)}catch(e){}abrirAba('ancioes');msg('msg_'+k,'✔ Link salvo.',1)}
 function telaCorpo(){
   if(!carregou){carregou=true;carregaAnuncios()}
   const topo=blocoJwhub()+`<h3 style="margin-bottom:4px">Anúncios para o final da reunião Vida e Ministério</h3>
@@ -935,12 +981,16 @@ function addPdfs(files){
 }
 function soltar(ev){ev.preventDefault();document.getElementById('zona').classList.remove('sobre');addPdfs(ev.dataTransfer.files)}
 function abreCal(el){try{el.showPicker()}catch(e){el.focus()}}
-function mudaData(id,d){const a=ANUNCIOS.find(x=>x.id===id);if(a){a.data=d;dbSalva(a).then(carregaAnuncios)}}
+function mudaData(id,d){const a=ANUNCIOS.find(x=>x.id===id);if(a&&nvSessao()){NV.db.ref('portal/anuncios/lista/'+id+'/data').set(d||null);return}if(a){a.data=d;dbSalva(a).then(carregaAnuncios)}}
 function fmtData(d){const [a,m,dd]=d.split('-');return `${dd}/${m}/${a}`}
 function salvarAnuncio(){
   const d=document.getElementById('aData').value,ed=document.getElementById('aTexto'),html=limpaHTML(ed.innerHTML),t=ed.innerText.trim(),f=[...PEND];
   if(!t&&!f.length){document.getElementById('erroAn').textContent='Digite um anúncio ou anexe um PDF.';return}
   const a={id:Date.now(),data:d,texto:t,html:t?html:'',pdfs:f.map(x=>({nome:x.name,blob:x}))};
+  if(nvSessao()){const er=document.getElementById('erroAn');er.style.color='var(--sub)';er.textContent='Salvando na nuvem…';
+    (async()=>{const pdfs=[];for(let j=0;j<f.length;j++){const fid=a.id+'_'+j;await nvSobeArq('anuncios',fid,f[j]);pdfs.push({nome:f[j].name,fid,tipo:'application/pdf'})}
+      await NV.db.ref('portal/anuncios/lista/'+a.id).set({id:a.id,data:d||null,texto:t,html:a.html,pdfs});PEND=[];er.textContent='';abrirAba('ancioes')})()
+      .catch(e=>{er.style.color='#ef4444';er.textContent='Não foi possível salvar na nuvem: '+(e.message||e)});return}
   dbSalva(a).then(()=>{PEND=[];carregaAnuncios()}).catch(()=>{document.getElementById('erroAn').textContent='Não foi possível salvar neste aparelho.'});
 }
 function pedirApagar(id){
@@ -957,7 +1007,9 @@ function pedirApagar(id){
 function confirmarApagar(id){
   if(!CHAVE_MESTRE){document.getElementById('erroK').textContent='A chave mestre ainda não foi criada. Nada pode ser apagado até lá.';return}
   if(document.getElementById('k1').value!==PIN_ANCIAOS||document.getElementById('k2').value!==CHAVE_MESTRE){document.getElementById('erroK').textContent='PIN ou chave mestre incorretos. Nada foi apagado.';return}
-  document.getElementById('modal').remove();dbApaga(id).then(carregaAnuncios);
+  document.getElementById('modal').remove();
+  if(nvSessao()){const a=ANUNCIOS.find(x=>x.id===id)||{pdfs:[]};const upd={['lista/'+id]:null};(a.pdfs||[]).forEach(p=>{if(p.fid)upd['arq/'+p.fid]=null});NV.db.ref('portal/anuncios').update(upd);return}
+  dbApaga(id).then(carregaAnuncios);
 }
 
 /* ===== Trocar senhas ===== */
@@ -1334,11 +1386,11 @@ function telaZoomAnc(){return `<div class="cartao"><h3>🎥 Reunião pelo Zoom</
   <div><span class="rotulo">Senha (opcional)</span><input id="zSenha" value="${esc(ZOOM.senha)}"></div></div>
   <div class="erro" id="msgZoom"></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" onclick="salvaZoom()">Salvar link</button>
-  ${ZOOM.link?`<button class="btn" style="background:#b91c1c" onclick="ZOOM={link:'',id:'',senha:''};abrirAba('ancioes');msg('msgZoom','✔ Link removido.',1)">Tirar link</button>`:''}</div></div>`}
+  ${ZOOM.link?`<button class="btn" style="background:#b91c1c" onclick="ZOOM={link:'',id:'',senha:''};if(nvSessao())NV.db.ref('portal/geral/zoom').remove();abrirAba('ancioes');msg('msgZoom','✔ Link removido.',1)">Tirar link</button>`:''}</div></div>`}
 function salvaZoom(){
   const l=v('zLink').trim();
   if(!/^https:\/\/\S+$/i.test(l))return msg('msgZoom','Cole o link completo, começando com https://');
-  ZOOM={link:l,id:v('zId').trim(),senha:v('zSenha').trim()};abrirAba('ancioes');msg('msgZoom','✔ Link salvo. Os publicadores já veem na aba "Reunião pelo Zoom".',1);
+  ZOOM={link:l,id:v('zId').trim(),senha:v('zSenha').trim()};if(nvSessao())NV.db.ref('portal/geral/zoom').set(ZOOM);abrirAba('ancioes');msg('msgZoom','✔ Link salvo. Os publicadores já veem na aba "Reunião pelo Zoom".',1);
 }
 
 /* ===== Tema: Futurista (escuro) ou Claro — escolha de cada pessoa, salva no aparelho ===== */
@@ -1480,8 +1532,8 @@ function saiAdmin(){papel=null;ancLiberado=false;editorLiberado=false;escolhaAdm
 
 /* ===== LIMPEZA DO SALÃO DO REINO ===== */
 // Guardado no navegador por enquanto (protótipo); no site real: Firebase
-function LIMP(){try{return JSON.parse(ls('limpeza')||'null')||{resp:'Choji Machida',grupos:[],semanas:[]}}catch(e){return{resp:'Choji Machida',grupos:[],semanas:[]}}}
-function salvaLIMP(d){ls('limpeza',JSON.stringify(d))}
+function LIMP(){if(nvSessao()&&LIMP_NV)return JSON.parse(JSON.stringify(LIMP_NV));try{return JSON.parse(ls('limpeza')||'null')||{resp:'Choji Machida',grupos:[],semanas:[]}}catch(e){return{resp:'Choji Machida',grupos:[],semanas:[]}}}
+function salvaLIMP(d){if(nvSessao()){LIMP_NV=JSON.parse(JSON.stringify(d));NV.db.ref('portal/geral/limpeza').set(d).catch(e=>alert('Não foi possível salvar na nuvem: '+(e.message||e)));return}ls('limpeza',JSON.stringify(d))}
 const DSEM=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function dt(s){const [a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d)}
 function maisDias(s,n){const d=dt(s);d.setDate(d.getDate()+n);return iso(d)}
