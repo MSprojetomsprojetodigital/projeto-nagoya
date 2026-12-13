@@ -19,3 +19,11 @@
 - O portal ainda usa por dentro: territorio-global (territórios), dispu-8b465 (preparação, indicadores, discurso fora, quadro de anúncios), relatorio-servico (site antigo do relatório).
 - Antes de apagar: trazer cada parte para dentro do projeto-nagoya (Firebase novo, protegido pelo login) e testar.
 - Ordem: backup de tudo → lançar com aprovação e passar os 3 links novos → pedir para apagarem os ícones antigos → algumas semanas com os dois → apagar relatorio-servico e territorio-global (GitHub) e dispu-8b465 (Firebase).
+
+## Login no Firebase (etapa 1 — feita em 13/12/2026)
+- Cada irmão tem conta própria (criada sozinha quando um ancião acrescenta o nome na Lista do login). E-mail/senha da conta saem do ID + número pessoal.
+- Lista do login, função (Publicador/Servo/Ancião), bloqueios, superintendentes, senhas e chave mestre ficam no Firebase (portal/...).
+- Anciãos que entram pelo portal abrem o Relatório (S-21, S-88) sem "Entrar na nuvem" (regras novas).
+- Primeira vez: o dono entra no Relatório com "Entrar na nuvem" e depois em anciaos.html → "Entrar como responsável".
+- Antes de lançar: tirar o modo de teste (nomes/números de teste no código e o botão "Entrar direto").
+- Próximo: importar os nomes do S-21 para a Lista do login; levar para a nuvem anúncios, Zoom, Documentos JW, Contas, Limpeza.
