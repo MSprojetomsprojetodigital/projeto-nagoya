@@ -906,10 +906,7 @@ async function visitaEnviar(){const st=t=>{const m=document.getElementById('msgV
     let n=0;for(const x of arqs){x.blob=x.d.blob||await nvBaixaArq(x.area,x.d.id,x.d.tipo);n++;if(n%10===0)st(`⏳ Baixando: ${n} de ${arqs.length}…`)}
     const nomeZip='Documentos para a visita do Superintendente - '+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.zip',zip=new File([await fazZip(arqs)],nomeZip,{type:'application/zip'});
     const assunto='Documentos para a visita do Superintendente de Circuito',texto='Segue em anexo os documentos para a visita do superintendente de circuito.';
-    try{if(navigator.canShare&&navigator.canShare({files:[zip]})){await navigator.share({files:[zip],title:assunto,text:texto});return st('✔ Escolha o Gmail na lista para enviar.')}}catch(e){if(e.name==='AbortError')return}
-    const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=nomeZip;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-    window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(texto),'_blank','noopener');
-    st('✔ O arquivo "'+nomeZip+'" foi baixado e o Gmail abriu. No Gmail, toque no clipe 📎 e anexe esse arquivo.')}
+    st('✔ Documentos prontos.');entregaZip(zip,assunto,texto)}
   catch(e){const m=document.getElementById('msgVisPrep');if(m){m.style.color='#ef4444';m.textContent='Não foi possível juntar os documentos: '+(e.message||e)}}}
 /* ===== Contas da Congregação: pastas por ano e mês (5 anos, a partir de 2023) ===== */
 const MESES_CT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
@@ -972,6 +969,22 @@ async function contasAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^
 function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar documento — '+esc(d.nome),async()=>{if(d.nv){await nvApagaArq('contas',id,'docs');return}await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
 
+/* Entrega o .zip: abre o "Compartilhar" (Gmail já com o anexo, só escolher o destinatário) ou baixa e abre o Gmail */
+function entregaZip(zip,assunto,texto,aviso){const pode=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[zip]})}catch(e){return false}})());
+  const m=document.createElement('div');m.id='modalZip';m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:90;padding:20px';
+  const kb=Math.max(1,Math.round(zip.size/1024));
+  m.innerHTML=`<div class="caixa"><h2>📧 Documentos prontos</h2>
+   <p style="font-size:14px">${esc(zip.name)} <span style="color:var(--sub)">(${kb>1024?(kb/1024).toFixed(1)+' MB':kb+' KB'})</span></p>
+   ${aviso?`<p style="font-size:13px;color:#f59e0b">${esc(aviso)}</p>`:''}
+   ${pode?`<button class="btn" id="zShare" style="width:100%;margin:6px 0">📧 Abrir no Gmail com os documentos</button>
+     <p style="font-size:13px;color:var(--sub);margin:0 0 10px">Na lista que abrir, escolha <b>Gmail</b>. O arquivo já vai anexado: só escolha o destinatário e envie.</p>`:''}
+   <button class="btn ${pode?'cinza':''}" id="zBaixa" style="width:100%;margin:6px 0">⬇️ Baixar o arquivo e abrir o Gmail no navegador</button>
+   <p style="font-size:13px;color:var(--sub);margin:0 0 10px">No Gmail do navegador, toque no clipe 📎 e anexe o arquivo baixado.</p>
+   <button class="btn cinza" style="width:100%" onclick="document.getElementById('modalZip').remove()">Fechar</button></div>`;
+  document.body.appendChild(m);
+  if(pode)document.getElementById('zShare').onclick=()=>navigator.share({files:[zip],title:assunto,text:texto}).then(()=>m.remove()).catch(e=>{if(e.name!=='AbortError')alert('Não foi possível abrir o compartilhar. Use "Baixar o arquivo".')});
+  document.getElementById('zBaixa').onclick=()=>{const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=zip.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(texto),'_blank','noopener');m.remove()}}
 /* Enviar pastas por Gmail (só anciãos): escolhe período ou marca pastas de anos diferentes, junta num .zip */
 function contasMarca(k,on){on?CONTAS_SEL.add(k):CONTAS_SEL.delete(k);abrirAba('ancioes')}
 function contasOpcoesMes(mi,ma,sel){let o='';for(let a=mi;a<=ma;a++)for(let m=0;m<12;m++)o+=`<option value="${a}-${m}" ${sel===a+'-'+m?'selected':''}>${MESES_CT[m]} de ${a}</option>`;return o}
@@ -1018,10 +1031,7 @@ async function contasEnviar(){const L=contasSelLista(),arqs=[],vazios=[];
   const nomeZip='Contas da Congregação - '+per+'.zip',zip=new File([await fazZip(arqs)],nomeZip,{type:'application/zip'});
   const assunto='Contas da Congregação — '+per,texto='Segue em anexo os documentos das contas da congregação ('+per+').';
   const aviso=vazios.length?' Atenção: sem documentos em '+vazios.join(', ')+'.':'';
-  try{if(navigator.canShare&&navigator.canShare({files:[zip]})){await navigator.share({files:[zip],title:assunto,text:texto});msg('msgEnvio','✔ Escolha o Gmail na lista para enviar.'+aviso,1);return}}catch(e){if(e.name==='AbortError')return}
-  const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=nomeZip;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-  window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(texto),'_blank','noopener');
-  msg('msgEnvio','✔ O arquivo "'+nomeZip+'" foi baixado e o Gmail abriu. No Gmail, toque no clipe 📎 e anexe esse arquivo.'+aviso,1)}
+  msg('msgEnvio','✔ Documentos prontos.',1);entregaZip(zip,assunto,texto,aviso?aviso.trim():'')}
 /* S-140: no fim da página, só para anciãos */
 function inicioSemana(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
