@@ -472,9 +472,29 @@ async function nvApagaArq(area,id,lista){const upd={};upd[`arq/${id}`]=null;if(l
 /* links #arq-área-id abrem o arquivo baixando da nuvem */
 const ARQ_TIPO={};
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('a[href^="#arq-"]');if(!a)return;ev.preventDefault();
-  const [,area,id]=a.getAttribute('href').match(/^#arq-([a-z]+)-(.+)$/)||[];if(!area)return;
-  const w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;padding:20px">Abrindo o arquivo…</p>');
-  nvBaixaArq(area,id,ARQ_TIPO[area+id]).then(b=>{const u=URL.createObjectURL(b);if(w)w.location.href=u;else location.href=u}).catch(e=>{if(w)w.document.body.innerHTML='<p style="font-family:sans-serif;padding:20px">Não foi possível abrir: '+esc(String(e.message||e))+'</p>'})},true);
+  const [,area,id]=a.getAttribute('href').match(/^#arq-([a-z]+)-(.+)$/)||[];if(!area)return;verArquivo(area,id,a.textContent.replace(/^📄\s*/,'').trim())},true);
+/* Visualizador dentro do portal, com "Voltar para a lista" */
+let VER_URL=null;
+function fechaVer(){const v=document.getElementById('verArq');if(v)v.remove();if(VER_URL){URL.revokeObjectURL(VER_URL);VER_URL=null}document.body.style.overflow=''}
+async function verArquivo(area,id,titulo){fechaVer();const tipo=ARQ_TIPO[area+id]||'';
+  const v=document.createElement('div');v.id='verArq';v.style.cssText='position:fixed;inset:0;z-index:80;background:var(--bg,#050b18);display:flex;flex-direction:column';
+  v.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card,#0d1830)">
+     <button class="btn" onclick="history.back()" style="padding:9px 14px">← Voltar para a lista</button>
+     <b style="flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(titulo||'Documento')}</b>
+     <button class="btn cinza" id="verPrint" style="padding:9px 14px" disabled>🖨️ Imprimir / PDF</button>
+     <a class="btn cinza" id="verAba" target="_blank" rel="noopener" style="padding:9px 14px;text-decoration:none;pointer-events:none;opacity:.5">↗ Abrir em nova aba</a></div>
+   <div id="verCorpo" style="flex:1;position:relative;background:#fff"><p style="padding:20px;color:#333;font-family:sans-serif">Abrindo o documento…</p></div>`;
+  document.body.appendChild(v);document.body.style.overflow='hidden';history.pushState({ver:1},'');
+  try{const bl=await nvBaixaArq(area,id,tipo);if(!document.getElementById('verArq'))return;VER_URL=URL.createObjectURL(bl);
+    const c=document.getElementById('verCorpo');
+    if(/^image\//.test(bl.type))c.innerHTML=`<div style="height:100%;overflow:auto;text-align:center;background:#222"><img src="${VER_URL}" style="max-width:100%"></div>`;
+    else c.innerHTML=`<iframe id="verFrame" src="${VER_URL}" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff"></iframe>`;
+    const ab=document.getElementById('verAba');ab.href=VER_URL;ab.style.pointerEvents='';ab.style.opacity='';
+    const pr=document.getElementById('verPrint');pr.disabled=false;pr.onclick=()=>{const f=document.getElementById('verFrame');
+      try{if(f){f.contentWindow.focus();f.contentWindow.print()}else window.open(VER_URL,'_blank')}catch(e){window.open(VER_URL,'_blank')}}}
+  catch(e){const c=document.getElementById('verCorpo');if(c)c.innerHTML='<p style="padding:20px;color:#b91c1c;font-family:sans-serif">Não foi possível abrir: '+esc(String(e.message||e))+'</p>'}}
+/* o botão "voltar" do celular também fecha o visualizador */
+addEventListener('popstate',()=>{if(document.getElementById('verArq'))fechaVer()});
 
 /* ===== Globo girando ===== */
 const cv=document.getElementById('globo'),cx=cv.getContext('2d');
@@ -840,7 +860,7 @@ async function visitaPrepara(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
     await espera(800);
     let buf='';w.open=()=>({document:{write:h=>{buf+=h},writeln:h=>{buf+=h+'\n'},close(){},title:''},focus(){},print(){},close(){},addEventListener(){}});
     w.alert=()=>{};w.confirm=()=>false;w.s21SalvarAgora=()=>{};
-    const pega=fn=>{buf='';try{fn()}catch(e){console.warn(e)}return buf.replace(/<button[\s\S]*?<\/button>/gi,'')};
+    const pega=fn=>{buf='';try{fn()}catch(e){console.warn(e)}return buf.replace(/<button[\s\S]*?<\/button>/gi,'').replace(/<a [^>]*href="https:\/\/(wa\.me|mail\.google\.com)[^"]*"[^>]*>[\s\S]*?<\/a>/gi,'')};
     const novos=[];let ordem=0;
     // 2. S-21 por grupo (ano de serviço atual e o anterior)
     try{w.switchAdminTab('s21')}catch(e){}await espera(300);
