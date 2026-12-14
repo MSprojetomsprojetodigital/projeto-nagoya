@@ -558,6 +558,7 @@ function preparaLogin(){
     q.innerHTML='<button class="btn" style="width:100%;margin-bottom:8px;background:var(--ouro);color:#1a1a1a" onclick="entrarDono()">🔑 Entrar como responsável (conta do Firebase)</button>'}
   else{vis(true);document.getElementById('quemSalvo').style.display='none';
     document.getElementById('textoLogin').textContent='Primeira vez neste aparelho: digite seu ID, a senha e o seu número pessoal.'}
+  if(MODO==='anciao'&&!NV.dono){const t=document.getElementById('linkResp')||(()=>{const a=document.createElement('a');a.id='linkResp';a.href='#';a.textContent='🔑 Sou o responsável (entrar com e-mail)';a.style.cssText='display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--sub)';a.onclick=ev=>{ev.preventDefault();loginResp()};document.getElementById('btnEntrar').parentNode.appendChild(a);return a})();t.style.display=''}else{const t=document.getElementById('linkResp');if(t)t.style.display='none'}
 }
 async function entrar(){
   if(ls('aparelhoBloq')==='1')return mostraTrava(true);
@@ -621,6 +622,24 @@ async function entrarPapel(){
   papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];
   document.getElementById('quem').textContent='👤 '+n;mostra('site');abrirAba('ancioes');
 }
+/* Login do responsável direto no portal (e-mail e senha da conta do Firebase). Link: anciaos.html?responsavel */
+function loginResp(){if(!NV.ok)return alert('A nuvem não carregou. Verifique a internet e atualize a página.');
+  if(NV.dono)return entrarDono();
+  const m=document.createElement('div');m.id='modalResp';m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:70;padding:20px';
+  m.innerHTML=`<div class="caixa"><h2>🔑 Entrar como responsável</h2><p style="font-size:14px;color:var(--sub)">E-mail e senha da conta do responsável no Firebase.</p>
+   <label>E-mail</label><input id="rEmail" type="email" autocomplete="username" style="margin-bottom:8px">
+   <label>Senha</label><div style="position:relative"><input id="rSenha" type="password" autocomplete="current-password" style="padding-right:48px">
+   <button type="button" onclick="const i=document.getElementById('rSenha');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;cursor:pointer">👁</button></div>
+   <div class="erro" id="erroResp"></div>
+   <div style="display:flex;gap:10px;margin-top:10px"><button class="btn cinza" style="flex:1" onclick="document.getElementById('modalResp').remove()">Cancelar</button>
+   <button class="btn" style="flex:1" id="okResp">Entrar</button></div></div>`;
+  document.body.appendChild(m);document.getElementById('rEmail').focus();
+  const vai=async()=>{const e=document.getElementById('erroResp');e.textContent='Entrando…';
+    try{const r=await NV.auth.signInWithEmailAndPassword(document.getElementById('rEmail').value.trim(),document.getElementById('rSenha').value);
+      if(r.user.uid!==window.CONFIG_DONO_UID){await NV.auth.signOut();e.textContent='Esta conta não é a do responsável.';return}
+      NV.user=r.user;NV.dono=true;m.remove();entrarDono()}catch(x){e.textContent='E-mail ou senha incorretos.'}};
+  document.getElementById('okResp').onclick=vai;document.getElementById('rSenha').addEventListener('keydown',ev=>{if(ev.key==='Enter')vai()})}
+if(/[?&]responsavel/.test(location.search))setTimeout(()=>{try{abrirLogin()}catch(e){}if(MODO==='anciao')(NV.dono?entrarDono():loginResp())},1200);
 function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao'};nvAtivaAnc();nvAtivaDados();
   document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes')}
 function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
