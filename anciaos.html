@@ -800,7 +800,10 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
      <button class="btn" style="flex:2;min-width:220px" onclick="visitaPrepara()">🔄 Preparar documentos para a visita</button>
      <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📧 Enviar marcados por Gmail (${visitaQtd()})</button></div>
      <div style="font-size:13px;color:var(--sub);margin-top:6px">${VISITA_INFO.data?`Preparado em <b>${new Date(VISITA_INFO.data).toLocaleString('pt-BR')}</b>. Se algo mudar no S-21, toque em Preparar de novo.`:'Toque em "Preparar" para gerar as cópias do S-21, resumos, S-88 e contatos.'}</div>
-     <div id="msgVisPrep" style="margin-top:6px;font-size:14px"></div>`
+     <div id="msgVisPrep" style="margin-top:6px;font-size:14px"></div>
+     <div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+       <button class="btn" style="background:#15803d" onclick="visitaTermino()">✅ Término da verificação — limpar para a próxima visita</button>
+       <span style="font-size:13px;color:var(--sub)">${VISITA_INFO.ultima?`Última verificação: <b>${new Date(VISITA_INFO.ultima).toLocaleDateString('pt-BR')}</b>`:'Apaga só as cópias. Os originais (Contas, S-21, S-88, contatos) não são apagados.'}</span></div>`
    :`<p style="color:var(--ouro);font-size:14px">Para preparar e guardar os documentos, entre pela nuvem (login de ancião ou "Entrar como responsável").</p>`}</div>
   ${visitaSecao('💰 1. Contas da congregação',`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
      <label>De <select id="vsDe">${contasOpcoesMes(mi,new Date().getFullYear(),deV)}</select></label>
@@ -846,6 +849,27 @@ async function visitaAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^
   abrirAba('ancioes');msg('msgVisita','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
 function visitaApaga(id){const d=(VISITA_DOCS||[]).find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar documento — '+esc(d.nome),async()=>{if(d.nv)await nvApagaArq('visita',id,'docs');else{const i=visitaLocal.indexOf(d);if(i>=0)visitaLocal.splice(i,1)}abrirAba('ancioes')})}
+/* Término da verificação: limpa só as cópias da pasta da visita. Os originais (aba Contas, Relatório) ficam. */
+function visitaTermino(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
+  const nOut=(VISITA_DOCS||[]).length,m=document.createElement('div');m.id='modalTerm';
+  m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:90;padding:20px';
+  m.innerHTML=`<div class="caixa"><h2>✅ Término da verificação</h2>
+   <p style="font-size:14px">A pasta da visita fica limpa para a próxima visita. Serão apagadas <b>só as cópias</b>:</p>
+   <ul style="font-size:14px;margin:6px 0 10px 18px"><li>cartões S-21, resumos, S-88 e contatos copiados</li><li>a escolha dos meses das Contas</li></ul>
+   <p style="font-size:13px;color:var(--verde)">✔ Os originais <b>não</b> são apagados: documentos da aba Contas e os dados do S-21, S-88 e contatos no Relatório.</p>
+   ${nOut?`<label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:10px 0;cursor:pointer"><input type="checkbox" id="termOutros" style="width:20px;height:20px">
+     <span>Apagar também os <b>${nOut} "Outros documentos"</b> anexados à mão (só existem nesta pasta — pede a chave mestre)</span></label>`:''}
+   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn cinza" style="flex:1" onclick="document.getElementById('modalTerm').remove()">Cancelar</button>
+   <button class="btn" style="flex:1;background:#15803d" id="okTerm">Limpar a pasta</button></div></div>`;
+  document.body.appendChild(m);
+  document.getElementById('okTerm').onclick=()=>{const tb=document.getElementById('termOutros'),outros=!!(tb&&tb.checked);m.remove();
+    const limpa=async()=>{const upd={contasMeses:null,'info/data':null,'info/qtd':null,'info/ultima':Date.now()};
+      VISITA_GER.forEach(d=>{upd['gerados/'+d.id]=null;upd['arq/'+d.id]=null});
+      if(outros)(VISITA_DOCS||[]).forEach(d=>{upd['docs/'+d.id]=null;upd['arq/'+d.id]=null});
+      try{await NV.db.ref('portal/visita').update(upd);VIS_OFF.clear();visitaAbertos={};abrirAba('ancioes');
+        const x=document.getElementById('msgVisPrep');if(x){x.style.color='var(--verde)';x.textContent='✔ Pasta limpa para a próxima visita. Os originais continuam guardados.'}}
+      catch(e){alert('Não foi possível limpar: '+(e.message||e))}};
+    if(outros)pedeMestre('Apagar também os "Outros documentos" da visita',limpa);else limpa()}}
 /* ---- Gera as cópias usando o Relatório aberto escondido ---- */
 const espera=ms=>new Promise(r=>setTimeout(r,ms));
 function pagina(titulo,css,corpo){return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${css}</style></head><body>${corpo}</body></html>`}
@@ -891,7 +915,7 @@ async function visitaPrepara(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
     const velhos=VISITA_GER.map(d=>d.id),upd={};velhos.forEach(id=>{upd['gerados/'+id]=null;upd['arq/'+id]=null});if(velhos.length)await NV.db.ref('portal/visita').update(upd);
     let id=Date.now(),n=0;for(const d of novos){const meta={id:id,secao:d.secao,titulo:d.titulo,ordem:d.ordem,tipo:'text/html',nv:true};if(d.grupo)meta.grupo=d.grupo;
       await nvSobeArq('visita',id,new Blob([d.html],{type:'text/html'}));await NV.db.ref('portal/visita/gerados/'+id).set(meta);id++;n++;if(n%10===0)st(`⏳ Guardando: ${n} de ${novos.length}…`)}
-    await NV.db.ref('portal/visita/info').set({data:Date.now(),qtd:novos.length});
+    await NV.db.ref('portal/visita/info').update({data:Date.now(),qtd:novos.length});
     st(`✔ Pronto: ${novos.filter(d=>d.secao==='s21').length} cartões S-21, ${novos.filter(d=>d.secao==='cat').length} resumos, ${novos.filter(d=>d.secao==='s88').length?'S-88':'sem S-88'} e ${novos.filter(d=>d.secao==='contatos').length?'contatos':'sem contatos'}.`);
   }catch(e){er('Não foi possível preparar: '+(e.message||e))}finally{f.remove()}}
 /* ---- Envia tudo num .zip, com uma pasta para cada parte ---- */
