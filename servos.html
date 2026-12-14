@@ -642,7 +642,7 @@ function loginResp(){if(!NV.ok)return alert('A nuvem não carregou. Verifique a 
 if(/[?&]responsavel/.test(location.search))setTimeout(()=>{try{abrirLogin()}catch(e){}if(MODO==='anciao')(NV.dono?entrarDono():loginResp())},1200);
 function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao'};nvAtivaAnc();nvAtivaDados();
   document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes')}
-function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;VISITA_DOCS=null;document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
+function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
@@ -746,32 +746,71 @@ function telaAnciaos(){
    <p class="vazio" style="margin-top:10px">${s[2]}</p></div>${ancSub==='escola'?blocoS140():''}${ancSub==='secretario'?telaS3():''}`;
 }
 
-/* ===== Documentos para a visita do Superintendente de Circuito (só anciãos e o superintendente) ===== */
-let visitaAno=new Date().getFullYear(),VISITA_DOCS=null,visitaLocal=[];
+/* ===== Documentos para a visita do Superintendente de Circuito (só anciãos e o superintendente) =====
+   1 Contas (meses escolhidos da pasta Contas) · 2 S-21 por grupo · 3 Resumos P. Regular/P. Auxiliar/Publicador
+   4 S-88 · 5 Contatos de Emergência · 6 Outros documentos (anexados à mão)
+   As cópias 2 a 5 são geradas pelo próprio Relatório (aberto escondido) e guardadas como páginas prontas para imprimir/PDF. */
+let visitaAno=new Date().getFullYear(),VISITA_DOCS=null,visitaLocal=[],VISITA_GER=[],VISITA_MESES=[],VISITA_INFO={},visitaAbertos={};
 function visitaCarrega(){if(VISITA_DOCS!==null)return;VISITA_DOCS=[];
-  if(nvSessao()&&nvPapel()==='anciao')NV.db.ref('portal/visita/docs').on('value',s=>{VISITA_DOCS=Object.values(s.val()||{});if(abaAtual==='ancioes'&&ancSub==='visita'&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||''))abrirAba('ancioes')});
+  if(nvSessao()&&nvPapel()==='anciao'){const re=()=>{if(abaAtual==='ancioes'&&ancSub==='visita'&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||''))abrirAba('ancioes')};
+    NV.db.ref('portal/visita/docs').on('value',s=>{VISITA_DOCS=Object.values(s.val()||{});re()});
+    NV.db.ref('portal/visita/gerados').on('value',s=>{VISITA_GER=Object.values(s.val()||{});re()});
+    NV.db.ref('portal/visita/contasMeses').on('value',s=>{VISITA_MESES=s.val()||[];re()});
+    NV.db.ref('portal/visita/info').on('value',s=>{VISITA_INFO=s.val()||{};re()})}
   else VISITA_DOCS=visitaLocal}
-function telaVisita(){visitaCarrega();const [mi]=contasFaixa(),ma=new Date().getFullYear()+1;visitaAno=Math.min(ma,Math.max(mi,visitaAno));
-  const seta=(n,ok,t)=>`<button class="btn" style="min-width:52px;font-size:22px;padding:6px 14px;${ok?'':'opacity:.3;pointer-events:none'}" onclick="visitaAno+=${n};abrirAba('ancioes')" aria-label="${t}">${n<0?'◀':'▶'}</button>`;
-  const docs=(VISITA_DOCS||[]).filter(d=>d.ano===visitaAno).sort((a,b)=>a.id-b.id);
+const lnk=d=>d.nv?(ARQ_TIPO['visita'+d.id]=d.tipo,`#arq-visita-${d.id}`):'#';
+const lnkC=d=>urlDe(d,'ct-'+d.id);
+function visitaSecao(t,corpo){return `<div class="cartao"><h3 style="margin-bottom:8px">${t}</h3>${corpo}</div>`}
+function visitaLink(d,txt){return `<div style="padding:6px 0;border-top:1px solid var(--line)"><a href="${lnk(d)}" style="color:var(--ciano)">📄 ${esc(txt||d.titulo||d.nome)}</a></div>`}
+function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='anciao';
+  const [mi]=contasFaixa(),ma=new Date().getFullYear()+1;visitaAno=Math.min(ma,Math.max(mi,visitaAno));
+  const G=VISITA_GER,por=s=>G.filter(d=>d.secao===s).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.titulo).localeCompare(String(b.titulo)));
+  const meses=VISITA_MESES.map(k=>k.split('-').map(Number)).sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+  const hoje=new Date(),dI=new Date(hoje.getFullYear(),hoje.getMonth()-6,1),dF=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
+  const deV=meses.length?meses[0].join('-'):Math.max(mi,dI.getFullYear())+'-'+dI.getMonth(),ateV=meses.length?meses[meses.length-1].join('-'):dF.getFullYear()+'-'+dF.getMonth();
+  const grupos=[...new Set(por('s21').map(d=>d.grupo))];
+  const seta=(n,ok,t)=>`<button class="btn" style="min-width:44px;font-size:18px;padding:4px 12px;${ok?'':'opacity:.3;pointer-events:none'}" onclick="visitaAno+=${n};abrirAba('ancioes')" aria-label="${t}">${n<0?'◀':'▶'}</button>`;
+  const outros=(VISITA_DOCS||[]).filter(d=>d.ano===visitaAno).sort((a,b)=>a.id-b.id);
   return `<div class="cartao"><h3>📁 Documentos para a visita do Superintendente de Circuito</h3>
-   <p class="vazio" style="margin:6px 0 12px">Documentos que o superintendente de circuito precisa ver na visita. Só os anciãos e o superintendente veem.${nvSessao()?'':' <b style="color:var(--ouro)">Modo de teste: os documentos ficam só neste aparelho até recarregar a página.</b>'}</p>
-   <div style="display:flex;align-items:center;justify-content:center;gap:16px">${seta(-1,visitaAno>mi,'Ano anterior')}<div style="font-size:28px;font-weight:700;min-width:90px;text-align:center">${visitaAno}</div>${seta(1,visitaAno<ma,'Próximo ano')}</div></div>
-   <div class="cartao">
+   <p class="vazio" style="margin:6px 0 12px">Tudo o que o superintendente precisa ver na visita, num lugar só. Só os anciãos e o superintendente veem.</p>
+   ${nuvem?`<div style="display:flex;gap:10px;flex-wrap:wrap">
+     <button class="btn" style="flex:2;min-width:220px" onclick="visitaPrepara()">🔄 Preparar documentos para a visita</button>
+     <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📧 Enviar tudo por Gmail</button></div>
+     <div style="font-size:13px;color:var(--sub);margin-top:6px">${VISITA_INFO.data?`Preparado em <b>${new Date(VISITA_INFO.data).toLocaleString('pt-BR')}</b>. Se algo mudar no S-21, toque em Preparar de novo.`:'Toque em "Preparar" para gerar as cópias do S-21, resumos, S-88 e contatos.'}</div>
+     <div id="msgVisPrep" style="margin-top:6px;font-size:14px"></div>`
+   :`<p style="color:var(--ouro);font-size:14px">Para preparar e guardar os documentos, entre pela nuvem (login de ancião ou "Entrar como responsável").</p>`}</div>
+  ${visitaSecao('💰 1. Contas da congregação',`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+     <label>De <select id="vsDe">${contasOpcoesMes(mi,new Date().getFullYear(),deV)}</select></label>
+     <label>até <select id="vsAte">${contasOpcoesMes(mi,new Date().getFullYear(),ateV)}</select></label>
+     <button class="btn" onclick="visitaCopiaContas()" ${nuvem?'':'disabled'}>Copiar para a visita</button>
+     ${meses.length?`<button class="btn cinza" onclick="visitaCopiaContas(true)" ${nuvem?'':'disabled'}>Tirar</button>`:''}</div>
+   ${meses.length?meses.map(([a,m])=>{const ds=contasDoMes(a,m);return `<div style="margin-top:10px"><b>📂 ${MESES_CT[m]} de ${a}</b>${ds.length?ds.map(d=>`<div style="padding:4px 0 4px 14px"><a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a></div>`).join(''):'<div style="padding:4px 14px;color:#f59e0b;font-size:13px">⚠️ Pasta vazia na aba Contas.</div>'}</div>`}).join('')
+     :'<p class="vazio" style="margin-top:8px">Escolha os meses (normalmente os 6 últimos) e toque em "Copiar para a visita".</p>'}`)}
+  ${visitaSecao('📋 2. S-21 — cartões por grupo',grupos.length?grupos.map(g=>{const ds=por('s21').filter(d=>d.grupo===g),ab=visitaAbertos[g];
+     return `<div style="border-top:1px solid var(--line);padding:6px 0"><a href="#" style="color:var(--txt);font-weight:700;text-decoration:none" onclick="visitaAbertos['${esc(g)}']=!visitaAbertos['${esc(g)}'];abrirAba('ancioes');return false">${ab?'📂':'📁'} ${esc(g)} <span style="font-weight:400;color:var(--sub)">(${ds.length} ${ds.length===1?'cartão':'cartões'})</span></a>
+       ${ab?ds.map(d=>`<div style="padding:4px 0 4px 18px"><a href="${lnk(d)}" style="color:var(--ciano)">📄 ${esc(d.titulo)}</a></div>`).join(''):''}</div>`}).join(''):'<p class="vazio">Ainda não preparado.</p>')}
+  ${visitaSecao('🟤🟢🔵 3. Resumos por categoria',por('cat').length?por('cat').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>')}
+  ${visitaSecao('📊 4. S-88',por('s88').length?por('s88').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>')}
+  ${visitaSecao('🚨 5. Contatos de Emergência',por('contatos').length?por('contatos').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>')}
+  ${visitaSecao('📎 6. Outros documentos',`<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px">${seta(-1,visitaAno>mi,'Ano anterior')}<b style="font-size:22px">${visitaAno}</b>${seta(1,visitaAno<ma,'Próximo ano')}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('visArq').click()">📎 Anexar documento</button>
      <button class="btn" style="flex:1;min-width:140px;background:#3a4766;color:var(--txt)" onclick="document.getElementById('visFoto').click()">📷 Tirar foto</button></div>
-   <div style="border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin:10px 0 12px;cursor:pointer" onclick="document.getElementById('visArq').click()"
+   <div style="border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;margin:10px 0;cursor:pointer" onclick="document.getElementById('visArq').click()"
      ondragover="event.preventDefault();this.style.borderColor='var(--ciano)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';visitaAdiciona(event.dataTransfer.files)">ou arraste os documentos para cá (PDF ou foto)</div>
    <input type="file" id="visArq" accept="application/pdf,image/*" multiple style="display:none" onchange="visitaAdiciona(this.files)">
    <input type="file" id="visFoto" accept="image/*" capture="environment" style="display:none" onchange="visitaAdiciona(this.files)">
    <div id="msgVisita"></div>
-   ${docs.length?docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0">
-     <span style="font-size:22px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
-     <a href="${d.nv?(ARQ_TIPO['visita'+d.id]=d.tipo,'#arq-visita-'+d.id):urlDe(d,'vs-'+d.id)}" target="_blank" rel="noopener" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
+   ${outros.length?outros.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0">
+     <span style="font-size:20px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
+     <a href="${d.nv?lnk(d):urlDe(d,'vs-'+d.id)}" target="_blank" rel="noopener" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
      <span style="font-size:12px;color:var(--sub)">${new Date(d.id).toLocaleDateString('pt-BR')}</span>
      <button class="btn" style="background:#7a1f2b;color:#fff;padding:6px 10px" onclick="visitaApaga(${d.id})">Apagar</button></div>`).join('')
-     :'<p class="vazio">Nenhum documento neste ano ainda.</p>'}</div>`}
+     :'<p class="vazio">Nenhum documento neste ano ainda.</p>'}`)}`}
+function visitaCopiaContas(tirar){if(!nvSessao())return;
+  if(tirar)return NV.db.ref('portal/visita/contasMeses').remove();
+  let [a1,m1]=v('vsDe').split('-').map(Number),[a2,m2]=v('vsAte').split('-').map(Number),i=a1*12+m1,f=a2*12+m2;if(i>f)[i,f]=[f,i];
+  const L=[];for(let x=i;x<=f;x++)L.push(Math.floor(x/12)+'-'+(x%12));NV.db.ref('portal/visita/contasMeses').set(L)}
 async function visitaAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^image\//.test(f.type)||/\.pdf$/i.test(f.name));if(!fs.length)return msg('msgVisita','Só PDF ou foto.');
   let id=Date.now();
   if(nvSessao()){msg('msgVisita','⏳ Guardando na nuvem…',1);
@@ -781,6 +820,71 @@ async function visitaAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^
   abrirAba('ancioes');msg('msgVisita','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
 function visitaApaga(id){const d=(VISITA_DOCS||[]).find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar documento — '+esc(d.nome),async()=>{if(d.nv)await nvApagaArq('visita',id,'docs');else{const i=visitaLocal.indexOf(d);if(i>=0)visitaLocal.splice(i,1)}abrirAba('ancioes')})}
+/* ---- Gera as cópias usando o Relatório aberto escondido ---- */
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+function pagina(titulo,css,corpo){return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>${css}</style></head><body>${corpo}</body></html>`}
+async function visitaPrepara(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
+  const st=t=>{const m=document.getElementById('msgVisPrep');if(m){m.style.color='var(--verde)';m.textContent=t}},er=t=>{const m=document.getElementById('msgVisPrep');if(m){m.style.color='#ef4444';m.textContent=t}};
+  st('⏳ Abrindo o Relatório…');
+  const f=document.createElement('iframe');f.style.cssText='position:fixed;left:-6000px;top:0;width:1200px;height:900px;border:0';f.src='relatorio/index.html?portal=1';document.body.appendChild(f);
+  try{
+    await new Promise((ok,no)=>{f.onload=ok;setTimeout(()=>no(new Error('o Relatório não abriu')),30000)});const w=f.contentWindow;
+    let pronto=false;for(let i=0;i<80&&!pronto;i++){await espera(500);try{pronto=w.eval("typeof MEMBROS!=='undefined'&&Object.keys(MEMBROS).length>0&&Object.keys(carregarS21Dados()).length>0&&(!window.NUVEM||NUVEM.online)")}catch(e){}}
+    if(!pronto)throw new Error('o Relatório não carregou os dados do S-21. Confira se está Online.');
+    await espera(800);
+    let buf='';w.open=()=>({document:{write:h=>{buf+=h},writeln:h=>{buf+=h+'\n'},close(){},title:''},focus(){},print(){},close(){},addEventListener(){}});
+    w.alert=()=>{};w.confirm=()=>false;w.s21SalvarAgora=()=>{};
+    const pega=fn=>{buf='';try{fn()}catch(e){console.warn(e)}return buf.replace(/<button[\s\S]*?<\/button>/gi,'')};
+    const novos=[];let ordem=0;
+    // 2. S-21 por grupo (ano de serviço atual e o anterior)
+    try{w.switchAdminTab('s21')}catch(e){}await espera(300);
+    const grupos=w.eval('Object.keys(MEMBROS)');let feitos=0,total=grupos.reduce((t,g)=>t+(w.listaS21Grupo(g)||[]).length,0);
+    for(const g of grupos){for(const m of (w.listaS21Grupo(g)||[])){
+      const gs=w.document.getElementById('s21GrupoSelect');gs.value=g;try{w.carregarPublicadoresS21()}catch(e){}
+      const ps=w.document.getElementById('s21PublicadorSelect');ps.value=String(m.id);w.abrirS21();await espera(30);
+      const anos=[...w.document.querySelectorAll('#s21CardContainer button[data-ano]')].slice(-2);let html='';
+      for(const b of (anos.length?anos:[null])){if(b){b.click();await espera(20)}const bt=w.document.querySelector('#s21TabelaContainer .s21-btn-print');if(bt){const h=pega(()=>bt.click());if(h)html+=h}}
+      if(html){const corpo=[...html.matchAll(/<body[^>]*>([\s\S]*?)<\/body>/gi)].map(x=>x[1]),css=(html.match(/<style>([\s\S]*?)<\/style>/i)||[])[1]||'';
+        novos.push({secao:'s21',grupo:g,titulo:m.nome,ordem:ordem++,html:pagina('S-21 — '+m.nome,css+'.pag{page-break-after:always}',(corpo.length?corpo:[html]).map(c=>'<div class="pag">'+c+'</div>').join(''))})}
+      feitos++;if(feitos%5===0)st(`⏳ Copiando os cartões S-21: ${feitos} de ${total}…`)}}
+    // 3. Resumos por categoria
+    st('⏳ Copiando os resumos por categoria…');
+    for(const [c,t] of [['reg','P. Regular'],['aux','P. Auxiliar'],['pub','Publicador']]){try{w.switchAdminTab('s21'+c)}catch(e){}await espera(200);
+      const bt=w.document.querySelector('#s21'+c+'CardContainer .s21-btn-print');if(bt){const h=pega(()=>bt.click());if(h)novos.push({secao:'cat',titulo:t,ordem:ordem++,html:h})}}
+    // 4. S-88
+    st('⏳ Copiando o S-88…');try{w.switchAdminTab('s88')}catch(e){}await espera(500);
+    {const sel=w.document.getElementById('s88AnoSelect'),hj=new Date(),ini=(hj.getMonth()>=8?hj.getFullYear():hj.getFullYear()-1)-1;   // ano de serviço anterior + atual
+     if(sel&&[...sel.options].some(o=>+o.value===ini)){sel.value=String(ini);try{w.renderS88()}catch(e){}await espera(300)}}
+    {const el=w.document.getElementById('s88ContentInterno');if(el&&el.innerHTML.trim()){const css=[...w.document.querySelectorAll('style')].map(x=>x.textContent).join('\n');
+      novos.push({secao:'s88',titulo:'S-88 — Assistência às reuniões',ordem:ordem++,html:pagina('S-88',css+'\nbody{background:#fff!important;color:#000!important;padding:20px}body *{color:#000!important;background-color:transparent!important;border-color:#999!important}',el.outerHTML)})}}
+    // 5. Contatos de emergência
+    {const h=pega(()=>w.imprimirContatos());if(h)novos.push({secao:'contatos',titulo:'Contatos de Emergência',ordem:ordem++,html:h})}
+    if(!novos.length)throw new Error('nenhum documento foi gerado');
+    // guarda na nuvem (troca as cópias antigas pelas novas)
+    st(`⏳ Guardando ${novos.length} documentos na nuvem…`);
+    const velhos=VISITA_GER.map(d=>d.id),upd={};velhos.forEach(id=>{upd['gerados/'+id]=null;upd['arq/'+id]=null});if(velhos.length)await NV.db.ref('portal/visita').update(upd);
+    let id=Date.now(),n=0;for(const d of novos){const meta={id:id,secao:d.secao,titulo:d.titulo,ordem:d.ordem,tipo:'text/html',nv:true};if(d.grupo)meta.grupo=d.grupo;
+      await nvSobeArq('visita',id,new Blob([d.html],{type:'text/html'}));await NV.db.ref('portal/visita/gerados/'+id).set(meta);id++;n++;if(n%10===0)st(`⏳ Guardando: ${n} de ${novos.length}…`)}
+    await NV.db.ref('portal/visita/info').set({data:Date.now(),qtd:novos.length});
+    st(`✔ Pronto: ${novos.filter(d=>d.secao==='s21').length} cartões S-21, ${novos.filter(d=>d.secao==='cat').length} resumos, ${novos.filter(d=>d.secao==='s88').length?'S-88':'sem S-88'} e ${novos.filter(d=>d.secao==='contatos').length?'contatos':'sem contatos'}.`);
+  }catch(e){er('Não foi possível preparar: '+(e.message||e))}finally{f.remove()}}
+/* ---- Envia tudo num .zip, com uma pasta para cada parte ---- */
+async function visitaEnviar(){const st=t=>{const m=document.getElementById('msgVisPrep');if(m){m.style.color='var(--verde)';m.textContent=t}};
+  const arqs=[],nomeOk=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').trim();
+  st('⏳ Juntando os documentos…');
+  try{for(const k of VISITA_MESES){const [a,m]=k.split('-').map(Number);for(const d of contasDoMes(a,m))arqs.push({nome:`1 Contas/${a}-${String(m+1).padStart(2,'0')} ${MESES_CT[m]}/${nomeOk(d.nome)}`,d,area:'contas'})}
+    const pasta={s21:'2 S-21',cat:'3 Resumos',s88:'4 S-88',contatos:'5 Contatos de Emergência'};
+    for(const d of VISITA_GER)arqs.push({nome:`${pasta[d.secao]||'Outros'}/${d.grupo?nomeOk(d.grupo)+'/':''}${nomeOk(d.titulo)}.html`,d,area:'visita'});
+    for(const d of (VISITA_DOCS||[]))arqs.push({nome:`6 Outros/${d.ano}/${nomeOk(d.nome)}`,d,area:'visita'});
+    if(!arqs.length)return st('Nada para enviar ainda. Toque em "Preparar documentos para a visita".');
+    let n=0;for(const x of arqs){x.blob=x.d.blob||await nvBaixaArq(x.area,x.d.id,x.d.tipo);n++;if(n%10===0)st(`⏳ Baixando: ${n} de ${arqs.length}…`)}
+    const nomeZip='Documentos para a visita do Superintendente - '+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.zip',zip=new File([await fazZip(arqs)],nomeZip,{type:'application/zip'});
+    const assunto='Documentos para a visita do Superintendente de Circuito',texto='Segue em anexo os documentos para a visita do superintendente de circuito.';
+    try{if(navigator.canShare&&navigator.canShare({files:[zip]})){await navigator.share({files:[zip],title:assunto,text:texto});return st('✔ Escolha o Gmail na lista para enviar.')}}catch(e){if(e.name==='AbortError')return}
+    const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=nomeZip;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(texto),'_blank','noopener');
+    st('✔ O arquivo "'+nomeZip+'" foi baixado e o Gmail abriu. No Gmail, toque no clipe 📎 e anexe esse arquivo.')}
+  catch(e){const m=document.getElementById('msgVisPrep');if(m){m.style.color='#ef4444';m.textContent='Não foi possível juntar os documentos: '+(e.message||e)}}}
 /* ===== Contas da Congregação: pastas por ano e mês (5 anos, a partir de 2023) ===== */
 const MESES_CT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const CONTAS_INICIO=2022,CONTAS_ANOS=6; // ano atual + 5 anteriores (em 2028 sai o 2022)
