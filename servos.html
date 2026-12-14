@@ -750,6 +750,9 @@ function telaAnciaos(){
    1 Contas (meses escolhidos da pasta Contas) · 2 S-21 por grupo · 3 Resumos P. Regular/P. Auxiliar/Publicador
    4 S-88 · 5 Contatos de Emergência · 6 Outros documentos (anexados à mão)
    As cópias 2 a 5 são geradas pelo próprio Relatório (aberto escondido) e guardadas como páginas prontas para imprimir/PDF. */
+const VIS_OFF=new Set();   // itens desmarcados para o envio por Gmail (começa tudo marcado)
+function vck(k){return `<input type="checkbox" title="Enviar por Gmail" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;cursor:pointer" ${VIS_OFF.has(k)?'':'checked'} onclick="event.stopPropagation()" onchange="this.checked?VIS_OFF.delete('${k.replace(/'/g,"\\'")}'):VIS_OFF.add('${k.replace(/'/g,"\\'")}');abrirAba('ancioes')">`}
+function vckSec(ks){const on=ks.length&&ks.every(k=>!VIS_OFF.has(k));return ks.length?`<input type="checkbox" title="Marcar ou desmarcar a parte inteira" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;cursor:pointer" ${on?'checked':''} onchange="${JSON.stringify(ks).replace(/"/g,'&quot;')}.forEach(k=>this.checked?VIS_OFF.delete(k):VIS_OFF.add(k));abrirAba('ancioes')">`:''}
 let visitaAno=new Date().getFullYear(),VISITA_DOCS=null,visitaLocal=[],VISITA_GER=[],VISITA_MESES=[],VISITA_INFO={},visitaAbertos={};
 function visitaCarrega(){if(VISITA_DOCS!==null)return;VISITA_DOCS=[];
   if(nvSessao()&&nvPapel()==='anciao'){const re=()=>{if(abaAtual==='ancioes'&&ancSub==='visita'&&!/INPUT|SELECT/.test((document.activeElement||{}).tagName||''))abrirAba('ancioes')};
@@ -760,8 +763,8 @@ function visitaCarrega(){if(VISITA_DOCS!==null)return;VISITA_DOCS=[];
   else VISITA_DOCS=visitaLocal}
 const lnk=d=>d.nv?(ARQ_TIPO['visita'+d.id]=d.tipo,`#arq-visita-${d.id}`):'#';
 const lnkC=d=>urlDe(d,'ct-'+d.id);
-function visitaSecao(t,corpo){return `<div class="cartao"><h3 style="margin-bottom:8px">${t}</h3>${corpo}</div>`}
-function visitaLink(d,txt){return `<div style="padding:6px 0;border-top:1px solid var(--line)"><a href="${lnk(d)}" style="color:var(--ciano)">📄 ${esc(txt||d.titulo||d.nome)}</a></div>`}
+function visitaSecao(t,corpo,ks){return `<div class="cartao"><h3 style="margin-bottom:8px">${vckSec(ks||[])}${t}</h3>${corpo}</div>`}
+function visitaLink(d,txt){return `<div style="padding:6px 0;border-top:1px solid var(--line)">${vck('d:'+d.id)}<a href="${lnk(d)}" style="color:var(--ciano)">📄 ${esc(txt||d.titulo||d.nome)}</a></div>`}
 function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='anciao';
   const [mi]=contasFaixa(),ma=new Date().getFullYear()+1;visitaAno=Math.min(ma,Math.max(mi,visitaAno));
   const G=VISITA_GER,por=s=>G.filter(d=>d.secao===s).sort((a,b)=>(a.ordem||0)-(b.ordem||0)||String(a.titulo).localeCompare(String(b.titulo)));
@@ -775,7 +778,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
    <p class="vazio" style="margin:6px 0 12px">Tudo o que o superintendente precisa ver na visita, num lugar só. Só os anciãos e o superintendente veem.</p>
    ${nuvem?`<div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:2;min-width:220px" onclick="visitaPrepara()">🔄 Preparar documentos para a visita</button>
-     <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📧 Enviar tudo por Gmail</button></div>
+     <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📧 Enviar marcados por Gmail (${visitaQtd()})</button></div>
      <div style="font-size:13px;color:var(--sub);margin-top:6px">${VISITA_INFO.data?`Preparado em <b>${new Date(VISITA_INFO.data).toLocaleString('pt-BR')}</b>. Se algo mudar no S-21, toque em Preparar de novo.`:'Toque em "Preparar" para gerar as cópias do S-21, resumos, S-88 e contatos.'}</div>
      <div id="msgVisPrep" style="margin-top:6px;font-size:14px"></div>`
    :`<p style="color:var(--ouro);font-size:14px">Para preparar e guardar os documentos, entre pela nuvem (login de ancião ou "Entrar como responsável").</p>`}</div>
@@ -784,14 +787,14 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
      <label>até <select id="vsAte">${contasOpcoesMes(mi,new Date().getFullYear(),ateV)}</select></label>
      <button class="btn" onclick="visitaCopiaContas()" ${nuvem?'':'disabled'}>Copiar para a visita</button>
      ${meses.length?`<button class="btn cinza" onclick="visitaCopiaContas(true)" ${nuvem?'':'disabled'}>Tirar</button>`:''}</div>
-   ${meses.length?meses.map(([a,m])=>{const ds=contasDoMes(a,m);return `<div style="margin-top:10px"><b>📂 ${MESES_CT[m]} de ${a}</b>${ds.length?ds.map(d=>`<div style="padding:4px 0 4px 14px"><a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a></div>`).join(''):'<div style="padding:4px 14px;color:#f59e0b;font-size:13px">⚠️ Pasta vazia na aba Contas.</div>'}</div>`}).join('')
-     :'<p class="vazio" style="margin-top:8px">Escolha os meses (normalmente os 6 últimos) e toque em "Copiar para a visita".</p>'}`)}
+   ${meses.length?meses.map(([a,m])=>{const ds=contasDoMes(a,m);return `<div style="margin-top:10px">${vck('m:'+a+'-'+m)}<b>📂 ${MESES_CT[m]} de ${a}</b>${ds.length?ds.map(d=>`<div style="padding:4px 0 4px 14px"><a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a></div>`).join(''):'<div style="padding:4px 14px;color:#f59e0b;font-size:13px">⚠️ Pasta vazia na aba Contas.</div>'}</div>`}).join('')
+     :'<p class="vazio" style="margin-top:8px">Escolha os meses (normalmente os 6 últimos) e toque em "Copiar para a visita".</p>'}`,meses.map(([a,m])=>'m:'+a+'-'+m))}
   ${visitaSecao('📋 2. S-21 — cartões por grupo',grupos.length?grupos.map(g=>{const ds=por('s21').filter(d=>d.grupo===g),ab=visitaAbertos[g];
-     return `<div style="border-top:1px solid var(--line);padding:6px 0"><a href="#" style="color:var(--txt);font-weight:700;text-decoration:none" onclick="visitaAbertos['${esc(g)}']=!visitaAbertos['${esc(g)}'];abrirAba('ancioes');return false">${ab?'📂':'📁'} ${esc(g)} <span style="font-weight:400;color:var(--sub)">(${ds.length} ${ds.length===1?'cartão':'cartões'})</span></a>
-       ${ab?ds.map(d=>`<div style="padding:4px 0 4px 18px"><a href="${lnk(d)}" style="color:var(--ciano)">📄 ${esc(d.titulo)}</a></div>`).join(''):''}</div>`}).join(''):'<p class="vazio">Ainda não preparado.</p>')}
-  ${visitaSecao('🟤🟢🔵 3. Resumos por categoria',por('cat').length?por('cat').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>')}
-  ${visitaSecao('📊 4. S-88',por('s88').length?por('s88').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>')}
-  ${visitaSecao('🚨 5. Contatos de Emergência',por('contatos').length?por('contatos').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>')}
+     return `<div style="border-top:1px solid var(--line);padding:6px 0">${vck('g:'+g)}<a href="#" style="color:var(--txt);font-weight:700;text-decoration:none" onclick="visitaAbertos['${esc(g)}']=!visitaAbertos['${esc(g)}'];abrirAba('ancioes');return false">${ab?'📂':'📁'} ${esc(g)} <span style="font-weight:400;color:var(--sub)">(${ds.length} ${ds.length===1?'cartão':'cartões'})</span></a>
+       ${ab?ds.map(d=>`<div style="padding:4px 0 4px 46px"><a href="${lnk(d)}" style="color:var(--ciano)">📄 ${esc(d.titulo)}</a></div>`).join(''):''}</div>`}).join(''):'<p class="vazio">Ainda não preparado.</p>',grupos.map(g=>'g:'+g))}
+  ${visitaSecao('🟤🟢🔵 3. Resumos por categoria',por('cat').length?por('cat').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('cat').map(d=>'d:'+d.id))}
+  ${visitaSecao('📊 4. S-88',por('s88').length?por('s88').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('s88').map(d=>'d:'+d.id))}
+  ${visitaSecao('🚨 5. Contatos de Emergência',por('contatos').length?por('contatos').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('contatos').map(d=>'d:'+d.id))}
   ${visitaSecao('📎 6. Outros documentos',`<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px">${seta(-1,visitaAno>mi,'Ano anterior')}<b style="font-size:22px">${visitaAno}</b>${seta(1,visitaAno<ma,'Próximo ano')}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('visArq').click()">📎 Anexar documento</button>
@@ -802,11 +805,14 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
    <input type="file" id="visFoto" accept="image/*" capture="environment" style="display:none" onchange="visitaAdiciona(this.files)">
    <div id="msgVisita"></div>
    ${outros.length?outros.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0">
-     <span style="font-size:20px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
+     ${vck('o:'+d.id)}<span style="font-size:20px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
      <a href="${d.nv?lnk(d):urlDe(d,'vs-'+d.id)}" target="_blank" rel="noopener" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
      <span style="font-size:12px;color:var(--sub)">${new Date(d.id).toLocaleDateString('pt-BR')}</span>
      <button class="btn" style="background:#7a1f2b;color:#fff;padding:6px 10px" onclick="visitaApaga(${d.id})">Apagar</button></div>`).join('')
-     :'<p class="vazio">Nenhum documento neste ano ainda.</p>'}`)}`}
+     :'<p class="vazio">Nenhum documento neste ano ainda.</p>'}`,(VISITA_DOCS||[]).map(d=>'o:'+d.id))}`}
+function visitaQtd(){let n=0;for(const k of VISITA_MESES){if(!VIS_OFF.has('m:'+k)){const [a,m]=k.split('-').map(Number);n+=contasDoMes(a,m).length}}
+  for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))n++;
+  for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))n++;return n}
 function visitaCopiaContas(tirar){if(!nvSessao())return;
   if(tirar)return NV.db.ref('portal/visita/contasMeses').remove();
   let [a1,m1]=v('vsDe').split('-').map(Number),[a2,m2]=v('vsAte').split('-').map(Number),i=a1*12+m1,f=a2*12+m2;if(i>f)[i,f]=[f,i];
@@ -872,11 +878,11 @@ async function visitaPrepara(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
 async function visitaEnviar(){const st=t=>{const m=document.getElementById('msgVisPrep');if(m){m.style.color='var(--verde)';m.textContent=t}};
   const arqs=[],nomeOk=s=>String(s).replace(/[\\/:*?"<>|]+/g,'-').trim();
   st('⏳ Juntando os documentos…');
-  try{for(const k of VISITA_MESES){const [a,m]=k.split('-').map(Number);for(const d of contasDoMes(a,m))arqs.push({nome:`1 Contas/${a}-${String(m+1).padStart(2,'0')} ${MESES_CT[m]}/${nomeOk(d.nome)}`,d,area:'contas'})}
+  try{for(const k of VISITA_MESES){if(VIS_OFF.has('m:'+k))continue;const [a,m]=k.split('-').map(Number);for(const d of contasDoMes(a,m))arqs.push({nome:`1 Contas/${a}-${String(m+1).padStart(2,'0')} ${MESES_CT[m]}/${nomeOk(d.nome)}`,d,area:'contas'})}
     const pasta={s21:'2 S-21',cat:'3 Resumos',s88:'4 S-88',contatos:'5 Contatos de Emergência'};
-    for(const d of VISITA_GER)arqs.push({nome:`${pasta[d.secao]||'Outros'}/${d.grupo?nomeOk(d.grupo)+'/':''}${nomeOk(d.titulo)}.html`,d,area:'visita'});
-    for(const d of (VISITA_DOCS||[]))arqs.push({nome:`6 Outros/${d.ano}/${nomeOk(d.nome)}`,d,area:'visita'});
-    if(!arqs.length)return st('Nada para enviar ainda. Toque em "Preparar documentos para a visita".');
+    for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))arqs.push({nome:`${pasta[d.secao]||'Outros'}/${d.grupo?nomeOk(d.grupo)+'/':''}${nomeOk(d.titulo)}.html`,d,area:'visita'});
+    for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))arqs.push({nome:`6 Outros/${d.ano}/${nomeOk(d.nome)}`,d,area:'visita'});
+    if(!arqs.length)return st('Nada marcado para enviar. Marque os quadradinhos ☑ ou toque em "Preparar documentos para a visita".');
     let n=0;for(const x of arqs){x.blob=x.d.blob||await nvBaixaArq(x.area,x.d.id,x.d.tipo);n++;if(n%10===0)st(`⏳ Baixando: ${n} de ${arqs.length}…`)}
     const nomeZip='Documentos para a visita do Superintendente - '+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.zip',zip=new File([await fazZip(arqs)],nomeZip,{type:'application/zip'});
     const assunto='Documentos para a visita do Superintendente de Circuito',texto='Segue em anexo os documentos para a visita do superintendente de circuito.';
