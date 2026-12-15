@@ -764,7 +764,7 @@ const NOME_PAPEL={anciao:'Ancião',servo:'Servo ministerial'};
 const SUBS_SERVO=['terrserv','indprog','limpprog','assist','contas']; // Discursos Fora: só anciãos
 function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
 /* Botão no alto de cada página: volta para a programação (Serviço de Campo / Território) */
-const BTN_VOLTA=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaInicio()">${MODO==='pub'?'← Voltar para a programação':'← Voltar para o início'}</button></div>`;
+const BTN_VOLTA=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaInicio()">← Voltar para o início</button></div>`;
 const BTN_PREP=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaPrep()">← Voltar para a preparação</button></div>`;
 /* Recarrega do começo a página aberta na área dos Servos/Anciãos (sai de Discurso Fora etc.) */
 function voltaPrep(){abrirAba('ancioes');window.scrollTo({top:0,behavior:'smooth'});
