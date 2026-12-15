@@ -839,7 +839,7 @@ function telaAnciaos(){
    4 S-88 · 5 Contatos de Emergência · 6 Outros documentos (anexados à mão)
    As cópias 2 a 5 são geradas pelo próprio Relatório (aberto escondido) e guardadas como páginas prontas para imprimir/PDF. */
 const VIS_OFF=new Set();   // itens desmarcados para o envio por Gmail (começa tudo marcado)
-function vck(k){return `<input type="checkbox" title="Enviar por Gmail" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;cursor:pointer" ${VIS_OFF.has(k)?'':'checked'} onclick="event.stopPropagation()" onchange="this.checked?VIS_OFF.delete('${k.replace(/'/g,"\\'")}'):VIS_OFF.add('${k.replace(/'/g,"\\'")}');abrirAba('ancioes')">`}
+function vck(k){return `<input type="checkbox" title="Enviar" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;cursor:pointer" ${VIS_OFF.has(k)?'':'checked'} onclick="event.stopPropagation()" onchange="this.checked?VIS_OFF.delete('${k.replace(/'/g,"\\'")}'):VIS_OFF.add('${k.replace(/'/g,"\\'")}');abrirAba('ancioes')">`}
 function vckSec(ks){const on=ks.length&&ks.every(k=>!VIS_OFF.has(k));return ks.length?`<input type="checkbox" title="Marcar ou desmarcar a parte inteira" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;cursor:pointer" ${on?'checked':''} onchange="${JSON.stringify(ks).replace(/"/g,'&quot;')}.forEach(k=>this.checked?VIS_OFF.delete(k):VIS_OFF.add(k));abrirAba('ancioes')">`:''}
 let visitaAno=new Date().getFullYear(),VISITA_DOCS=null,visitaLocal=[],VISITA_GER=[],VISITA_MESES=[],VISITA_INFO={},visitaAbertos={};
 function visitaCarrega(){if(VISITA_DOCS!==null)return;VISITA_DOCS=[];
@@ -866,7 +866,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
    <p class="vazio" style="margin:6px 0 12px">Tudo o que o superintendente precisa ver na visita, num lugar só. Só os anciãos e o superintendente veem.</p>
    ${nuvem?`<div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:2;min-width:220px" onclick="visitaPrepara()">🔄 Preparar documentos para a visita</button>
-     <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📧 Enviar marcados por Gmail (${visitaQtd()})</button></div>
+     <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📤 Enviar marcados — Gmail ou JW Hub (${visitaQtd()})</button></div>
      <div style="font-size:13px;color:var(--sub);margin-top:6px">${VISITA_INFO.data?`Preparado em <b>${new Date(VISITA_INFO.data).toLocaleString('pt-BR')}</b>. Se algo mudar no S-21, toque em Preparar de novo.`:'Toque em "Preparar" para gerar as cópias do S-21, resumos, S-88 e contatos.'}</div>
      <div id="msgVisPrep" style="margin-top:6px;font-size:14px"></div>
      <div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -1065,18 +1065,22 @@ function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
 function entregaZip(zip,assunto,texto,aviso){const pode=!!(navigator.canShare&&(()=>{try{return navigator.canShare({files:[zip]})}catch(e){return false}})());
   const m=document.createElement('div');m.id='modalZip';m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:90;padding:20px';
   const kb=Math.max(1,Math.round(zip.size/1024));
-  m.innerHTML=`<div class="caixa"><h2>📧 Documentos prontos</h2>
+  m.innerHTML=`<div class="caixa"><h2>📦 Documentos prontos</h2>
    <p style="font-size:14px">${esc(zip.name)} <span style="color:var(--sub)">(${kb>1024?(kb/1024).toFixed(1)+' MB':kb+' KB'})</span></p>
    ${aviso?`<p style="font-size:13px;color:#f59e0b">${esc(aviso)}</p>`:''}
    ${pode?`<button class="btn" id="zShare" style="width:100%;margin:6px 0">📧 Abrir no Gmail com os documentos</button>
      <p style="font-size:13px;color:var(--sub);margin:0 0 10px">Na lista que abrir, escolha <b>Gmail</b>. O arquivo já vai anexado: só escolha o destinatário e envie.</p>`:''}
    <button class="btn ${pode?'cinza':''}" id="zBaixa" style="width:100%;margin:6px 0">⬇️ Baixar o arquivo e abrir o Gmail no navegador</button>
    <p style="font-size:13px;color:var(--sub);margin:0 0 10px">No Gmail do navegador, toque no clipe 📎 e anexe o arquivo baixado.</p>
+   <button class="btn cinza" id="zHub" style="width:100%;margin:6px 0">📤 Baixar o arquivo e abrir o JW Hub</button>
+   <p style="font-size:13px;color:var(--sub);margin:0 0 10px">No JW Hub, entre com o seu login e anexe o arquivo baixado (fica na pasta <b>Downloads</b>). Se o JW Hub não aceitar o arquivo .zip, abra o arquivo no aparelho e anexe os documentos de dentro.</p>
    <button class="btn cinza" style="width:100%" onclick="document.getElementById('modalZip').remove()">Fechar</button></div>`;
   document.body.appendChild(m);
   if(pode)document.getElementById('zShare').onclick=()=>navigator.share({files:[zip],title:assunto,text:texto}).then(()=>m.remove()).catch(e=>{if(e.name!=='AbortError')alert('Não foi possível abrir o compartilhar. Use "Baixar o arquivo".')});
   document.getElementById('zBaixa').onclick=()=>{const u=URL.createObjectURL(zip),l=document.createElement('a');l.href=u;l.download=zip.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-    window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(texto),'_blank','noopener');m.remove()}}
+    window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(texto),'_blank','noopener');m.remove()}
+  document.getElementById('zHub').onclick=()=>{baixaArquivo(zip);window.open('https://hub.jw.org/','_blank','noopener');m.remove()}}
+function baixaArquivo(f){const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 /* Enviar pastas por Gmail (só anciãos): escolhe período ou marca pastas de anos diferentes, junta num .zip */
 function contasMarca(k,on){on?CONTAS_SEL.add(k):CONTAS_SEL.delete(k);abrirAba('ancioes')}
 function contasOpcoesMes(mi,ma,sel){let o='';for(let a=mi;a<=ma;a++)for(let m=0;m<12;m++)o+=`<option value="${a}-${m}" ${sel===a+'-'+m?'selected':''}>${MESES_CT[m]} de ${a}</option>`;return o}
@@ -1085,7 +1089,7 @@ function contasCaixaEnvio(mi,ma){const L=contasSelLista(),hoje=new Date();
   let ate=hoje.getFullYear()+'-'+hoje.getMonth(),dIni=new Date(hoje.getFullYear(),hoje.getMonth()-5,1);let de=Math.max(mi,dIni.getFullYear())+'-'+(dIni.getFullYear()<mi?0:dIni.getMonth());
   if(L.length){de=L[0].join('-');ate=L[L.length-1].join('-')}
   const nDocs=L.reduce((t,[a,m])=>t+contasDoMes(a,m).length,0);
-  return `<div class="cartao"><h3>📧 Enviar por Gmail</h3>
+  return `<div class="cartao"><h3>📤 Enviar por Gmail ou JW Hub</h3>
    <p class="vazio" style="margin:4px 0 10px">Escolha o período (pode passar de um ano para o outro) ou marque ☑ as pastas abaixo, em qualquer ano.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <label>De <select id="ctDe">${contasOpcoesMes(mi,ma,de)}</select></label>
@@ -1097,7 +1101,7 @@ function contasCaixaEnvio(mi,ma){const L=contasSelLista(),hoje=new Date();
      :'<span class="vazio">Nenhuma pasta marcada.</span>'}
    </div><div id="msgEnvio" style="margin-top:6px"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-    <button class="btn" style="flex:2;min-width:170px" ${L.length?'':'disabled'} onclick="contasEnviar()">📧 Enviar por Gmail</button>
+    <button class="btn" style="flex:2;min-width:170px" ${L.length?'':'disabled'} onclick="contasEnviar()">📤 Enviar (Gmail ou JW Hub)</button>
     <button class="btn" style="flex:1;min-width:120px;background:#3a4766;color:var(--txt)" ${L.length?'':'disabled'} onclick="CONTAS_SEL.clear();abrirAba('ancioes')">Limpar</button></div></div>`}
 function contasPeriodo(){const [a1,m1]=document.getElementById('ctDe').value.split('-').map(Number),[a2,m2]=document.getElementById('ctAte').value.split('-').map(Number);
   let i=a1*12+m1,f=a2*12+m2;if(i>f)[i,f]=[f,i];CONTAS_SEL.clear();for(let x=i;x<=f;x++)CONTAS_SEL.add(Math.floor(x/12)+'-'+(x%12));abrirAba('ancioes')}
