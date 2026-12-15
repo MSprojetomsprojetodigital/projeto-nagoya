@@ -17,17 +17,37 @@ window.portalAuth = function(){
 document.addEventListener("DOMContentLoaded", function(){
   if (!portalServoOuAnciao()) { var st = document.createElement("style"); st.textContent = '[data-ind="preparar"]{display:none!important}'; document.head.appendChild(st); }
 });
-// Abrir numa aba: ...#aba=vm  (e "&preparar" abre a Preparação da lista dos indicadores)
+// Abrir numa aba do quadro: ...#aba=quadro|vm|ag|ind  (e "&preparar" abre a Preparação da lista dos indicadores)
+// No portal cada aba mostra só a sua parte do quadro (sem a barra de abas de dentro).
+var PONTE_QABA = { quadro: "dp", dp: "dp", vm: "vm", ag: "ag", ind: "ind", campo: "campo" };
+(function(){
+  var m = location.hash.match(/aba=([a-z]+)/), k = m && PONTE_QABA[m[1]];
+  if (!k) return;
+  var vazio = { dp: "Ainda não há discurso público programado.", vm: "Ainda não há programação da Vida e Ministério.",
+    ag: "Nenhum anúncio no momento.", ind: "Ainda não há programação dos indicadores.", campo: "Ainda não há programação do serviço de campo." };
+  var st = document.createElement("style");
+  st.textContent = "#quadro-abas{display:none!important}"
+    + "@media screen{#ag-quadro.ativo{display:block!important}}"
+    + ".qpainel.ativo:empty::before{content:'" + vazio[k] + "';display:block;padding:1.5rem 0;opacity:.75}";
+  document.head.appendChild(st);
+  try { localStorage.setItem("dp_quadro_aba", k); } catch (e) {}
+  window.addEventListener("load", function(){
+    var n = 0, t = setInterval(function(){
+      n++;
+      if (typeof window.quadroAbaAtual === "function" && !window.quadroAbaAtual.ponte){
+        var f = function(){ return k; }; f.ponte = 1; window.quadroAbaAtual = f;
+      }
+      try { if (typeof renderQuadroAbas === "function") renderQuadroAbas(); } catch (e) {}
+      if (n > 40) clearInterval(t);
+    }, 250);
+  });
+})();
 window.addEventListener("load", function(){
-  var m = location.hash.match(/aba=([a-z]+)/), prep = /preparar/.test(location.hash), n = 0;
-  if (!m && !prep) return;
-  var t = setInterval(function(){
+  if (!/preparar/.test(location.hash)) return;
+  var n = 0, t = setInterval(function(){
     n++;
-    var b = m && document.querySelector('[data-aba="' + m[1] + '"]');
-    if (b && !b.dataset.ponteOk){ b.dataset.ponteOk = 1; b.click(); }
-    var p = prep && document.querySelector('[data-ind="preparar"]');
-    if (p && !p.dataset.ponteOk){ p.dataset.ponteOk = 1; p.click(); clearInterval(t); return; }
-    if ((!m || (b && b.dataset.ponteOk)) && !prep){ clearInterval(t); }
+    var p = document.querySelector('[data-ind="preparar"]');
+    if (p && !p.dataset.ponteOk){ p.dataset.ponteOk = 1; p.click(); clearInterval(t); }
     if (n > 60) clearInterval(t);
   }, 300);
 });
