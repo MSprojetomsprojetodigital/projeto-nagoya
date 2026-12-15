@@ -1,0 +1,2313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Discurso fora</title>
+<link rel="manifest" href="discurso-fora.webmanifest">
+<meta name="theme-color" content="#1c2a48">
+<link rel="apple-touch-icon" href="icone-fora-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Discurso fora">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#f6f7f2; --superficie:#ffffff; --tinta:#1c2a48; --suave:#5b6577; --linha:#d5dbcf;
+  --salvia:#5f8a4c; --salvia-claro:#e4eedc; --marca:#f4e36b; --alerta:#b3372b; --alerta-claro:#f8e1dd;
+  --serif:"Literata", Georgia, "Times New Roman", serif;
+  --sans:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --papel:#121821; --superficie:#1a222e; --tinta:#e7ecf3; --suave:#9aa6b8; --linha:#2d3848;
+    --salvia:#8cbf73; --salvia-claro:#24331f; --marca:#5c5521; --alerta:#ef7d6f; --alerta-claro:#3a1f1c;
+    color-scheme: dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 var(--sans);-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--salvia);outline-offset:2px}
+
+.topo{max-width:1240px;margin:0 auto;padding:2rem 1.25rem 1.1rem;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;border-bottom:3px solid var(--salvia)}
+.topo h1{font:700 clamp(2rem,6vw,3.1rem)/1.05 var(--serif);margin:0;letter-spacing:-.01em}
+.topo p{margin:.35rem 0 0;color:var(--suave)}
+.acoes-topo{display:flex;gap:.5rem;flex-wrap:wrap}
+
+.btn{background:var(--tinta);color:var(--papel);border:1.5px solid var(--tinta);border-radius:6px;padding:.55rem 1rem;font-weight:600}
+.btn.sec{background:transparent;color:var(--tinta)}
+.link{background:none;border:0;color:var(--tinta);text-decoration:underline;text-underline-offset:3px;padding:.25rem 0}
+.perigo{color:var(--alerta)}
+
+#nav{max-width:1240px;margin:0 auto;padding:0 1.25rem;display:flex;gap:.25rem;overflow-x:auto;border-bottom:1px solid var(--linha)}
+#nav button{background:none;border:0;padding:.85rem .9rem;font-weight:600;color:var(--suave);border-bottom:3px solid transparent;white-space:nowrap}
+#nav button[aria-current="page"]{color:var(--tinta);border-color:var(--tinta)}
+
+main{max-width:1240px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
+.faixa{background:var(--marca);color:var(--tinta);padding:.65rem 1rem;border-radius:6px;margin:0 0 1.25rem;font-size:.92rem}
+.vazio{padding:2rem 0;color:var(--suave)}
+.erro{color:var(--alerta)}
+
+/* Quadro de anúncios */
+.semana{display:grid;grid-template-columns:6.5rem 1fr;gap:1.25rem;padding:1.35rem 0;border-bottom:1px solid var(--linha)}
+.dia{display:flex;flex-direction:column;align-items:center;text-align:center;align-self:start;background:var(--superficie);border:1px solid var(--linha);border-top:6px solid var(--salvia);border-radius:4px;padding:.45rem .3rem .6rem}
+.dia .num{font:700 2.6rem/1 var(--serif)}
+.dia .mes{font-weight:600;font-size:.95rem}
+.dia .sem{font-size:.8rem;color:var(--suave)}
+.semana h3{font:600 1.3rem/1.35 var(--serif);margin:0 0 .7rem}
+.selo{margin:0 0 .3rem;font-size:.85rem;font-weight:600;color:var(--salvia)}
+.proxima .txt{background:linear-gradient(transparent 52%, var(--marca) 52%);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:0 .1em}
+.proxima .dia{border-top-color:var(--tinta)}
+.passada{opacity:.68}
+.evento h3{font-size:1.45rem}
+.cod{display:inline-block;min-width:2.2em;margin-right:.55rem;padding:0 .35em;border-radius:4px;background:var(--salvia-claro);font:600 .95rem/1.75 var(--sans);text-align:center;vertical-align:.15em}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.55rem 1.5rem}
+dt{font-size:.8rem;color:var(--suave)}
+dd{margin:0;font-weight:500}
+.cong{display:block;font-size:.85rem;color:var(--suave);font-weight:400}
+.obs{margin:.7rem 0 0;font-size:.92rem;color:var(--suave)}
+@media (max-width:520px){
+  .semana{grid-template-columns:4.6rem 1fr;gap:.9rem}
+  .dia .num{font-size:2rem}
+  .semana h3{font-size:1.15rem}
+}
+
+/* Quadro em tabela (uma linha por semana) */
+.tab-quadro{min-width:860px}
+.tab-quadro td{border-right:1px dotted var(--linha);font-size:.98rem}
+.tab-quadro th,.tab-quadro td{padding:.7rem .6rem;line-height:1.4}
+.tab-quadro td.tema{min-width:13rem}
+.tab-quadro tbody tr:last-child td{padding-bottom:.95rem}
+.tab-quadro td:last-child{border-right:0}
+.tab-quadro td.data{white-space:nowrap;font:600 1rem var(--serif)}
+.tab-quadro td.c{text-align:center}
+.tab-quadro td.tema{font:1.02rem/1.35 var(--serif)}
+.tab-quadro .concl{display:block;margin-top:.2rem}
+.tab-quadro .prox{display:inline;font:inherit}
+.tab-quadro .sem,.tab-quadro .cong,.tab-quadro .obs-q{display:block;font:400 .8rem/1.3 var(--sans);color:var(--suave);margin:0}
+.tab-quadro th:first-child,.tab-quadro td:first-child{position:sticky;left:0;z-index:1;background:var(--superficie)}
+.tab-quadro tr.proxima td{background:var(--marca)}
+.tab-quadro tr.passada td{color:var(--suave)}
+.tab-quadro tr.evento td.tema{font-weight:700}
+.titulo-quadro{font:600 1.25rem var(--serif);margin:0 0 .8rem}
+body.publico .titulo-quadro{display:none}
+
+.titulo-fora{font:600 1.15rem var(--serif);margin:2rem 0 .7rem}
+.tab-fora{min-width:560px}
+.tab-fora td{border-right:1px dotted var(--linha)}
+.tab-fora td:last-child{border-right:0}
+.tab-fora td.data{white-space:nowrap;font:600 1rem var(--serif)}
+.tab-fora .obs-q{display:block;font-size:.8rem;color:var(--suave)}
+
+.instalar{margin:0 0 1rem;padding:1rem;border:1px dashed var(--salvia);border-radius:8px;background:var(--salvia-claro)}
+.instalar p{margin:0 0 .6rem}
+.inscricao{margin-top:1.25rem;padding:1rem;background:var(--superficie);border:1px solid var(--linha);border-radius:8px}
+.inscricao h4{font:600 1.05rem var(--serif);margin:0 0 .3rem}
+.inscricao p{margin:0 0 .8rem;color:var(--suave);font-size:.92rem}
+.inscricao form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end}
+.inscricao label{flex:1 1 12rem}
+.inscricao .msg{margin:.7rem 0 0;font-weight:600}
+.inscricao .msg.ok{color:var(--salvia)}
+.inscricao .msg.erro{color:var(--alerta)}
+
+.titulo-s99{font:700 1.6rem var(--serif);text-align:center;margin:.5rem 0 .4rem}
+.intro-s99{text-align:center;color:var(--suave);margin:0 0 1rem}
+.s99{min-width:700px;table-layout:fixed}
+.s99 col.c-titulo{width:46%}
+.s99-anos{display:flex;align-items:center;gap:.5rem}
+.s99-anos span{font:600 1.05rem var(--serif);min-width:7.5rem;text-align:center}
+.s99-anos .btn{padding:.45rem .8rem}
+.s99 th.ano-rot{text-align:right}
+.s99 th.ano{text-align:center;color:var(--tinta);font-size:.95rem}
+.s99 td{border:1px solid var(--linha);vertical-align:top;padding:.45rem .5rem}
+.s99 td.titulo{font-size:.95rem}
+.s99 td.titulo .n{font-weight:600;display:inline-block;min-width:2.2em}
+.s99 td.ano{font-size:.82rem;text-align:center}
+.s99-data{font-weight:600;line-height:1.2;margin-bottom:.25rem}
+.s99-data span{display:block;font-weight:400;font-size:.72rem;color:var(--suave)}
+.s99-data.futura{color:var(--suave);font-weight:400}
+
+.caixa-pin{max-width:22rem;margin:2rem auto;padding:1.5rem;background:var(--superficie);border:1px solid var(--linha);border-radius:10px;display:flex;flex-direction:column;gap:.75rem;text-align:center}
+.caixa-pin h2{font:600 1.35rem var(--serif);margin:0}
+.caixa-pin .ajuda{margin:0}
+.pin{font:700 1.8rem var(--sans);letter-spacing:.6em;text-align:center;padding:.5rem .6rem .5rem 1.2rem}
+.caixa-pin .dica{margin:0;min-height:1.2em}
+
+.carta-grade{display:grid;grid-template-columns:minmax(16rem,22rem) 1fr;gap:1.25rem;align-items:start}
+@media (max-width:900px){.carta-grade{grid-template-columns:1fr}}
+.carta-form{display:flex;flex-direction:column;gap:.6rem;background:var(--superficie);border:1px solid var(--linha);border-radius:8px;padding:1rem}
+.carta-remetente{border-top:1px solid var(--linha);padding-top:.6rem}
+.carta-remetente summary{cursor:pointer;font-weight:600}
+.carta-remetente label{display:block;margin-top:.5rem}
+.carta-form textarea{overflow:auto;resize:vertical;line-height:1.4}
+.carta-botoes{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.4rem}
+.carta-folha{background:#fff;color:#000;box-shadow:0 1px 6px rgba(0,0,0,.15);padding:18mm 16mm;font:italic 11.5pt/1.55 "Times New Roman",Times,serif;max-width:210mm;min-height:270mm;overflow-x:auto}
+.carta-folha p{margin:0 0 .8em}
+.cl-topo{font-size:12.5pt;border-bottom:1px solid #000;padding-bottom:2pt;margin-bottom:4pt}
+.cl-rem{text-align:right;font-style:normal;font-size:9.5pt;line-height:1.35}
+.cl-rem u,.cl-link{color:#1a4fd6}
+.cl-data{text-align:center;margin:6pt 0 18pt!important}
+.cl-ref{text-align:center;font-weight:700}
+.cl-par{text-indent:3em;text-align:justify}
+.cl-dados{margin:10pt 0 4pt 3.5em;font-weight:700;border-collapse:collapse}
+.carta-folha table.cl-dados{min-width:0;width:auto}
+.carta-folha .cl-dados td{padding:1pt 8pt 1pt 0!important;vertical-align:top;border:0!important;background:none!important;font-size:inherit}
+.cl-qrbox{display:flex;flex-direction:column;align-items:flex-end;margin:-8pt 0 10pt}
+.cl-qrbox #cl-qr img,.cl-qrbox #cl-qr canvas{width:72px;height:72px}
+.cl-qrbox span{font-weight:700;font-size:9.5pt}
+.cl-ast{margin:0 0 .5em 3.5em!important}
+.cl-ass{margin:36pt 0 0 auto!important;width:13em}
+.cl-ass .cl-nome{font:700 italic 15pt "Brush Script MT","Segoe Script",cursive;text-decoration:underline}
+.cl-cc{margin-top:70pt!important}
+
+.lembretes{margin:0 0 1.25rem;padding:.9rem 1rem;background:var(--alerta-claro);border:1px solid var(--alerta);border-left:6px solid var(--alerta);border-radius:8px}
+.lembretes strong{color:var(--alerta)}
+.lembretes ul{list-style:none;margin:.4rem 0 .4rem;padding:0}
+.lembretes li{display:flex;justify-content:space-between;gap:.75rem;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--linha);font-weight:600}
+.lembretes li.vencido{opacity:.55;font-weight:400}
+.lembretes summary{cursor:pointer;font-weight:600;margin-top:.3rem}
+.form-lembrete{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end;margin-top:.6rem}
+.form-lembrete .grow{flex:1 1 14rem}
+
+.fmt-barra{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 .8rem;padding:.4rem .5rem;background:var(--papel);border:1px solid var(--linha);border-radius:6px}
+.fmt-barra .rot{font-size:.8rem;color:var(--suave)}
+.fmt-barra .alvo{font-size:.85rem;font-weight:600;margin-right:.3rem}
+.fmt-barra button{min-width:2.2rem;padding:.3rem .5rem;border:1px solid var(--linha);border-radius:4px;background:var(--superficie);color:var(--tinta);font:1rem "Times New Roman",serif}
+.fmt-barra button[aria-pressed="true"]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.fmt-barra select{width:auto;padding:.3rem .4rem;font-size:.85rem}
+.ed .em-foco{outline:2px solid var(--salvia);outline-offset:1px}
+body[data-fonte="arial"] .tab-quadro td{font-family:Arial,Helvetica,sans-serif!important}
+body[data-fonte="times"] .tab-quadro td{font-family:"Times New Roman",Times,serif!important}
+body[data-fonte="mao"] .tab-quadro td{font-family:"Caveat",cursive!important;font-size:1.15em}
+body[data-fonte="padrao-sans"] .tab-quadro td{font-family:var(--sans)!important}
+
+/* Nomes */
+.ajuda{color:var(--suave);margin:0 0 1rem;max-width:46rem}
+.grupos{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem}
+.grupo{background:var(--superficie);border:1px solid var(--linha);border-radius:8px;padding:1rem}
+.grupo h3{font:600 1.1rem var(--serif);margin:0 0 .6rem}
+.grupo ul{list-style:none;margin:0 0 .8rem;padding:0}
+.grupo li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px solid var(--linha)}
+.add-nome{display:flex;gap:.5rem}
+
+/* Formulários do coordenador */
+label span{display:block;font-size:.8rem;color:var(--suave);margin-bottom:.2rem}
+input,select{font:inherit;color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-radius:5px;padding:.5rem .6rem;width:100%;min-width:0}
+input[type="checkbox"]{width:auto}
+.chk{display:flex;align-items:center;gap:.45rem;font-size:.92rem}
+.barra{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin:0 0 1.25rem;padding:1rem;background:var(--superficie);border:1px solid var(--linha);border-radius:8px}
+.barra .grow{flex:1 1 14rem}
+.barra .cod-l{flex:0 0 7rem}
+.barra-busca{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin:0 0 1rem}
+.barra-busca .grow{flex:1 1 16rem}
+.estado{font-size:.85rem;color:var(--suave)}
+.estado.erro{color:var(--alerta);font-weight:600}
+
+.ed{background:var(--superficie);border:1px solid var(--linha);border-left:5px solid var(--salvia);border-radius:6px;padding:1rem;margin-bottom:1rem}
+.ed.passada{border-left-color:var(--linha)}
+.ed header{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem .9rem;margin-bottom:.8rem}
+.ed header input[type="date"]{width:auto;font:600 1.05rem var(--serif)}
+.ed .dia-sem{color:var(--suave);font-size:.9rem}
+.ed .estado{margin-left:auto}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.75rem}
+.linha-tema{grid-column:1/-1;display:grid;grid-template-columns:6rem 1fr;gap:.75rem}
+.grade .largo{grid-column:1/-1}
+input[data-f="c"]{font:700 1.2rem var(--serif);text-align:center}
+.dica{grid-column:1/-1;margin:-.3rem 0 0;font-size:.88rem;color:var(--suave)}
+.dica.aviso{color:var(--alerta);font-weight:600}
+.dica.caixa{background:var(--alerta-claro);border:1px solid var(--alerta);border-radius:6px;padding:.5rem .7rem;margin-top:0}
+.ed.repetido{border-left-color:var(--alerta)}
+.ed.repetido input[data-f="c"]{border:2px solid var(--alerta);background:var(--alerta-claro);color:var(--alerta)}
+
+.tabela{overflow-x:auto;border:1px solid var(--linha);border-radius:8px;background:var(--superficie)}
+table{border-collapse:collapse;width:100%;min-width:900px}
+th,td{padding:.5rem .65rem;border-bottom:1px solid var(--linha);text-align:left;vertical-align:middle}
+th{font-size:.8rem;color:var(--suave);font-weight:600;background:var(--superficie)}
+tbody tr:last-child td{border-bottom:0}
+
+td.c{font:700 1rem var(--serif);white-space:nowrap}
+td.quando{white-space:nowrap;font-size:.88rem;color:var(--suave)}
+td input,td select,td textarea{padding:.35rem .5rem}
+textarea{font:inherit;color:var(--tinta);background:var(--papel);border:1px solid var(--linha);border-radius:5px;width:100%;resize:none;overflow:hidden;line-height:1.4}
+th.col-tema{width:48%}
+.tag-desc{display:block;margin-top:.2rem;color:var(--alerta);font-weight:600;font-size:.88rem}
+
+
+dialog{border:1px solid var(--linha);border-radius:10px;padding:1.5rem;background:var(--superficie);color:var(--tinta);width:min(22rem,calc(100% - 2rem))}
+dialog::backdrop{background:rgba(15,22,34,.55)}
+dialog h2{font:600 1.35rem var(--serif);margin:0 0 1rem}
+dialog label{display:block;margin-bottom:.8rem}
+dialog .acoes{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem}
+
+@page{size:A4 landscape;margin:12mm 12mm 14mm}
+@page s99{size:A4 portrait;margin:12mm 10mm}
+@page carta{size:A4 portrait;margin:15mm 16mm}
+@media print{
+  :root{--papel:#fff;--superficie:#fff;--tinta:#000;--suave:#444;--linha:#999;padding:0}
+  html,body{background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .topo,.acoes-topo,#nav,#btn-anteriores,.faixa,#v-entrar{display:none!important}
+  main{max-width:none;margin:0;padding:0}
+  body.publico .titulo-quadro,.titulo-quadro{display:block!important;text-align:center;font-size:16pt;margin:0 0 4mm}
+  .tabela{overflow:visible;border:0;border-radius:0}
+  .tab-quadro{min-width:0;width:100%;table-layout:fixed;border-collapse:collapse;border:1px solid #555!important;font-size:9pt;margin-bottom:2mm}
+  .tab-quadro th,.tab-quadro td{position:static!important;padding:2.6mm 2.4mm!important;border:1px solid #777!important;background:#fff!important;color:#000;font-size:9pt;line-height:1.4;vertical-align:middle;word-wrap:break-word;overflow-wrap:anywhere}
+  .tab-quadro th{font-weight:700;text-align:center}
+  .tab-quadro td.tema{min-width:0;font-size:9.5pt}
+  .tab-quadro td.data{font-size:9pt;white-space:normal}
+  .tab-quadro .sem,.tab-quadro .cong,.tab-quadro .obs-q{font-size:7.5pt;color:#333}
+  .tab-quadro tr.passada td{color:#000}
+  .fmt-barra{display:none!important}
+  .tab-quadro .prox{display:none!important}
+  .tab-quadro tr,.tab-fora tr{break-inside:avoid;page-break-inside:avoid}
+  .titulo-fora,.bloco-fora,.inscricao,.instalar,.lembretes{display:none!important}
+  #v-s99{page:s99}
+  #v-carta{page:carta}
+  .carta-barra,.carta-form{display:none!important}
+  .carta-grade{display:block}
+  .carta-folha{box-shadow:none;padding:0;max-width:none;min-height:0}
+  .s99-barra{display:none!important}
+  .titulo-s99{font-size:16pt;margin:0 0 2mm;color:#000}
+  .intro-s99{font-size:9pt;margin:0 0 4mm;color:#000}
+  .s99{min-width:0;width:100%;border-collapse:collapse;font-size:8.5pt}
+  .s99 th,.s99 td{border:1px solid #000!important;padding:1.2mm 1.4mm!important;color:#000;background:#fff!important}
+  .s99 thead{display:table-header-group}
+  .s99 tr{break-inside:avoid;page-break-inside:avoid}
+  .s99 td.titulo{font-size:8.5pt}
+  .s99 td.ano{font-size:7.5pt}
+  .s99-data span{font-size:6.5pt;color:#333}
+  .s99-data.futura{color:#000}
+  .tab-quadro thead{display:table-header-group}
+  .tab-quadro th:nth-child(1){width:11%} .tab-quadro th:nth-child(2){width:10%}
+  .tab-quadro th:nth-child(3){width:5%}  .tab-quadro th:nth-child(4){width:30%}
+  .tab-quadro th:nth-child(5){width:16%} .tab-quadro th:nth-child(6){width:9.5%}
+  .tab-quadro th:nth-child(7){width:9.5%} .tab-quadro th:nth-child(8){width:9%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* ===== Visual novo do Discurso Público (só na tela; a impressão continua igual) =====
+   Cabeçalho escuro com linha dourada, abas, cartões arredondados, tabelas e botões.
+   Não mexe na Vida e Ministério (nem no S-140): nada aqui usa as classes vm-*
+   e as cores antigas (:root) continuam as mesmas. */
+@media screen{
+  :root{
+    --n-fundo:#eef2f7; --n-card:#ffffff; --n-borda:#dbe3ee; --n-campo:#f7f9fc;
+    --n-escuro:#141d31; --n-escuro2:#1c2a48; --n-th:#1c2a48; --n-th-tinta:#eef2f8;
+    --n-ouro:#c9a65b; --n-ouro-forte:#b08a3e; --n-ouro-claro:#f8efd6; --n-azul:#2d5fb4;
+    --n-sombra:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.06);
+    --n-raio:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --n-fundo:#0c1119; --n-card:#151d2a; --n-borda:#283347; --n-campo:#0f1621;
+      --n-escuro:#080c14; --n-escuro2:#111a2b; --n-th:#1f2c44; --n-th-tinta:#dfe6f1;
+      --n-ouro:#d9b866; --n-ouro-forte:#e6c87c; --n-ouro-claro:#2e2818; --n-azul:#8fb0ff;
+      --n-sombra:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.35);
+    }
+  }
+  body{background:var(--n-fundo)}
+
+  /* Cabeçalho: faixa escura de ponta a ponta, com linha dourada */
+  .topo{max-width:none;margin:0;padding:1.7rem max(1.25rem,calc((100% - 1240px) / 2 + 1.25rem)) 1.35rem;border-bottom:0;position:relative;color:#fff;
+    background:radial-gradient(1200px 260px at 85% -40%,rgba(201,166,91,.22),transparent 60%),linear-gradient(135deg,var(--n-escuro2),var(--n-escuro))}
+  .topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--n-ouro) 18%,var(--n-ouro) 82%,transparent)}
+  .topo h1{color:#fff;letter-spacing:-.005em}
+  .topo p{color:rgba(255,255,255,.72);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;margin-top:.55rem}
+  .acoes-topo .btn{border-radius:999px;padding:.55rem 1.15rem;background:var(--n-ouro);border-color:var(--n-ouro);color:#1a1408}
+  .acoes-topo .btn.sec{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.38);color:#fff}
+  .acoes-topo .btn:hover{filter:brightness(1.08)}
+  .acoes-topo .btn.sec:hover{background:rgba(255,255,255,.14)}
+  .acoes-topo .btn:focus-visible{outline-color:var(--n-ouro)}
+
+  /* Abas: continuação da faixa escura, aba aberta em dourado */
+  #nav{max-width:none;margin:0;padding:0 max(1.25rem,calc((100% - 1240px) / 2 + 1.25rem));border-bottom:0;background:var(--n-escuro);gap:.15rem;scrollbar-width:none;box-shadow:0 6px 18px rgba(8,12,20,.18)}
+  #nav::-webkit-scrollbar{display:none}
+  #nav button{color:#aab4c6;padding:.95rem .95rem .8rem;border-bottom-width:3px;transition:color .15s,border-color .15s}
+  #nav button:hover{color:#fff}
+  #nav button[aria-current="page"]{color:var(--n-ouro);border-color:var(--n-ouro)}
+  #nav button:focus-visible{outline-color:var(--n-ouro);outline-offset:-3px}
+
+  .faixa{border-radius:12px;background:var(--n-ouro-claro);border:1px solid color-mix(in srgb,var(--n-ouro) 45%,transparent);color:var(--tinta)}
+
+  /* Cartões */
+  :is(#v-prog,#v-fora,#v-insc) .barra,
+  .ed,.grupo,.inscricao,.carta-form,.caixa-pin,dialog,
+  :is(#v-quadro,#v-fora,#v-temas,#v-s99,#v-hist,#v-insc,#v-carta) .tabela{
+    background:var(--n-card);border:1px solid var(--n-borda);border-radius:var(--n-raio);box-shadow:var(--n-sombra)}
+  :is(#v-quadro,#v-fora,#v-temas,#v-s99,#v-hist,#v-insc) .tabela{overflow:auto}
+  .ed{border-left:4px solid var(--n-azul);padding:1.1rem 1.15rem}
+  .ed.passada{border-left-color:var(--n-borda)}
+  .ed.repetido{border-left-color:var(--alerta)}
+  .grupo{padding:1.1rem 1.15rem}
+  .grupo h3,.inscricao h4{color:var(--tinta)}
+  .lembretes{border-radius:var(--n-raio);border-left-width:5px;box-shadow:var(--n-sombra)}
+  .caixa-pin{padding:1.8rem 1.6rem}
+  dialog::backdrop{background:rgba(8,12,20,.6);backdrop-filter:blur(2px)}
+
+  /* Tabelas do Discurso Público: cabeçalho escuro (como as faixas da Vida e Ministério) */
+  :is(#v-prog,#v-fora,#v-temas,#v-hist,#v-insc) .tabela th,
+  .tab-quadro th,.tab-fora th,.s99 th{background:var(--n-th);color:var(--n-th-tinta);font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-color:var(--n-th)}
+  :is(#v-prog,#v-fora,#v-temas,#v-hist,#v-insc) .tabela td,.tab-quadro td,.tab-fora td{border-bottom-color:var(--n-borda)}
+  .tab-quadro td,.tab-fora td{border-right-color:var(--n-borda)}
+  .tab-quadro th:first-child{background:var(--n-th)}
+  .tab-quadro td:first-child{background:var(--n-card)}
+  .tab-quadro tbody tr:hover td,.tab-fora tbody tr:hover td{background:color-mix(in srgb,var(--n-ouro-claro) 45%,var(--n-card))}
+  .tab-quadro tr.proxima td{background:var(--n-ouro-claro)}
+  .tab-quadro tr.proxima td:first-child{background:var(--n-ouro-claro);box-shadow:inset 4px 0 0 var(--n-ouro)}
+  .tab-quadro .prox{color:var(--n-ouro-forte);font-weight:700}
+  .titulo-quadro,.titulo-fora,.titulo-s99{letter-spacing:-.005em}
+  .titulo-fora{display:flex;align-items:center;gap:.6rem}
+  .titulo-fora::before{content:"";width:.35rem;height:1.1em;border-radius:3px;background:var(--n-ouro)}
+  .s99 td{border-color:var(--n-borda)}
+  .s99 th.ano-rot{text-align:right}
+  .cod{background:var(--n-ouro-claro);color:var(--tinta)}
+
+  /* Campos */
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-pin,dialog) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){
+    background:var(--n-campo);border:1.5px solid var(--n-borda);border-radius:10px;transition:border-color .15s,box-shadow .15s}
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-pin,dialog) :is(input,select,textarea):focus{outline:none;border-color:var(--n-ouro);box-shadow:0 0 0 3px color-mix(in srgb,var(--n-ouro) 28%,transparent)}
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-pin,dialog) :is(input[type=checkbox],input[type=radio]){accent-color:var(--n-escuro2)}
+  .pin{letter-spacing:.6em}
+  #v-prog .fmt-barra{background:var(--n-campo);border-color:var(--n-borda);border-radius:10px}
+  #v-prog .fmt-barra button{border-color:var(--n-borda);border-radius:8px;background:var(--n-card)}
+  #v-prog .fmt-barra button[aria-pressed="true"]{background:var(--n-escuro2);border-color:var(--n-escuro2);color:#fff}
+
+  /* Botões */
+  :is(#v-quadro,#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-entrar,#v-pin,#v-tchau,dialog) .btn:not(#vm-quadro *){
+    border-radius:10px;transition:transform .12s,box-shadow .15s,background .15s,filter .15s}
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-entrar,#v-pin,#v-tchau,dialog) .btn:not(.sec){background:var(--n-escuro2);border-color:var(--n-escuro2);color:#fff}
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-entrar,#v-pin,#v-tchau,dialog) .btn.sec{background:var(--n-card);border-color:var(--n-borda);color:var(--tinta)}
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-entrar,#v-pin,#v-tchau,dialog) .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,24,40,.14)}
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-entrar,#v-pin,#v-tchau,dialog) .btn.sec:hover:not(:disabled){border-color:var(--n-ouro)}
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-entrar,#v-pin,#v-tchau,dialog) .btn.perigo,
+  :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc) .btn.sec.perigo{color:var(--alerta)}
+  #btn-anteriores,:is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-pin) .link{color:var(--n-azul)}
+  @media (prefers-color-scheme: dark){
+    :is(#v-prog,#v-fora,#v-nomes,#v-temas,#v-carta,#v-s99,#v-hist,#v-insc,#v-entrar,#v-pin,#v-tchau,dialog) .btn:not(.sec){background:var(--n-ouro);border-color:var(--n-ouro);color:#17120a}
+  }
+
+  /* Celular */
+  @media (max-width:640px){
+    .topo{padding:1.15rem 16px 1.05rem;gap:.8rem}
+    .topo h1{font-size:clamp(1.55rem,7.4vw,2rem)}
+    .topo p{font-size:.68rem;letter-spacing:.14em}
+    .acoes-topo .btn{padding:.45rem .95rem;font-size:.92rem}
+    #nav{padding:0 8px}
+    #nav button{padding:.8rem .7rem .68rem;font-size:.95rem}
+    :is(#v-prog,#v-fora,#v-insc) .barra,.ed,.grupo,.inscricao,.carta-form{padding:1rem}
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div>
+    <h1>Programação de Discurso Público</h1>
+    <p id="cong-nome"></p>
+  </div>
+  <div class="acoes-topo">
+    <button class="btn sec" id="btn-imprimir" type="button">Imprimir quadro</button>
+    <button class="btn sec" id="btn-sair-quadro" type="button" hidden>Sair</button>
+    <button class="btn" id="btn-login" type="button" hidden>Sair</button>
+  </div>
+</header>
+
+<nav id="nav" hidden aria-label="Seções">
+  <button type="button" data-aba="quadro">Quadro de anúncios</button>
+  <button type="button" data-aba="prog">Programação</button>
+  <button type="button" data-aba="fora">Discursos fora</button>
+  <button type="button" data-aba="nomes">Nomes</button>
+  <button type="button" data-aba="temas">Temas</button>
+  <button type="button" data-aba="carta">Carta de convite</button>
+  <button type="button" data-aba="s99">S-99</button>
+  <button type="button" data-aba="hist">Histórico</button>
+</nav>
+
+<main>
+  <div class="instalar" id="caixa-instalar" hidden>
+      <p><strong>Crie um ícone na tela do celular</strong> para abrir esta página com um toque.</p>
+      <p id="instalar-ios" hidden>No iPhone: toque em <strong>Compartilhar</strong> (o quadrado com a seta ⬆) e depois em <strong>“Adicionar à Tela de Início”</strong>.</p>
+      <button type="button" class="btn" id="btn-instalar" hidden>Criar ícone</button>
+      <button type="button" class="link" id="btn-instalar-fechar">Agora não</button>
+    </div>
+  <p class="faixa" id="faixa-demo" hidden>Modo de teste: os dados ficam guardados só neste aparelho. Para que todos vejam o quadro, configure o Firebase (veja o arquivo LEIA-ME).</p>
+
+  <section id="v-entrar" hidden>
+    <p class="ajuda">Esta página é só para o coordenador de discurso público. Entre com o seu e-mail e senha.</p>
+    <button class="btn" id="btn-entrar" type="button">Entrar</button>
+  </section>
+
+  <section id="v-pin" hidden>
+    <form class="caixa-pin" id="form-pin" autocomplete="off">
+      <h2 id="pin-titulo">Digite o seu PIN</h2>
+      <p class="ajuda" id="pin-ajuda"></p>
+      <input id="pin-1" class="pin" type="password" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" required aria-label="PIN de 5 dígitos">
+      <input id="pin-2" class="pin" type="password" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" aria-label="Repita o PIN" placeholder="Repita o PIN" hidden>
+      <p class="dica aviso" id="pin-msg" aria-live="polite"></p>
+      <button class="btn">Entrar</button>
+      <button type="button" class="link" id="pin-esqueci">Esqueci o PIN (entrar com e-mail e senha)</button>
+    </form>
+  </section>
+
+  <section id="v-tchau" hidden>
+    <div class="caixa-pin">
+      <h2>Até logo!</h2>
+      <p class="ajuda">Pode fechar esta página ou o aplicativo.</p>
+      <button type="button" class="btn" id="btn-voltar-quadro">Voltar</button>
+    </div>
+  </section>
+
+  <section id="v-insc" hidden>
+    <div class="inscricao">
+      <h4>Vai fazer discurso em outra congregação?</h4>
+      <p>Coloque aqui o seu nome, a data e a congregação.</p>
+      <form id="form-inscricao">
+        <label><span>Seu nome</span><input id="insc-nome" required autocomplete="name"></label>
+        <label><span>Data</span><input type="date" id="insc-data" required></label>
+        <label><span>Congregação</span><input id="insc-cong" required maxlength="100" autocomplete="off"></label>
+        <button class="btn">Colocar na lista</button>
+      </form>
+      <p class="msg" id="insc-msg" aria-live="polite"></p>
+    </div>
+    <div id="lista-insc-fora"></div>
+  </section>
+
+  <section id="v-quadro">
+    <h2 class="titulo-quadro">Programação de Discurso Público</h2>
+    <button class="link" id="btn-anteriores" type="button" hidden></button>
+    <div id="lista-quadro"><p class="vazio">Carregando…</p></div>
+  </section>
+
+  <section id="v-prog" hidden>
+    <div class="lembretes" id="caixa-lembretes">
+      <strong>Lembretes</strong>
+      <ul id="lista-lembretes"></ul>
+      <details>
+        <summary>Novo lembrete</summary>
+        <form id="form-lembrete" class="form-lembrete">
+          <label><span>Nº do discurso</span><input id="lemb-num" required autocomplete="off"></label>
+          <label><span>Não usar a partir de</span><input type="date" id="lemb-desde" required></label>
+          <label><span>Ano de serviço</span><input id="lemb-ano" inputmode="numeric" maxlength="4" placeholder="2027" required></label>
+          <label class="grow"><span>Motivo</span><input id="lemb-motivo" value="Será usado pelo Sup. de circuito"></label>
+          <button class="btn">Salvar lembrete</button>
+        </form>
+      </details>
+    </div>
+    <form class="barra" id="form-add">
+      <label><span>Data da reunião</span><input type="date" id="nova-data" required></label>
+      <button class="btn">Adicionar semana</button>
+      <label class="chk"><input type="checkbox" id="ver-passadas"> Mostrar semanas passadas</label>
+      <label><span>Letra do quadro</span><select id="fonte-quadro">
+        <option value="">Padrão</option><option value="padrao-sans">Simples</option><option value="arial">Arial</option><option value="times">Times New Roman</option><option value="mao">Letra de mão</option>
+      </select></label>
+    </form>
+    <div id="lista-prog"></div>
+  </section>
+
+  <section id="v-fora" hidden>
+    <p class="ajuda">Oradores da congregação que vão fazer discurso em outra congregação. Aparece no quadro de anúncios, embaixo da programação, a partir da data de hoje. <span class="estado" id="estado-fora" aria-live="polite"></span></p>
+    <div class="barra">
+      <div class="grow"><strong>Link para os anciãos e servos ministeriais</strong>
+        <p class="ajuda" style="margin:.2rem 0 0">Envie este link. Eles colocam o próprio discurso fora, e aparece aqui, no quadro de anúncios e na lista abaixo.</p>
+        <code id="link-fora" style="display:block;margin-top:.4rem;word-break:break-all"></code></div>
+      <button type="button" class="btn sec" id="btn-copiar-link">Copiar link</button>
+    </div>
+    <form class="barra" id="form-fora">
+      <label><span>Data</span><input type="date" id="fora-data" required></label>
+      <label><span>Orador</span><input id="fora-orador" list="l-nomes" required autocomplete="off"></label>
+      <label class="grow"><span>Congregação ou designação</span><input id="fora-cong" list="l-cong" required autocomplete="off"></label>
+      <label><span>Observação</span><input id="fora-obs" autocomplete="off"></label>
+      <button class="btn">Adicionar</button>
+    </form>
+    <div class="tabela"><table>
+      <thead><tr><th>Data</th><th>Orador</th><th>Congregação ou designação</th><th>Observação</th><th></th></tr></thead>
+      <tbody id="lista-fora"></tbody>
+    </table></div>
+    <h3 class="titulo-fora">Colocados pelos próprios oradores (no quadro de anúncios)</h3>
+    <div class="tabela"><table>
+      <thead><tr><th>Data</th><th>Orador</th><th>Congregação</th><th></th></tr></thead>
+      <tbody id="lista-insc"></tbody>
+    </table></div>
+  </section>
+
+  <section id="v-nomes" hidden>
+    <p class="ajuda">Estes nomes e grupos aparecem para escolher na Programação. Oradores visitantes de outras congregações não precisam estar aqui: é só digitar o nome direto na semana. <span class="estado" id="estado-nomes" aria-live="polite"></span></p>
+    <div class="grupos" id="grupos-nomes"></div>
+  </section>
+
+  <section id="v-temas" hidden>
+    <form class="barra" id="form-tema">
+      <label class="cod-l"><span>Nº ou código</span><input id="novo-c" required autocomplete="off"></label>
+      <label class="grow"><span>Tema</span><input id="novo-t" required autocomplete="off"></label>
+      <label><span>Categoria</span><select id="novo-cat"></select></label>
+      <button class="btn">Adicionar tema</button>
+    </form>
+    <div class="barra-busca">
+      <label class="grow"><span>Procurar</span><input id="busca-temas" type="search" placeholder="Número, tema ou categoria"></label>
+      <span class="estado" id="estado-temas" aria-live="polite"></span>
+    </div>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>Nº</th><th class="col-tema">Tema</th><th>Situação</th><th>Categoria</th><th>Última vez</th><th></th></tr></thead>
+        <tbody id="lista-temas"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="v-carta" hidden>
+    <div class="barra carta-barra">
+      <label class="grow"><span>Preencher com uma semana da Programação (orador visitante)</span><select id="carta-semana"></select></label>
+    </div>
+    <div class="carta-grade">
+      <form class="carta-form" id="form-carta" autocomplete="off">
+        <label><span>Data da carta</span><input type="date" data-c="dataCarta"></label>
+        <label><span>Congregação que vai enviar o orador</span><input data-c="congDest" list="l-cong" placeholder="Ex.: Toyokawa"></label>
+        <label><span>E-mail do coordenador dessa congregação</span><input type="email" data-c="emailDest"></label>
+        <label><span>Data do discurso</span><input type="date" data-c="dataDiscurso"></label>
+        <label><span>Horário</span><input data-c="hora" placeholder="19:30"></label>
+        <label><span>Orador</span><input data-c="orador"></label>
+        <label><span>E-mail do orador (cópia)</span><input type="email" data-c="emailOrador"></label>
+        <label><span>Nº do discurso</span><input data-c="num"></label>
+        <label><span>Tema (preenchido pelo número)</span><input data-c="tema"></label>
+        <label><span>Cântico inicial</span><input data-c="cantico"></label>
+        <label><span>E-mail para enviar as imagens</span><input type="email" data-r="emailFotos" placeholder="Fica salvo para as próximas cartas"></label>
+        <details class="carta-remetente" id="det-remetente">
+          <summary>Dados do remetente (alto da carta e assinatura)</summary>
+          <p class="dica aviso caixa" id="aviso-remetente" hidden>Preencha uma vez o seu nome, cargo, endereço, telefone e e-mail. Eles aparecem no alto da carta.</p>
+          <p class="ajuda">Salvos de forma privada: só o coordenador consegue ver. <span class="estado" id="estado-carta"></span></p>
+          <label><span>Congregação (linha do topo)</span><input data-r="cong"></label>
+          <label><span>Nome do coordenador</span><input data-r="nome"></label>
+          <label><span>Cargo</span><input data-r="cargo" placeholder="Secretário"></label>
+          <label><span>Endereço</span><input data-r="endereco"></label>
+          <label><span>Telefone</span><input data-r="tel"></label>
+          <label><span>E-mail</span><input data-r="email"></label>
+          <label><span>Local – linha 1</span><input data-r="local1"></label>
+          <label><span>Local – linha 2 (endereço do Salão)</span><input data-r="local2"></label>
+          <label><span>Link do mapa (para o QR)</span><input data-r="mapa"></label>
+          <label><span>Horário padrão</span><input data-r="hora" placeholder="19:30"></label>
+        </details>
+        <details class="carta-remetente">
+          <summary>Texto da carta (pode mudar a digitação)</summary>
+          <p class="ajuda">O que você mudar aqui fica salvo para as próximas cartas. <button type="button" class="link" id="btn-texto-original">Voltar ao texto original</button></p>
+          <label><span>Referência</span><input data-r="tRef"></label>
+          <label><span>Saudação</span><input data-r="tSaud"></label>
+          <label><span>Primeiro parágrafo</span><textarea data-r="tIntro" rows="4"></textarea></label>
+          <label><span>Observação 1 (depois de “Cântico inicial”)</span><input data-r="tObs1"></label>
+          <label><span>Observação 2</span><textarea data-r="tObs2" rows="2"></textarea></label>
+          <label><span>Parágrafo final</span><textarea data-r="tFinal" rows="5"></textarea></label>
+          <label><span>Despedida</span><input data-r="tDesp"></label>
+        </details>
+        <div class="carta-botoes">
+          <button type="button" class="btn" id="btn-carta-imprimir">Imprimir / Salvar PDF</button>
+          <button type="button" class="btn sec" id="btn-carta-gmail">Enviar PDF pelo Gmail</button>
+        </div>
+        <p class="ajuda" id="ajuda-gmail">O site cria a carta em PDF e abre o Gmail com o destinatário e o assunto. No celular, escolha o Gmail e o PDF já vai anexado. No computador, o PDF é salvo em Downloads: no Gmail, clique no clipe 📎 e escolha o arquivo.</p>
+      </form>
+      <div class="carta-folha" id="carta-folha"></div>
+    </div>
+  </section>
+
+  <section id="v-s99" hidden>
+    <div class="barra s99-barra">
+      <p class="ajuda" style="margin:0;flex:1 1 20rem">Preenchido sozinho com os discursos feitos aqui na congregação: cada semana da Programação com número e orador entra no ano certo depois que a reunião acontece. Discursos fora não entram.</p>
+      <div class="s99-anos">
+        <button type="button" class="btn sec" id="s99-ant" aria-label="Anos anteriores">◀</button>
+        <span id="s99-faixa"></span>
+        <button type="button" class="btn sec" id="s99-prox" aria-label="Próximos anos">▶</button>
+      </div>
+      <button class="btn" id="btn-imprimir-s99" type="button">Imprimir S-99</button>
+    </div>
+    <h2 class="titulo-s99">Títulos dos discursos públicos</h2>
+    <p class="intro-s99">Lista de títulos aprovados de esboço, com as datas em que os discursos foram feitos na congregação. Apenas para uso congregacional.</p>
+    <div class="tabela"><table class="s99" id="tabela-s99"></table></div>
+  </section>
+
+  <section id="v-hist" hidden>
+    <div class="barra">
+      <div class="grow">
+        <span style="display:block;font-size:.8rem;color:var(--suave);margin-bottom:.2rem">Cópia de segurança</span>
+        <button class="btn" id="btn-backup" type="button">Baixar cópia de segurança</button>
+        <span class="estado" id="estado-backup" style="display:block;margin-top:.3rem"></span>
+      </div>
+      <label class="grow"><span>Restaurar cópia de segurança ou importar arquivo (.json)</span><input type="file" id="arquivo-import" accept=".json,application/json"></label>
+      <span class="estado" id="estado-import" aria-live="polite"></span>
+    </div>
+    <div class="barra-busca">
+      <label class="grow"><span>Procurar</span><input id="busca-hist" type="search" placeholder="Nome, número ou tema"></label>
+    </div>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>Data</th><th>Nº</th><th>Tema</th><th>Orador</th><th>Presidente</th><th>Leitor</th><th>Dirigente</th><th>Refeição</th></tr></thead>
+        <tbody id="lista-hist"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<datalist id="l-nomes"></datalist>
+<datalist id="l-orador"></datalist>
+<datalist id="l-cong"></datalist>
+<datalist id="l-refeicao"></datalist>
+
+<dialog id="dlg-login">
+  <form id="form-login">
+    <h2>Coordenador de Discurso Público</h2>
+    <label id="campo-email"><span>E-mail</span><input type="email" id="login-email" autocomplete="username"></label>
+    <label><span>Senha</span><input type="password" id="login-senha" autocomplete="current-password" required></label>
+    <p class="dica" id="login-msg"></p>
+    <div class="acoes">
+      <button type="button" class="btn sec" id="login-cancelar">Cancelar</button>
+      <button class="btn">Entrar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Firebase (só é usado quando a configuração abaixo estiver preenchida) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="ponte.js"></script>
+
+<script>
+/* =========================================================
+   1. CONFIGURAÇÃO — preencha aqui
+   ========================================================= */
+// "publico" = quadro de anúncios para todos (index.html)
+// "fora" = página dos anciãos e servos para colocar o discurso fora (discurso-fora.html)
+// "coordenador" = página com login do coordenador (coordenador.html)
+const PAGINA = "fora";
+
+const CONFIG = {
+  congregacao: "Congregação Nagoya de Língua Portuguesa",          // nome que aparece no topo
+  firebase: {                          // projeto novo (projeto-nagoya)
+    apiKey: "AIzaSyARkGQRyRUIhHvAEHUH_QS0kfoxMJBxQbM",
+    authDomain: "projeto-nagoya.firebaseapp.com",
+    projectId: "projeto-nagoya",
+    storageBucket: "projeto-nagoya.firebasestorage.app",
+    messagingSenderId: "912262019581",
+    appId: "1:912262019581:web:6699d435d91b083d560194"
+  }
+};
+// Se apiKey ficar vazio, o site funciona em "modo de teste" (senha 1234, dados só neste aparelho).
+
+/* =========================================================
+   2. LISTA INICIAL DE TEMAS  (número|categoria|tema)
+   * antes do tema = discurso descontinuado
+   ========================================================= */
+const CAT = {
+  F:"Fé / Espiritualidade", U:"Últimos dias / Julgamento de Deus", R:"Religião / Adoração",
+  B:"Bíblia / Deus", J:"Família / Jovens", Q:"Qualidades / Padrões cristãos",
+  M:"Mundo, não fazer parte do", E:"Evangelização / Ministério", K:"Reino / Paraíso",
+  P:"Provações / Problemas", X:"Evento"
+};
+const TEMAS_TXT = `
+A|X|Assembleia de Circuito
+CR|X|Congresso Regional
+CM|X|Celebração da Morte de Cristo (segunda-feira)
+E|X|Reunião Especial (domingo)
+DE|X|Discurso Especial
+V|X|Visita do Superintendente de Circuito
+S|X|Streaming
+X|X|Será informado posteriormente
+1|F|Você conhece bem a Deus?
+2|U|Você vai sobreviver aos últimos dias?
+3|R|Você está avançando com a organização unida de Jeová?
+4|B|Que provas temos de que Deus existe?
+5|J|Você pode ter uma família feliz!
+6|U|O dilúvio dos dias de Noé e você
+7|Q|Imite a misericórdia de Jeová
+8|R|Viva para fazer a vontade de Deus
+9|F|Escute e faça o que a Bíblia diz
+10|Q|Seja honesto em tudo
+11|M|Imite a Jesus e não faça parte do mundo
+12|Q|Deus quer que você respeite quem tem autoridade
+13|J|Qual o ponto de vista de Deus sobre o sexo e o casamento?
+14|Q|Um povo puro e limpo honra a Jeová
+15|Q|‘Faça o bem a todos’
+16|F|Seja cada vez mais amigo de Jeová
+17|E|Glorifique a Deus com tudo o que você tem
+18|F|Faça de Jeová a sua fortaleza
+19|K|Como você pode saber seu futuro?
+20|U|Chegou o tempo de Deus governar o mundo?
+21|K|Dê valor ao seu lugar no Reino de Deus
+22|F|Você está usando bem o que Jeová lhe dá?
+23|K|A vida tem objetivo
+24|K|Você encontrou “uma pérola de grande valor”?
+25|M|Lute contra o espírito do mundo
+26|B|Você é importante para Deus?
+27|J|Como construir um casamento feliz
+28|J|Mostre respeito e amor no seu casamento
+29|J|As responsabilidades e recompensas de ter filhos
+30|J|Como melhorar a comunicação na família
+31|F|Você tem consciência da sua necessidade espiritual?
+32|P|Como lidar com as ansiedades da vida
+33|M|Quando vai existir verdadeira justiça?
+34|U|Você vai ser marcado para sobreviver?
+35|K|É possível viver para sempre? O que você precisa fazer?
+36|R|Será que a vida é só isso?
+37|B|Obedecer a Deus é mesmo a melhor coisa a fazer?
+38|U|Como você pode sobreviver ao fim do mundo?
+39|F|Jesus Cristo vence o mundo — Como e quando?
+40|U|O que vai acontecer em breve?
+41|U|Fiquem parados e vejam como Jeová os salvará
+42|K|O amor pode vencer o ódio?
+43|R|Tudo o que Deus nos pede é para o nosso bem
+44|K|Como os ensinos de Jesus podem ajudar você?
+45|R|Continue andando no caminho que leva à vida
+46|F|Fortaleça sua confiança em Jeová
+47|K|‘Tenha fé nas boas novas’
+48|Q|Seja leal a Deus mesmo quando for testado
+49|K|Será que um dia a Terra vai ser limpa?
+50|P|Como sempre tomar as melhores decisões
+51|M|Será que a verdade da Bíblia está mudando a sua vida?
+52|R|Quem é o seu Deus?
+53|M|Você pensa como Deus?
+54|B|Fortaleça sua fé em Deus e em suas promessas
+55|R|Você está fazendo um bom nome perante Deus?
+56|R|Existe um líder em quem você pode confiar?
+57|P|Como suportar perseguição
+58|R|Quem são os verdadeiros seguidores de Cristo?
+59|M|Ceifará o que semear
+60|K|Você tem um objetivo na vida?
+61|K|Nas promessas de quem você confia?
+62|K|Onde encontrar uma esperança real para o futuro?
+63|E|É possível encontrar a verdade?
+64|M|Você ama os prazeres ou a Deus?
+65|P|Como podemos ser pacíficos num mundo cheio de ódio
+66|E|Você também vai participar na colheita?
+67|F|Medite na Bíblia e nas criações de Jeová
+68|Q|‘Continuem a perdoar uns aos outros liberalmente’
+69|Q|Por que mostrar amor abnegado?
+70|F|Por que Deus merece sua confiança?
+71|F|‘Mantenha-se desperto’ — Por que e como?
+72|Q|O amor identifica os cristãos verdadeiros
+73|P|Você tem “um coração sábio”?
+74|F|Os olhos de Jeová estão em todo lugar
+75|K|Mostre que você apoia o direito de Jeová governar
+76|B|Princípios bíblicos — Podem nos ajudar a lidar com os problemas atuais?
+77|Q|“Sempre mostrem hospitalidade”
+78|Q|Sirva a Jeová com um coração alegre
+79|M|Você vai escolher ser amigo de Deus?
+80|B|Você baseia sua esperança na ciência ou na Bíblia?
+81|E|Quem está qualificado para fazer discípulos?
+82|R|Jeová e Cristo fazem parte de uma trindade?
+83|R|Será que os cristãos precisam obedecer aos Dez Mandamentos?
+84|U|*Escapará do destino deste mundo?
+85|K|*Boas notícias num mundo violento
+86|R|Como orar a Deus e ser ouvido por ele?
+87|F|*Qual é a sua relação com Deus?
+88|B|Por que viver de acordo com os padrões da Bíblia?
+89|R|Quem tem sede da verdade, venha!
+90|K|Faça o máximo para alcançar a verdadeira vida!
+91|K|A presença do Messias e seu domínio
+92|R|*O papel da religião nos assuntos do mundo
+93|U|Desastres naturais — Quando vão acabar?
+94|R|*A religião verdadeira atende às necessidades da sociedade humana
+95|R|Não seja enganado pelo ocultismo!
+96|R|O que vai acontecer com as religiões?
+97|M|*Permaneçamos inculpes em meio a uma geração pervertida
+98|U|“A cena deste mundo está mudando”
+99|B|Por que podemos confiar no que a Bíblia diz?
+100|B|Como fazer amizades fortes e verdadeiras
+101|B|Jeová é o “Grandioso Criador”
+102|U|Preste atenção à “palavra profética”
+103|Q|Como você pode ter a verdadeira alegria?
+104|J|Pais, vocês estão construindo com materiais à prova de fogo?
+105|P|*Somos consolados em todas as nossas tribulações
+106|U|*Arruinar a terra provocará retribuição divina
+107|M|Você está treinando bem a sua consciência?
+108|U|Você pode encarar o futuro com confiança!
+109|K|*O Reino de Deus está próximo
+110|J|Deus vem primeiro na vida familiar bem-sucedida
+111|K|É possível que a humanidade seja completamente curada?
+112|Q|Como mostrar amor num mundo egoísta
+113|J|Jovens - Como vocês podem ter uma vida feliz?
+114|B|Apreço pelas maravilhas da criação de Deus
+115|M|Não caia nas armadilhas de Satanás
+116|M|Escolha sabiamente com quem irá associar-se!
+117|P|*Como vencer o mal com o bem
+118|J|Olhemos os jovens do ponto de vista de Jeová
+119|M|*Por que é benéfico que os cristãos vivam separados do mundo
+120|K|*Por que se submeter à regência de Deus agora
+121|U|Uma família mundial que será salva da destruição
+122|K|Paz global — de onde virá?
+123|M|Por que os cristãos têm de ser diferentes
+124|B|*Razões para crer que a Bíblia é de autoria divina
+125|R|Por que a humanidade precisa de resgate
+126|R|*Quem se salvará?
+127|R|O que acontece quando morremos?
+128|R|É o inferno um lugar de tormento ardente?
+129|R|O que a Bíblia diz sobre a Trindade?
+130|K|A terra permanecerá para sempre
+131|M|Tome posição contra o Diabo!
+132|K|Ressurreição — A vitória sobre a morte!
+133|B|Tem importância o que cremos sobre a nossa origem?
+134|R|Será que os cristãos precisam guardar o sábado?
+135|R|A santidade da vida e do sangue
+136|R|Será que Deus aprova o uso de imagens na adoração?
+137|B|Ocorreram realmente os milagres da Bíblia?
+138|M|Viva com bom juízo num mundo depravado
+139|B|*Sabedoria divina num mundo científico
+140|K|Quem é realmente Jesus Cristo?
+141|P|*Quando terão fim os gemidos da criação humana?
+142|F|Por que refugiar-se em Jeová
+143|P|Confie no Deus de todo consolo
+144|Q|*Uma congregação leal sob a liderança de Cristo
+145|B|*Quem é semelhante a Jeová, nosso Deus?
+146|J|Use a educação para louvar a Jeová
+147|F|Confie que Jeová tem o poder para nos salvar
+148|Q|*Você tem o mesmo conceito de Deus sobre a vida?
+149|F|*O que significa “andar com Deus”?
+150|B|Este mundo está condenado à destruição?
+151|F|*Jeová é “uma altura protetora” para seu povo
+152|U|Armagedom — por que e quando?
+153|U|Tenha bem em mente o “atemorizante dia”!
+154|K|*O governo humano é pesado na balança
+155|R|*Chegou a hora do julgamento de Babilônia?
+156|U|O Dia do Juízo — tempo de temor ou de esperança?
+157|Q|*Como os verdadeiros cristãos adornam o ensino divino
+158|F|*Seja corajoso e confie em Jeová
+159|F|Como encontrar segurança num mundo perigoso
+160|M|Mantenha a identidade cristã!
+161|R|Por que Jesus sofreu e morreu?
+162|K|Seja liberto deste mundo em escuridão
+163|R|*Por que temer o Deus verdadeiro?
+164|B|*Será que Deus ainda está no controle?
+165|Q|*Os valores de quem você preza?
+166|F|Verdadeira fé — O que é e como mostrar
+167|M|*Ajamos sabiamente num mundo insensato
+168|F|*Você pode sentir-se seguro neste mundo atribulado!
+169|B|Por que ser orientado pela Bíblia?
+170|K|Quem está qualificado para governar a humanidade?
+171|Q|Poderá viver em paz agora — e para sempre!
+172|F|Que reputação você tem perante Deus?
+173|R|Existe uma religião verdadeira do ponto de vista de Deus?
+174|K|Quem se qualificará para entrar no novo mundo de Deus?
+175|B|O que prova que a Bíblia é autêntica?
+176|U|Quando haverá verdadeira paz e segurança?
+177|P|Onde encontrar ajuda em tempos de aflição?
+178|M|Ande no caminho da integridade
+179|M|Rejeite as fantasias do mundo, empenhe-se pelas realidades do reino
+180|K|A Ressurreição — Por que essa esperança deve ser real para você
+181|U|Já é mais tarde do que você imagina?
+182|K|O que o Reino de Deus está fazendo por nós agora?
+183|M|Desvie seus olhos do que é fútil
+184|P|A morte é o fim de tudo?
+185|Q|Será que a verdade influencia sua vida?
+186|P|Sirva em união com o povo feliz de Deus
+187|B|Por que um Deus amoroso permite a maldade?
+188|F|Você confia em Jeová?
+189|F|Ande com Deus e receba bênçãos para sempre
+190|J|Como se cumprirá a promessa de perfeita felicidade familiar
+191|M|Como o amor e a fé vencem o mundo
+192|F|Você está no caminho para a vida eterna?
+193|U|Os problemas de hoje logo serão coisa do passado
+194|P|Como a sabedoria de Deus nos ajuda
+`;
+
+function temasPadrao(){
+  return TEMAS_TXT.trim().split("\n").map(l => {
+    const [c, k, t] = l.split("|");
+    const desc = t.startsWith("*");
+    return { c, cat: CAT[k] || "", t: desc ? (t.slice(1) || "Discurso descontinuado") : t, desc };
+  });
+}
+
+/* Irmãos da congregação para cada designação (editável na aba Nomes) */
+const NOMES_PADRAO = {"orador": ["Amarildo Teixeira", "Carlos Araújo", "Choji Machida", "Juan Castillo", "Katsunori Tanaka", "Marlon Nakano", "Massao Assay", "Massumi Tanaka", "Mauro Odo", "Noriyuki Kamei", "Ossamu Iguchi", "Tatsuya Tanaka", "Williames Nascimento"], "pres": ["Amarildo", "André", "Brian", "Carlos", "Iguchi", "Johnny", "Juan", "Kamei", "Katsunori", "Machida", "Marlon", "Massao", "Massumi", "Mauro", "Rodrigo", "Tatsuya", "Williames"], "leitor": ["Amarildo", "Brian", "Carlos", "Iguchi", "Johnny", "Juan", "Kamei", "Machida", "Marlon", "Massao", "Massumi", "Mauro", "Rodrigo", "Tanaka", "William", "Williames"], "dirig": ["Amarildo", "Carlos", "Iguchi", "Kamei", "Katsunori", "Massao", "Mauro", "Tanaka", "Williames"], "refeicao": ["Doutoku", "Inazawa", "Kanie", "Minato", "Nakagawa", "Salão"], "fora": ["Amarildo", "Carlos", "Iguchi", "Kamei", "Katsunori", "Marlon", "Massao", "Mauro", "Tanaka", "Williames"]};
+const PAPEIS = [["orador","Oradores da congregação"],["pres","Presidentes"],["leitor","Leitores de A Sentinela"],["dirig","Dirigentes de A Sentinela"],["refeicao","Refeição (grupos)"],["fora","Aprovados para discurso fora"]];
+
+/* Discursos em outras congregações (planilha) */
+const FORA_PADRAO = [{"id": "f1", "data": "2026-10-03", "orador": "Kamei", "cong": "Congregação Kohoku", "obs": ""}, {"id": "f2", "data": "2026-10-10", "orador": "Mauro", "cong": "Congregação Goromaru", "obs": ""}, {"id": "f3", "data": "2026-11-07", "orador": "Mauro", "cong": "Grupo Oyama de Língua Portuguesa (Tochigi)", "obs": ""}, {"id": "f4", "data": "2026-11-28", "orador": "Kamei", "cong": "Congregação Imizu", "obs": ""}, {"id": "f5", "data": "2026-12-13", "orador": "Kamei", "cong": "Congregação Okazaki", "obs": ""}, {"id": "f6", "data": "2027-01-16", "orador": "Mauro", "cong": "Grupo Osaka", "obs": ""}, {"id": "f7", "data": "2027-01-17", "orador": "Kamei", "cong": "Congregação Japonesa", "obs": ""}, {"id": "f8", "data": "2027-02-06", "orador": "Carlos", "cong": "Congregação Hamamatsu", "obs": ""}, {"id": "f9", "data": "2027-02-08", "orador": "Kamei", "cong": "Visita do superintendente de circuito (como substituto)", "obs": "8 a 14 de fevereiro"}, {"id": "f10", "data": "2027-03-27", "orador": "Katsunori", "cong": "Congregação Goromaru", "obs": ""}, {"id": "f11", "data": "2027-03-29", "orador": "Kamei", "cong": "Visita do superintendente de circuito (como substituto)", "obs": ""}, {"id": "f12", "data": "2027-05-16", "orador": "Kamei", "cong": "Congregação Japonesa", "obs": ""}, {"id": "f13", "data": "2027-06-16", "orador": "Kamei", "cong": "Visita do superintendente de circuito (como substituto)", "obs": "16 a 20 de junho"}];
+
+/* Exemplo para o modo de teste (tirado da sua planilha de 2026) */
+const EXEMPLO = [
+  ["2026-06-27","Mauro","162","Noriyuki Kamei","","Massumi","Carlos",""],
+  ["2026-07-04","Machida","88","Carlos Araújo","","Brian","Amarildo",""],
+  ["2026-07-11","Rodrigo","189","Motohiro Yano","Hamamatsu","Marlon","Carlos","Minato"],
+  ["2026-07-18","Marlon","75","Amarildo Teixeira","","Johnny","Carlos",""],
+  ["2026-07-25","Katsunori","103","Jonathan Kakihara","Handa Arai","Rodrigo","Carlos","Nakagawa"],
+  ["2026-08-01","","CR","","","","",""],
+  ["2026-08-08","Juan","112","Massao Assay","","Machida","Carlos",""],
+  ["2026-08-15","Amarildo","73","Rogério Kumizaki","Kohoku","Rodrigo","Carlos","Inazawa"],
+  ["2026-08-22","Brian","47","Katsunori Tanaka","","Johnny","Carlos",""],
+  ["2026-08-29","Marlon","24","Ivan Takahashi","Hamamatsu","Juan","Carlos","Doutoku"],
+  ["2026-09-05","Machida","102","Williames Nascimento","","Brian","Kamei",""],
+  ["2026-09-12","Massumi","176","Marlon Nakano","","Mauro","Kamei",""],
+  ["2026-09-19","André","63","Noriyuki Kamei","","Williames","Katsunori",""]
+];
+
+/* =========================================================
+   3. ARMAZENAMENTO (Firebase ou modo de teste)
+   ========================================================= */
+const DB = {
+  modo: CONFIG.firebase.apiKey ? "firebase" : "teste",
+  fs: null, auth: null, temasExistem: false,
+
+  async iniciar(){
+    if (this.modo !== "firebase") return;
+    firebase.initializeApp(CONFIG.firebase);
+    this.fs = firebase.firestore();
+    this.auth = firebase.auth();
+  },
+
+  ler(chave, padrao){ try { const v = localStorage.getItem(chave); return v ? JSON.parse(v) : padrao; } catch { return padrao; } },
+  gravar(chave, valor){ try { localStorage.setItem(chave, JSON.stringify(valor)); } catch {} },
+
+  async temas(){
+    if (this.modo === "firebase"){
+      const doc = await this.fs.collection("dp_config").doc("temas").get();
+      this.temasExistem = doc.exists;
+      return doc.exists ? doc.data().itens : temasPadrao();
+    }
+    return this.ler("dp_temas", null) || temasPadrao();
+  },
+  async salvarTemas(lista){
+    if (this.modo === "firebase"){
+      await this.fs.collection("dp_config").doc("temas").set({ itens: lista });
+      this.temasExistem = true;
+    } else this.gravar("dp_temas", lista);
+  },
+
+  foraExiste: false,
+  async fora(){
+    if (this.modo === "firebase"){
+      const doc = await this.fs.collection("dp_config").doc("fora").get();
+      this.foraExiste = doc.exists;
+      return doc.exists ? doc.data().itens : JSON.parse(JSON.stringify(FORA_PADRAO));
+    }
+    return this.ler("dp_fora", null) || JSON.parse(JSON.stringify(FORA_PADRAO));
+  },
+  async salvarFora(l){
+    if (this.modo === "firebase"){ await this.fs.collection("dp_config").doc("fora").set({ itens: l }); this.foraExiste = true; }
+    else this.gravar("dp_fora", l);
+  },
+  async inscricoes(){
+    if (this.modo === "firebase"){
+      const snap = await this.fs.collection("dp_inscricoes").get();
+      return snap.docs.map(d => ({ id: d.id, ...d.data(), inscricao: true }));
+    }
+    return (this.ler("dp_insc", []) || []).map(x => ({ ...x, inscricao: true }));
+  },
+  async inscrever(i){
+    if (this.modo === "firebase"){
+      const ref = await this.fs.collection("dp_inscricoes").add(i);
+      return ref.id;
+    }
+    const l = this.ler("dp_insc", []); const id = "i" + Date.now(); l.push({ id, ...i }); this.gravar("dp_insc", l); return id;
+  },
+  async apagarInscricao(id){
+    if (this.modo === "firebase") await this.fs.collection("dp_inscricoes").doc(id).delete();
+    else this.gravar("dp_insc", this.ler("dp_insc", []).filter(x => x.id !== id));
+  },
+  async carta(){
+    if (this.modo === "firebase"){
+      const doc = await this.fs.collection("dp_notas").doc("_carta").get();
+      return doc.exists ? (doc.data().remetente || {}) : {};
+    }
+    return this.ler("dp_carta", {}) || {};
+  },
+  async salvarCarta(r){
+    if (this.modo === "firebase") await this.fs.collection("dp_notas").doc("_carta").set({ remetente: r });
+    else this.gravar("dp_carta", r);
+  },
+  async lembretes(){
+    if (this.modo === "firebase"){
+      const doc = await this.fs.collection("dp_config").doc("lembretes").get();
+      return doc.exists ? (doc.data().itens || []) : [];
+    }
+    return this.ler("dp_lembretes", []) || [];
+  },
+  async salvarLembretes(l){
+    if (this.modo === "firebase") await this.fs.collection("dp_config").doc("lembretes").set({ itens: l });
+    else this.gravar("dp_lembretes", l);
+  },
+  async aparencia(){
+    if (this.modo === "firebase"){
+      const doc = await this.fs.collection("dp_config").doc("aparencia").get();
+      return doc.exists ? doc.data() : {};
+    }
+    return this.ler("dp_aparencia", {}) || {};
+  },
+  async salvarAparencia(a){
+    if (this.modo === "firebase") await this.fs.collection("dp_config").doc("aparencia").set(a);
+    else this.gravar("dp_aparencia", a);
+  },
+  nomesIncompletos: false,
+  async nomes(){
+    if (this.modo === "firebase"){
+      const doc = await this.fs.collection("dp_config").doc("nomes").get();
+      if (!doc.exists){ this.nomesIncompletos = true; return JSON.parse(JSON.stringify(NOMES_PADRAO)); }
+      const n = doc.data();
+      if (PAPEIS.some(([k]) => !Array.isArray(n[k]))) this.nomesIncompletos = true;
+      return n;
+    }
+    return this.ler("dp_nomes", null) || JSON.parse(JSON.stringify(NOMES_PADRAO));
+  },
+  async salvarNomes(n){
+    if (this.modo === "firebase") await this.fs.collection("dp_config").doc("nomes").set(n);
+    else this.gravar("dp_nomes", n);
+  },
+
+  async programacao(){
+    if (this.modo === "firebase"){
+      const snap = await this.fs.collection("dp_programacao").get();
+      return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    }
+    let lista = this.ler("dp_prog", null);
+    if (!lista){
+      const temas = temasPadrao();
+      lista = EXEMPLO.map(([id,pres,c,orador,cong,leitor,dirig,refeicao]) => {
+        const t = temas.find(x => x.c === c);
+        return { ...vazia(), id, pres, c, tema: t ? t.t : "", orador, cong, leitor, dirig, refeicao };
+      });
+      this.gravar("dp_prog", lista);
+    }
+    return lista;
+  },
+  async salvarSemana(s){
+    if (this.modo === "firebase"){
+      const { id, nota, ...dados } = s;
+      const lote = this.fs.batch();
+      lote.set(this.fs.collection("dp_programacao").doc(id), dados);
+      lote.set(this.fs.collection("dp_notas").doc(id), { nota: nota || "" });
+      await lote.commit();
+    } else this.gravar("dp_prog", S.prog);
+  },
+  async apagarSemana(id){
+    if (this.modo === "firebase"){
+      const lote = this.fs.batch();
+      lote.delete(this.fs.collection("dp_programacao").doc(id));
+      lote.delete(this.fs.collection("dp_notas").doc(id));
+      await lote.commit();
+    } else this.gravar("dp_prog", S.prog);
+  },
+  // Anotações ficam numa coleção separada que só o coordenador consegue ler
+  async notas(){
+    if (this.modo !== "firebase") return;
+    const snap = await this.fs.collection("dp_notas").get();
+    const mapa = {}; snap.docs.forEach(d => mapa[d.id] = d.data().nota || "");
+    S.prog.forEach(s => s.nota = mapa[s.id] || "");
+  },
+  async importar(semanas, temas, remover = []){
+    if (this.modo === "firebase"){
+      for (let i = 0; i < remover.length; i += 200){
+        const lote = this.fs.batch();
+        remover.slice(i, i + 200).forEach(id => {
+          lote.delete(this.fs.collection("dp_programacao").doc(id));
+          lote.delete(this.fs.collection("dp_notas").doc(id));
+        });
+        await lote.commit();
+      }
+      for (let i = 0; i < semanas.length; i += 200){
+        const lote = this.fs.batch();
+        semanas.slice(i, i + 200).forEach(s => {
+          const { id, nota, ...dados } = s;
+          lote.set(this.fs.collection("dp_programacao").doc(id), dados);
+          lote.set(this.fs.collection("dp_notas").doc(id), { nota: nota || "" });
+        });
+        await lote.commit();
+      }
+      if (temas) await this.salvarTemas(temas);
+    } else {
+      this.gravar("dp_prog", S.prog);
+      if (temas) this.gravar("dp_temas", temas);
+    }
+  },
+
+  async entrar(email, senha){
+    if (this.modo === "firebase") return this.auth.signInWithEmailAndPassword(email, senha);
+    if (senha !== "1234") throw new Error("Senha incorreta. No modo de teste a senha é 1234.");
+    localStorage.setItem("dp_logado", "1");
+    this._cb && this._cb(true);
+  },
+  async sair(){
+    if (this.modo === "firebase") return this.auth.signOut();
+    localStorage.removeItem("dp_logado");
+    this._cb && this._cb(false);
+  },
+  aoMudarLogin(cb){
+    if (this.modo === "firebase") this.auth.onAuthStateChanged(u => cb(!!u));
+    else { this._cb = cb; cb(localStorage.getItem("dp_logado") === "1"); }
+  }
+};
+
+/* =========================================================
+   4. AJUDANTES
+   ========================================================= */
+const S = { aparencia: {}, lembretes: [], grupo: null, pinOk: false, temas: [], prog: [], nomes: {}, fora: [], insc: [], logado: false, aba: "quadro", verAnteriores: false };
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const norm = c => String(c || "").trim().toUpperCase();
+// Semana da visita do superintendente de circuito (Nº "V"): tem o campo "Discurso concludente (tema)"
+const ehVisitaSC = s => norm(s && s.c) === "V";
+const temaConcludente = s => ehVisitaSC(s) ? String(s.concludente || "").trim() : "";
+const busca = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const MESES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const SEMANA = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+const parseISO = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fmt = s => { const d = parseISO(s); return `${d.getDate()}-${MESES[d.getMonth()]}.-${d.getFullYear()}`; };
+const hoje = () => iso(new Date());
+const vazia = () => ({ id: "", c: "", tema: "", pres: "", orador: "", cong: "", leitor: "", dirig: "", refeicao: "", visitar: "", obs: "", nota: "" });
+const acharTema = c => S.temas.find(t => norm(t.c) === norm(c));
+const ordenarProg = () => S.prog.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+const ordenarTemas = () => S.temas.sort((a, b) => {
+  const na = /^\d+$/.test(a.c), nb = /^\d+$/.test(b.c);
+  if (na && nb) return Number(a.c) - Number(b.c);
+  if (na) return 1; if (nb) return -1; return 0;
+});
+
+/* =========================================================
+   5. TELAS
+   ========================================================= */
+function render(){
+  const coord = PAGINA === "coordenador";
+  if (PAGINA === "fora"){
+    for (const id of ["nav","btn-login","btn-imprimir","v-entrar","v-pin","faixa-demo","v-quadro","v-prog","v-fora","v-nomes","v-temas","v-carta","v-s99","v-hist"]){ const el = $("#" + id); if (el) el.hidden = true; }
+    $("#v-insc").hidden = false;
+    $("#btn-sair-quadro").hidden = false;
+    const h = hoje(), fora = todosFora().filter(f => f.data >= h);
+    $("#lista-insc-fora").innerHTML = `<h3 class="titulo-fora">Discurso para outra Congregação</h3>` + (fora.length
+      ? `<div class="tabela"><table class="tab-fora"><thead><tr><th>Data</th><th>Orador</th><th>Congregação</th></tr></thead><tbody>${fora.map(f => `<tr><td class="data">${fmt(f.data)}${f.obs ? `<span class="obs-q">${esc(f.obs)}</span>` : ""}</td><td>${esc(f.orador)}</td><td>${esc(f.cong)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="vazio">Nenhum discurso fora marcado.</p>`);
+    return;
+  }
+  if (!coord){ S.logado = false; S.aba = "quadro"; }
+  const liberado = !coord || (S.logado && S.pinOk);
+  $("#nav").hidden = !(coord && liberado);
+  $("#btn-login").hidden = !(coord && liberado);
+  $("#btn-imprimir").hidden = coord && !liberado;
+  $("#btn-sair-quadro").hidden = PAGINA !== "publico";
+  $("#v-entrar").hidden = !(coord && !S.logado);
+  $("#v-pin").hidden = !(coord && S.logado && !S.pinOk);
+  if (coord && S.logado && !S.pinOk) mostrarTelaPin();
+  document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-current", b.dataset.aba === S.aba ? "page" : "false"));
+  $("#faixa-demo").hidden = DB.modo !== "teste";
+  for (const id of ["quadro","prog","fora","nomes","temas","carta","s99","hist"]) $("#v-" + id).hidden = !liberado || S.aba !== id;
+  if (!liberado) return;
+  ({ quadro: renderQuadro, prog: renderProg, fora: renderFora, nomes: renderNomes, carta: renderCarta, s99: renderS99, temas: renderTemas, hist: renderHist })[S.aba]();
+}
+
+/* ---- Quadro de anúncios (todos veem) — uma linha por semana ---- */
+function renderQuadro(){
+  const h = hoje();
+  const futuras = S.prog.filter(s => s.id >= h);
+  const passadas = S.prog.filter(s => s.id < h).slice(-6);
+  const lista = (S.verAnteriores ? passadas : []).concat(futuras);
+  const b = $("#btn-anteriores");
+  b.hidden = !passadas.length;
+  b.textContent = S.verAnteriores ? "Ocultar reuniões anteriores" : "Ver reuniões anteriores";
+  const fora = todosFora().filter(f => f.data >= h);
+  const htmlFora = `<h3 class="titulo-fora">Discurso para outra Congregação</h3>
+    ${fora.length ? `<div class="tabela bloco-fora"><table class="tab-fora"><thead><tr><th>Data</th><th>Orador</th><th>Congregação</th></tr></thead><tbody>
+    ${fora.map(f => `<tr><td class="data">${fmt(f.data)}${f.obs ? `<span class="obs-q">${esc(f.obs)}</span>` : ""}</td><td>${esc(f.orador)}</td><td>${esc(f.cong)}</td></tr>`).join("")}
+    </tbody></table></div>` : `<p class="vazio bloco-fora">Nenhum discurso fora marcado.</p>`}
+`;
+  if (!lista.length){
+    $("#lista-quadro").innerHTML = `<p class="vazio">Nenhuma reunião programada a partir de hoje.${S.logado ? " Adicione semanas na aba Programação." : ""}</p>` + htmlFora;
+    return;
+  }
+  const linhas = lista.map(s => {
+    const d = parseISO(s.id);
+    const t = acharTema(s.c);
+    const evento = t && t.cat === "Evento" && !s.orador;
+    const classe = [s.id === futuras[0]?.id ? "proxima" : "", s.id < h ? "passada" : "", evento ? "evento" : ""].join(" ").trim();
+    return `<tr class="${classe}">
+      <td class="data">${fmt(s.id)}<span class="sem">${SEMANA[d.getDay()]}${s.id === futuras[0]?.id ? `<span class="prox"> · próxima</span>` : ""}</span></td>
+      <td><span${estiloAttr(s, "pres")}>${esc(s.pres)}</span></td>
+      <td class="c"><span${estiloAttr(s, "c")}>${esc(s.c)}</span></td>
+      <td class="tema"><span${estiloAttr(s, "tema")}>${esc(s.tema)}</span>${temaConcludente(s) ? `<span class="concl"${estiloAttr(s, "concludente")}>Discurso concludente: ${esc(temaConcludente(s))}</span>` : ""}${s.obs ? `<span class="obs-q"${estiloAttr(s, "obs")}>${esc(s.obs)}</span>` : ""}</td>
+      <td><span${estiloAttr(s, "orador")}>${esc(s.orador)}</span>${s.cong ? `<span class="cong"${estiloAttr(s, "cong")}>Congr. ${esc(s.cong)}</span>` : ""}</td>
+      <td><span${estiloAttr(s, "leitor")}>${esc(s.leitor)}</span></td><td><span${estiloAttr(s, "dirig")}>${esc(s.dirig)}</span></td><td><span${estiloAttr(s, "refeicao")}>${esc(s.refeicao)}</span></td>
+    </tr>`;
+  }).join("");
+  $("#lista-quadro").innerHTML = `<div class="tabela"><table class="tab-quadro">
+    <thead><tr><th>Data</th><th>Presidente</th><th>Nº</th><th>Tema do discurso</th><th>Orador</th><th>Leitor de A Sentinela</th><th>Dirigente de A Sentinela</th><th>Refeição</th></tr></thead>
+    <tbody>${linhas}</tbody></table></div>` + htmlFora;
+}
+
+/* ---- Programação (só coordenador) ---- */
+function proximaData(){
+  const h = hoje();
+  let d;
+  if (S.prog.length){ d = parseISO(S.prog[S.prog.length - 1].id); d.setDate(d.getDate() + 7); }
+  else { d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7)); }
+  while (iso(d) < h) d.setDate(d.getDate() + 7);
+  return iso(d);
+}
+
+function renderProg(){
+  renderLembretes();
+  const h = hoje();
+  const ver = $("#ver-passadas").checked;
+  const lista = ver ? S.prog : S.prog.filter(s => s.id >= h);
+  $("#nova-data").value = proximaData();
+  $("#lista-prog").innerHTML = lista.length
+    ? lista.map(s => editor(s, s.id < h)).join("")
+    : `<p class="vazio">Nenhuma semana a partir de hoje. Escolha a data acima e toque em “Adicionar semana”.</p>`;
+  lista.forEach(s => { atualizarDica(s.id); atualizarConflito(s.id); mostrarFmt(s.id); });
+  $("#fonte-quadro").value = (S.aparencia && S.aparencia.fonte) || "";
+  atualizarListasNomes();
+}
+
+function editor(s, passada){
+  const campo = (f, rotulo, lista, classe = "") =>
+    `<label class="${classe}"><span>${rotulo}</span><input data-f="${f}" value="${esc(s[f])}" ${lista ? `list="${lista}"` : ""} autocomplete="off"></label>`;
+  const escolha = (f, rotulo) => {
+    const nomes = [...(S.nomes[f] || [])];
+    if (s[f] && !nomes.includes(s[f])) nomes.unshift(s[f]);
+    return `<label><span>${rotulo}</span><select data-f="${f}"><option value="">—</option>${nomes.map(n => `<option${n === s[f] ? " selected" : ""}>${esc(n)}</option>`).join("")}</select></label>`;
+  };
+  return `<section class="ed${passada ? " passada" : ""}" data-id="${s.id}">
+    <header>
+      <input type="date" data-f="data" value="${s.id}" aria-label="Data da reunião">
+      <span class="dia-sem">${SEMANA[parseISO(s.id).getDay()]}</span>
+      <span class="estado" aria-live="polite"></span>
+      <button type="button" class="link perigo" data-acao="apagar">Apagar semana</button>
+    </header>
+    <div class="fmt-barra" role="toolbar" aria-label="Formatar texto">
+      <span class="rot">Formatar:</span><span class="alvo" data-alvo>Tema</span>
+      <button type="button" data-fmt="b" title="Negrito"><b>N</b></button>
+      <button type="button" data-fmt="i" title="Itálico"><i>I</i></button>
+      <button type="button" data-fmt="u" title="Sublinhado"><u>S</u></button>
+      <select data-fmt="cor" aria-label="Cor da letra"><option value="">Cor: normal</option><option value="#b3372b">Vermelho</option><option value="#1a4fd6">Azul</option><option value="#2e7d32">Verde</option><option value="#c77700">Laranja</option></select>
+      <select data-fmt="tam" aria-label="Tamanho da letra"><option value="">Tamanho: normal</option><option value="0.85">Pequeno</option><option value="1.2">Grande</option><option value="1.45">Muito grande</option></select>
+    </div>
+    <div class="grade">
+      <div class="linha-tema">
+        <label><span>Nº</span><input data-f="c" value="${esc(s.c)}" autocomplete="off" aria-describedby="dica-${s.id}"></label>
+        ${campo("tema", "Tema (preenchido sozinho, pode editar)", "")}
+      </div>
+      <label class="largo" data-concl${ehVisitaSC(s) ? "" : " hidden"}><span>Discurso concludente (tema)</span><input data-f="concludente" value="${esc(s.concludente)}" autocomplete="off"></label>
+      <p class="dica" id="dica-${s.id}" data-dica></p>
+      ${escolha("pres", "Presidente")}
+      ${campo("orador", "Orador (visitante: digite o nome)", "l-orador")}
+      ${campo("cong", "Congregação do orador visitante", "l-cong")}
+      ${escolha("leitor", "Leitor de A Sentinela")}
+      ${escolha("dirig", "Dirigente de A Sentinela")}
+      ${escolha("refeicao", "Refeição")}
+      ${campo("visitar", "Visitar", "l-nomes")}
+      ${campo("obs", "Observação (aparece no quadro)", "", "largo")}
+      ${campo("nota", "Anotação do coordenador (não aparece no quadro)", "", "largo")}
+      <p class="dica aviso" data-conflito hidden></p>
+    </div>
+  </section>`;
+}
+
+/* Ano de serviço: de 1º de setembro a 31 de agosto (ano de serviço 2027 = set. 2026 a ago. 2027) */
+const fimAnoServico = ano => `${ano}-08-31`;
+const textoLembrete = l => `Lembrete: o discurso nº ${l.num} não deve ser usado a partir de ${fmt(l.desde)}. ${l.motivo || "Será usado pelo Sup. de circuito"} para o ano de serviço ${l.ano}.`;
+const lembreteDe = (c, data) => S.lembretes.find(l => norm(l.num) === norm(c) && data >= l.desde && data <= fimAnoServico(l.ano));
+function renderLembretes(){
+  const h = hoje();
+  const lista = [...S.lembretes].sort((a, b) => (a.desde < b.desde ? -1 : 1));
+  $("#lista-lembretes").innerHTML = lista.map((l, i) => `<li class="${fimAnoServico(l.ano) < h ? "vencido" : ""}">
+      <span>⚠ ${esc(textoLembrete(l))}</span>
+      <button type="button" class="link perigo" data-lemb="${esc(l.id)}">Apagar</button></li>`).join("")
+    || `<li style="font-weight:400">Nenhum lembrete. Use “Novo lembrete” para avisar que um discurso não deve ser usado.</li>`;
+  if (!$("#lemb-desde").value) $("#lemb-desde").value = hoje();
+  if (!$("#lemb-ano").value){ const d = new Date(); $("#lemb-ano").value = d.getMonth() >= 8 ? d.getFullYear() + 1 : d.getFullYear(); }
+}
+
+function atualizarDica(id){
+  const ed = document.querySelector(`.ed[data-id="${id}"]`);
+  const s = S.prog.find(x => x.id === id);
+  if (!ed || !s) return;
+  const el = $("[data-dica]", ed);
+  const c = norm(s.c);
+  el.className = "dica";
+  ed.classList.remove("repetido");
+  if (!c){ el.textContent = "Digite o número do discurso ou um código: A, CR, CM, E, DE, V, S ou X."; return; }
+  const t = acharTema(c);
+  if (!t){ el.textContent = "Este número não está na lista. Cadastre-o na aba Temas."; el.classList.add("aviso"); return; }
+  if (t.desc){ el.textContent = "discurso descontinuado"; el.classList.add("aviso"); return; }
+  if (t.cat === "Evento"){ el.textContent = t.t; return; }
+  const ant = S.prog.filter(x => x.id < s.id && norm(x.c) === c).pop();
+  const dep = S.prog.find(x => x.id > s.id && norm(x.c) === c);
+  const antes = somarAnos(s.id, -1), depois = somarAnos(s.id, 1);
+  const por = x => x.orador ? `, por ${x.orador}` : "";
+  const avisos = [];
+  const lemb = lembreteDe(c, s.id);
+  if (lemb) avisos.push(textoLembrete(lemb));
+  if (ant && ant.id > antes) avisos.push(`Este tema já foi feito em ${fmt(ant.id)}${por(ant)}. Ainda não passou um ano.`);
+  if (dep && dep.id < depois) avisos.push(`Este tema também está marcado para ${fmt(dep.id)}${por(dep)}, antes de completar um ano.`);
+  if (avisos.length){ el.textContent = "⚠ " + avisos.join(" "); el.classList.add("aviso", "caixa"); ed.classList.add("repetido"); return; }
+  let txt = ant ? `Última vez: ${fmt(ant.id)}${por(ant)}.` : "Ainda não foi feito nesta programação.";
+  if (dep) txt += ` Também marcado para ${fmt(dep.id)}.`;
+  el.textContent = txt;
+}
+
+function segundaDaSemana(id){ const d = parseISO(id); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return iso(d); }
+const mesmaSemana = (a, b) => !!a && !!b && segundaDaSemana(a) === segundaDaSemana(b);
+function somarAnos(id, n){ const d = parseISO(id); d.setFullYear(d.getFullYear() + n); return iso(d); }
+
+/* Mesma pessoa? "Kamei" combina com "Noriyuki Kamei"; "Mauro" com "Mauro Odo" */
+function mesmaPessoa(a, b){
+  const pa = busca(a).trim().split(/\s+/).filter(Boolean), pb = busca(b).trim().split(/\s+/).filter(Boolean);
+  if (!pa.length || !pb.length) return false;
+  return pa.every(w => pb.includes(w)) || pb.every(w => pa.includes(w));
+}
+const PAPEIS_SEMANA = [["pres","presidente"],["orador","orador"],["leitor","leitor de A Sentinela"],["dirig","dirigente de A Sentinela"]];
+function papeisDe(nome, s){
+  return PAPEIS_SEMANA.filter(([k]) => (s[k] || "").split("/").some(n => mesmaPessoa(nome, n))).map(([, r]) => r);
+}
+function conflitosSemana(s){
+  return todosFora().filter(f => mesmaSemana(f.data, s.id) && f.orador).map(f => {
+    const papeis = papeisDe(f.orador, s);
+    return papeis.length ? `${f.orador} está como ${papeis.join(" e ")} nesta semana, mas vai fazer discurso fora em ${fmt(f.data)} (${f.cong}).` : "";
+  }).filter(Boolean);
+}
+function atualizarConflito(id){
+  const ed = document.querySelector(`.ed[data-id="${id}"]`);
+  const s = S.prog.find(x => x.id === id);
+  if (!ed || !s) return;
+  const el = $("[data-conflito]", ed);
+  const lista = conflitosSemana(s);
+  el.textContent = lista.join(" ");
+  el.hidden = !lista.length;
+}
+
+function atualizarListasNomes(){
+  const nomes = new Set(), cong = new Set(), ref = new Set();
+  S.prog.forEach(s => {
+    [s.pres, s.leitor, s.dirig].forEach(n => n && nomes.add(n.trim()));
+    s.cong && cong.add(s.cong.trim());
+    s.refeicao && ref.add(s.refeicao.trim());
+  });
+  const ops = set => [...set].sort((a, b) => a.localeCompare(b, "pt")).map(n => `<option value="${esc(n)}">`).join("");
+  Object.values(S.nomes).forEach(l => l.forEach(n => nomes.add(n)));
+  $("#l-nomes").innerHTML = ops(nomes);
+  $("#l-orador").innerHTML = ops(new Set(S.nomes.orador || []));
+  $("#l-cong").innerHTML = ops(cong);
+  $("#l-refeicao").innerHTML = ops(ref);
+}
+
+/* ---- Formatação (negrito, itálico, sublinhado, cor, tamanho) ---- */
+const CAMPOS_FMT = { c: "Nº", tema: "Tema", concludente: "Discurso concludente", pres: "Presidente", orador: "Orador", cong: "Congregação", leitor: "Leitor", dirig: "Dirigente", refeicao: "Refeição", obs: "Observação" };
+function cssEstilo(e){
+  if (!e) return "";
+  let c = "";
+  if (e.b) c += "font-weight:700;";
+  if (e.i) c += "font-style:italic;";
+  if (e.u) c += "text-decoration:underline;";
+  if (e.cor) c += `color:${e.cor};`;
+  if (e.tam) c += `font-size:${e.tam}em;`;
+  return c;
+}
+const estiloAttr = (s, campo) => { const c = cssEstilo(s.estilo && s.estilo[campo]); return c ? ` style="${c}"` : ""; };
+const campoAtivo = {};
+function aplicarAparencia(){ document.body.dataset.fonte = (S.aparencia && S.aparencia.fonte) || ""; }
+function mostrarFmt(id){
+  const ed = document.querySelector(`.ed[data-id="${id}"]`); const s = S.prog.find(x => x.id === id);
+  if (!ed || !s) return;
+  const campo = campoAtivo[id] || "tema", e = (s.estilo && s.estilo[campo]) || {};
+  $("[data-alvo]", ed).textContent = CAMPOS_FMT[campo];
+  ["b", "i", "u"].forEach(k => $(`[data-fmt="${k}"]`, ed).setAttribute("aria-pressed", e[k] ? "true" : "false"));
+  $('[data-fmt="cor"]', ed).value = e.cor || ""; $('[data-fmt="tam"]', ed).value = e.tam || "";
+  ed.querySelectorAll("[data-f]").forEach(el => {
+    const k = el.dataset.f; if (!CAMPOS_FMT[k]) return;
+    const est = (s.estilo && s.estilo[k]) || {};
+    el.style.fontWeight = est.b ? "700" : ""; el.style.fontStyle = est.i ? "italic" : "";
+    el.style.textDecoration = est.u ? "underline" : ""; el.style.color = est.cor || "";
+    el.classList.toggle("em-foco", k === campo);
+  });
+}
+function aplicarFmt(id, chave, valor){
+  const s = S.prog.find(x => x.id === id); if (!s) return;
+  const campo = campoAtivo[id] || "tema";
+  s.estilo = s.estilo || {}; const e = s.estilo[campo] = s.estilo[campo] || {};
+  if (["b", "i", "u"].includes(chave)) e[chave] = !e[chave]; else e[chave] = valor;
+  Object.keys(e).forEach(k => { if (!e[k]) delete e[k]; });
+  if (!Object.keys(e).length) delete s.estilo[campo];
+  mostrarFmt(id); agendarSalvar(id);
+}
+
+const timers = {};
+function setEstado(id, txt, erro){
+  const el = document.querySelector(`.ed[data-id="${id}"] .estado`);
+  if (el){ el.textContent = txt; el.classList.toggle("erro", !!erro); }
+}
+function agendarSalvar(id){
+  setEstado(id, "Salvando…");
+  clearTimeout(timers[id]);
+  timers[id] = setTimeout(async () => {
+    const s = S.prog.find(x => x.id === id);
+    if (!s) return;
+    try { await DB.salvarSemana(s); setEstado(id, "Salvo"); }
+    catch (e){ setEstado(id, "Não foi salvo: " + e.message, true); }
+  }, 700);
+}
+
+async function mudarData(idAntigo, novo, input){
+  if (!novo || novo === idAntigo) return;
+  if (S.prog.some(x => x.id === novo)){
+    alert("Já existe uma semana nessa data.");
+    input.value = idAntigo; return;
+  }
+  const s = S.prog.find(x => x.id === idAntigo);
+  clearTimeout(timers[idAntigo]);
+  s.id = novo;
+  ordenarProg();
+  try {
+    await DB.apagarSemana(idAntigo);
+    await DB.salvarSemana(s);
+  } catch (e){ alert("Não foi possível mudar a data: " + e.message); }
+  renderProg();
+}
+
+/* ---- Discursos fora ---- */
+const todosFora = () => S.fora.concat(S.insc).sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0);
+const ordenarFora = () => S.fora.sort((a, b) => a.data < b.data ? -1 : a.data > b.data ? 1 : 0);
+function renderFora(){
+  atualizarListasNomes();
+  const h = hoje();
+  $("#lista-fora").innerHTML = S.fora.map(f => `<tr data-id="${esc(f.id)}"${f.data < h ? ' class="passada" style="opacity:.6"' : ""}>
+    <td><input type="date" data-k="data" value="${esc(f.data)}" aria-label="Data"></td>
+    <td><input data-k="orador" value="${esc(f.orador)}" list="l-nomes" aria-label="Orador"></td>
+    <td><input data-k="cong" value="${esc(f.cong)}" list="l-cong" aria-label="Congregação"></td>
+    <td><input data-k="obs" value="${esc(f.obs)}" aria-label="Observação">${avisoFora(f)}</td>
+    <td><button type="button" class="link perigo" data-acao="apagar-fora">Apagar</button></td>
+  </tr>`).join("") || `<tr><td colspan="5" class="vazio">Nenhum discurso fora cadastrado.</td></tr>`;
+  const insc = [...S.insc].sort((a, b) => a.data < b.data ? -1 : 1);
+  $("#lista-insc").innerHTML = insc.map(f => `<tr data-id="${esc(f.id)}"${f.data < h ? ' style="opacity:.6"' : ""}>
+    <td style="white-space:nowrap">${fmt(f.data)}</td><td>${esc(f.orador)}</td><td>${esc(f.cong)}${avisoFora(f)}</td>
+    <td><button type="button" class="link perigo" data-acao="apagar-insc">Apagar</button></td></tr>`).join("")
+    || `<tr><td colspan="4" class="vazio">Nenhum orador se inscreveu ainda.</td></tr>`;
+}
+function avisoFora(f){
+  const s = S.prog.find(x => mesmaSemana(x.id, f.data));
+  const papeis = s && f.orador ? papeisDe(f.orador, s) : [];
+  return papeis.length ? `<span class="dica aviso" style="display:block;margin-top:.3rem">Nesta semana (${fmt(s.id)}) ${esc(f.orador)} está como ${papeis.join(" e ")} na congregação.</span>` : "";
+}
+let timerFora;
+function agendarSalvarFora(){
+  const el = $("#estado-fora"); el.textContent = "Salvando…"; el.classList.remove("erro");
+  clearTimeout(timerFora);
+  timerFora = setTimeout(async () => {
+    try { await DB.salvarFora(S.fora); el.textContent = "Salvo."; }
+    catch (e){ el.textContent = "Não foi salvo: " + e.message; el.classList.add("erro"); }
+  }, 600);
+}
+
+/* ---- Nomes ---- */
+function renderNomes(){
+  $("#grupos-nomes").innerHTML = PAPEIS.map(([k, titulo]) => `<div class="grupo">
+    <h3>${titulo}</h3>
+    <ul>${(S.nomes[k] || []).map(n => `<li><span>${esc(n)}</span><button type="button" class="link perigo" data-acao="tirar" data-papel="${k}" data-nome="${esc(n)}" aria-label="Tirar ${esc(n)}">Tirar</button></li>`).join("") || `<li class="vazio">Nenhum nome ainda.</li>`}</ul>
+    <form class="add-nome" data-papel="${k}"><input placeholder="Novo nome" required aria-label="Novo nome em ${titulo}"><button class="btn sec">Adicionar</button></form>
+  </div>`).join("");
+}
+async function salvarNomes(){
+  const el = $("#estado-nomes"); el.textContent = "Salvando…"; el.classList.remove("erro");
+  try { await DB.salvarNomes(S.nomes); el.textContent = "Lista salva."; }
+  catch (e){ el.textContent = "Não foi salva: " + e.message; el.classList.add("erro"); }
+}
+
+/* ---- Temas ---- */
+// Temas antigos salvos só como "Discurso descontinuado" recebem o título verdadeiro da lista oficial
+let titulosCompletados = false;
+function completarTitulos(){
+  const padrao = temasPadrao();
+  S.temas.forEach(t => {
+    if (/^\d+$/.test(t.c) && /^discurso descontinuado$/i.test((t.t || "").trim())){
+      const p = padrao.find(x => x.c === t.c);
+      if (p && !/^discurso descontinuado$/i.test(p.t)){ t.t = p.t; t.desc = true; titulosCompletados = true; }
+    }
+  });
+}
+// Junta os temas de um arquivo com a lista atual: atualiza os que existem e mantém os acrescentados à mão
+function juntarTemas(novos){
+  const lista = S.temas.map(t => ({ ...t }));
+  novos.forEach(n => {
+    const t = lista.find(x => norm(x.c) === norm(n.c));
+    if (t) Object.assign(t, { t: n.t, cat: n.cat || t.cat, desc: !!n.desc });
+    else lista.push({ c: n.c, t: n.t, cat: n.cat || "", desc: !!n.desc });
+  });
+  return lista;
+}
+function mapasDeUso(){
+  const h = hoje(), ultima = {}, proxima = {};
+  S.prog.forEach(s => {
+    const c = norm(s.c); if (!c) return;
+    if (s.id < h) ultima[c] = s.id;
+    else if (!proxima[c]) proxima[c] = s.id;
+  });
+  return { ultima, proxima };
+}
+
+function renderTemas(){
+  const q = busca($("#busca-temas").value);
+  const { ultima, proxima } = mapasDeUso();
+  const cats = Object.values(CAT);
+  const lista = S.temas.filter(t => !q || busca(`${t.c} ${t.t} ${t.cat}`).includes(q));
+  $("#lista-temas").innerHTML = lista.map(t => {
+    const c = norm(t.c);
+    const quando = proxima[c] ? `Marcado: ${fmt(proxima[c])}` : ultima[c] ? fmt(ultima[c]) : "—";
+    return `<tr data-c="${esc(t.c)}" class="${t.desc ? "desc" : ""}">
+      <td class="c">${esc(t.c)}</td>
+      <td><textarea data-t="t" rows="1" aria-label="Tema ${esc(t.c)}">${esc(t.t)}</textarea><span class="tag-desc"${t.desc ? "" : " hidden"}>discurso descontinuado</span></td>
+      <td><select data-t="desc" aria-label="Situação do tema ${esc(t.c)}"><option value="0"${t.desc ? "" : " selected"}>Em uso</option><option value="1"${t.desc ? " selected" : ""}>Descontinuado</option></select></td>
+      <td><select data-t="cat" aria-label="Categoria ${esc(t.c)}">${cats.map(k => `<option${k === t.cat ? " selected" : ""}>${esc(k)}</option>`).join("")}</select></td>
+      <td class="quando">${quando}</td>
+      <td><button type="button" class="link perigo" data-acao="apagar-tema">Apagar</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6" class="vazio">Nenhum tema encontrado.</td></tr>`;
+  ajustarAlturas();
+}
+
+function ajustarAlturas(alvo){
+  (alvo ? [alvo] : document.querySelectorAll("#lista-temas textarea")).forEach(t => {
+    t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px";
+  });
+}
+let timerTemas;
+function agendarSalvarTemas(){
+  const el = $("#estado-temas");
+  el.textContent = "Salvando…"; el.classList.remove("erro");
+  clearTimeout(timerTemas);
+  timerTemas = setTimeout(async () => {
+    try { await DB.salvarTemas(S.temas); el.textContent = "Lista salva"; }
+    catch (e){ el.textContent = "Não foi salva: " + e.message; el.classList.add("erro"); }
+  }, 700);
+}
+
+/* Semanas de 2026 que vieram da planilha com o ano 2025 (caem em dia de semana) */
+async function corrigirAnoErrado(){
+  if (sessionStorage.getItem("dp_ano_verificado")) return;
+  const cand = S.prog.filter(s => s.id.startsWith("2025-") && ![0, 6].includes(parseISO(s.id).getDay())
+    && (parseISO(somarAnos(s.id, 1)).getDay() === 6 || norm(s.c) === "CM"));
+  if (!cand.length) return;
+  const lista = cand.map(s => `${fmt(s.id)} (${s.c}${s.orador ? " – " + s.orador : ""})`).join("\n");
+  if (!confirm(`Encontrei ${cand.length} semanas que parecem ser de 2026, mas vieram da planilha com o ano 2025:\n\n${lista}\n\nCorrigir agora para 2026? (Quando a semana de 2026 já existe, a cópia de 2025 é apagada.)`)){
+    sessionStorage.setItem("dp_ano_verificado", "1"); return;
+  }
+  for (const s of cand){
+    const antigo = s.id, novo = somarAnos(s.id, 1);
+    if (S.prog.some(x => x.id === novo)){ S.prog = S.prog.filter(x => x !== s); await DB.apagarSemana(antigo); }
+    else { s.id = novo; ordenarProg(); await DB.apagarSemana(antigo); await DB.salvarSemana(s); }
+  }
+  ordenarProg();
+  sessionStorage.setItem("dp_ano_verificado", "1");
+  alert("Pronto! As datas foram corrigidas.");
+  render();
+}
+
+/* ---- Carta de convite ---- */
+const MESES_LONGOS = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const extenso = id => { if (!id) return ""; const d = parseISO(id); return `${d.getDate()} de ${MESES_LONGOS[d.getMonth()]} de ${d.getFullYear()}`; };
+const REMETENTE_PADRAO = { cong: "", nome: "", cargo: "", endereco: "", tel: "", email: "",
+  local1: "Salão do Reino da Congregação Nagoya de Língua Portuguesa", local2: "Aichi-ken Nagoya-shi Minato-ku Kansei-cho 9-25",
+  mapa: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Aichi-ken Nagoya-shi Minato-ku Kansei-cho 9-25"), hora: "19:30" };
+const TEXTO_PADRAO = {
+  tRef: "Ref: Pedido de Orador Visitante",
+  tSaud: "Prezado irmão",
+  tIntro: "Teremos um prazer grande em receber orador público, se for possível, e por meio desta, solicitamo-lhe que nos envie seguinte orador de discurso público para a nossa congregação.",
+  tObs1: "Cântico inicial:",
+  tObs2: "Se quiser usar as fotos para mostrar durante o discurso, por favor, nos mandar antecipadamente.",
+  tFinal: "Agradecemos suas colaborações. Caso ocorram acontecimentos inesperados, por favor informar-me. Oramos que Jeová abençoe seus trabalhos abnegados, e aproveitando esta oportunidade, enviamo-lhes nosso caloroso amor e saudações cristãos.",
+  tDesp: "Seu colaborador,"
+};
+const T = k => (R && R[k] != null && R[k] !== "") ? R[k] : TEXTO_PADRAO[k];
+const C = { dataCarta: "", congDest: "", emailDest: "", dataDiscurso: "", hora: "", orador: "", emailOrador: "", num: "", tema: "", cantico: "" };
+let R = null, cartaPronta = false;
+async function renderCarta(){
+  if (!R){
+    R = { ...REMETENTE_PADRAO, cong: CONFIG.congregacao + ", Aichi-ken Nagoya-shi (36137)", ...(await DB.carta().catch(() => ({}))) };
+  }
+  if (!C.dataCarta) C.dataCarta = hoje();
+  if (!C.hora) C.hora = R.hora || "19:30";
+  const h = hoje();
+  const semanas = S.prog.filter(s => s.id >= h && s.orador && /^\d+$/.test(norm(s.c)));
+  $("#carta-semana").innerHTML = `<option value="">— escolher —</option>` + semanas.map(s => `<option value="${s.id}">${fmt(s.id)} · ${esc(s.c)} · ${esc(s.orador)}${s.cong ? " (" + esc(s.cong) + ")" : ""}</option>`).join("");
+  document.querySelectorAll("#form-carta [data-c]").forEach(i => i.value = C[i.dataset.c] || "");
+  document.querySelectorAll("#form-carta [data-r]").forEach(i => i.value = R[i.dataset.r] || TEXTO_PADRAO[i.dataset.r] || "");
+  const faltam = !R.nome || !R.endereco || !R.tel || !R.email;
+  $("#aviso-remetente").hidden = !faltam;
+  if (faltam) $("#det-remetente").open = true;
+  atualizarListasNomes();
+  desenharCarta();
+}
+function linhaData(){
+  if (!C.dataDiscurso) return "";
+  return `Dia ${extenso(C.dataDiscurso)}, ${SEMANA[parseISO(C.dataDiscurso).getDay()]} as ${C.hora || "19:30"}`;
+}
+function desenharCarta(){
+  const e = esc;
+  $("#carta-folha").innerHTML = `
+    <div class="cl-topo">${e(R.cong)}</div>
+    <div class="cl-rem">Coordenador do discurso público：( ${e(R.nome)}${R.cargo ? " " + e(R.cargo) : ""}).<br>${e(R.endereco)}<br>TEL: ${e(R.tel)}&nbsp; E-mail: <u>${e(R.email)}</u></div>
+    <p class="cl-data">${extenso(C.dataCarta)}</p>
+    <p>Ao Coordenador dos discursos da Congregação de ${e(C.congDest || "______")}.</p>
+    <p class="cl-ref">${e(T("tRef"))}</p>
+    <p>${e(T("tSaud"))}</p>
+    <p class="cl-par">${e(T("tIntro"))}</p>
+    <table class="cl-dados">
+      <tr><td>Data :</td><td>${e(linhaData())}</td></tr>
+      <tr><td>Orador :</td><td>O irmão ${e(C.orador)}.</td></tr>
+      <tr><td>Tema :</td><td>No. ${e(C.num)} ${e(C.tema)}</td></tr>
+      <tr><td>Local :</td><td>${e(R.local1)}<br>${e(R.local2)}</td></tr>
+    </table>
+    <div class="cl-qrbox"><div id="cl-qr"></div><span>QR de mapa do salão</span></div>
+    <p class="cl-ast">**&nbsp; ${e(T("tObs1"))} ${e(C.cantico)}</p>
+    ${T("tObs2") ? `<p class="cl-ast">**&nbsp; ${e(T("tObs2"))}${R.emailFotos ? ` E-mail: <u class="cl-link">${e(R.emailFotos)}</u>` : ""}</p>` : ""}
+    <p class="cl-par">${e(T("tFinal"))}</p>
+    <p class="cl-ass">${e(T("tDesp"))}<br><span class="cl-nome">${e(R.nome)}.</span></p>
+    <p class="cl-cc">CC: <b>${e(C.orador)}.</b></p>`;
+  const qr = $("#cl-qr");
+  if (window.QRCode && R.mapa){ try { new QRCode(qr, { text: R.mapa, width: 144, height: 144, correctLevel: QRCode.CorrectLevel.M }); } catch {} }
+}
+function textoCarta(){
+  return `${R.cong}
+Coordenador do discurso público: ${R.nome}${R.cargo ? " (" + R.cargo + ")" : ""}
+${R.endereco}
+TEL: ${R.tel}  E-mail: ${R.email}
+
+${extenso(C.dataCarta)}
+
+Ao Coordenador dos discursos da Congregação de ${C.congDest}.
+
+${T("tRef")}
+
+${T("tSaud")}
+
+${T("tIntro")}
+
+Data: ${linhaData()}
+Orador: O irmão ${C.orador}.
+Tema: No. ${C.num} ${C.tema}
+Local: ${R.local1}
+${R.local2}
+Mapa do salão: ${R.mapa}
+
+** ${T("tObs1")} ${C.cantico}
+${T("tObs2") ? "** " + T("tObs2") + (R.emailFotos ? " E-mail: " + R.emailFotos : "") + "\n" : ""}
+${T("tFinal")}
+
+${T("tDesp")}
+${R.nome}
+
+CC: ${C.orador}.`;
+}
+let timerCarta;
+$("#form-carta").addEventListener("input", e => {
+  const c = e.target.dataset.c, r = e.target.dataset.r;
+  if (c){
+    C[c] = e.target.value;
+    if (c === "num"){ const t = acharTema(e.target.value); if (t){ C.tema = t.t; $('#form-carta [data-c="tema"]').value = t.t; } }
+  }
+  if (r){
+    R[r] = e.target.value;
+    const el = $("#estado-carta"); el.textContent = "Salvando…";
+    clearTimeout(timerCarta);
+    timerCarta = setTimeout(async () => {
+      try { await DB.salvarCarta(R); el.textContent = "Salvo."; } catch (err){ el.textContent = "Não foi salvo: " + err.message; }
+    }, 700);
+  }
+  desenharCarta();
+});
+$("#btn-texto-original").addEventListener("click", async () => {
+  if (!confirm("Voltar todo o texto da carta ao original?")) return;
+  Object.keys(TEXTO_PADRAO).forEach(k => { R[k] = ""; const i = $(`#form-carta [data-r="${k}"]`); if (i) i.value = TEXTO_PADRAO[k]; });
+  try { await DB.salvarCarta(R); } catch {}
+  desenharCarta();
+});
+$("#carta-semana").addEventListener("change", e => {
+  const s = S.prog.find(x => x.id === e.target.value); if (!s) return;
+  Object.assign(C, { dataDiscurso: s.id, orador: s.orador, num: s.c, tema: s.tema || (acharTema(s.c) || {}).t || "", congDest: s.cong || C.congDest });
+  document.querySelectorAll("#form-carta [data-c]").forEach(i => i.value = C[i.dataset.c] || "");
+  desenharCarta();
+});
+$("#btn-carta-imprimir").addEventListener("click", () => {
+  const titulo = document.title;
+  document.title = `Pedido de Orador ${C.orador || ""}`.trim();
+  window.print();
+  setTimeout(() => document.title = titulo, 1000);
+});
+function nomeArquivoCarta(){
+  return `Pedido de Orador ${C.orador || ""} ${C.dataDiscurso || ""}`.replace(/\s+/g, " ").trim() + ".pdf";
+}
+async function gerarPdfCarta(){
+  if (!window.html2pdf) throw new Error("a ferramenta de PDF não carregou (confira a internet)");
+  const folha = $("#carta-folha");
+  const antes = folha.getAttribute("style") || "";
+  folha.style.width = "210mm"; folha.style.maxWidth = "210mm"; folha.style.minHeight = "0"; folha.style.boxShadow = "none";
+  try {
+    return await html2pdf().set({
+      margin: 0, filename: nomeArquivoCarta(),
+      image: { type: "jpeg", quality: 0.95 },
+      html2canvas: { scale: 2, backgroundColor: "#ffffff", useCORS: true, scrollY: 0 },
+      jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+    }).from(folha).outputPdf("blob");
+  } finally { folha.setAttribute("style", antes); }
+}
+function textoEmailCurto(){
+  return `Prezado irmão,
+
+Segue em anexo o pedido de orador visitante para a nossa congregação:
+
+Data: ${linhaData()}
+Orador: ${C.orador}
+Tema: No. ${C.num} ${C.tema}
+
+Agradecemos sua colaboração.
+
+${R.nome}
+${R.cong}`;
+}
+function abrirGmail(){
+  const url = "https://mail.google.com/mail/?view=cm&fs=1"
+    + "&to=" + encodeURIComponent(C.emailDest || "")
+    + (C.emailOrador ? "&cc=" + encodeURIComponent(C.emailOrador) : "")
+    + "&su=" + encodeURIComponent(`Pedido de Orador Visitante – ${extenso(C.dataDiscurso)}`)
+    + "&body=" + encodeURIComponent(textoEmailCurto());
+  window.open(url, "_blank");
+}
+$("#btn-carta-gmail").addEventListener("click", async e => {
+  const botao = e.target, texto = botao.textContent;
+  botao.disabled = true; botao.textContent = "Criando o PDF…";
+  try {
+    const blob = await gerarPdfCarta();
+    const arquivo = new File([blob], nomeArquivoCarta(), { type: "application/pdf" });
+    // Celular: abre a lista de apps (escolha o Gmail) com o PDF já anexado
+    if (navigator.canShare && navigator.canShare({ files: [arquivo] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)){
+      try {
+        await navigator.share({ files: [arquivo], title: `Pedido de Orador Visitante – ${extenso(C.dataDiscurso)}`, text: textoEmailCurto() });
+        return;
+      } catch (err){ if (err.name === "AbortError") return; }
+    }
+    // Computador: baixa o PDF e abre o Gmail para anexar
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = arquivo.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    abrirGmail();
+    alert(`O PDF "${arquivo.name}" foi salvo em Downloads.\n\nNo Gmail que abriu, clique no clipe 📎 e escolha esse arquivo para anexar.`);
+  } catch (err){
+    alert("Não foi possível criar o PDF: " + err.message + "\n\nUse o botão “Imprimir / Salvar PDF” e anexe o arquivo no Gmail.");
+  } finally { botao.disabled = false; botao.textContent = texto; }
+});
+
+/* ---- S-99: títulos com as datas em que foram feitos ---- */
+let s99Inicio = null;
+function renderS99(){
+  const h = hoje();
+  const feitas = S.prog.filter(s => /^\d+$/.test(norm(s.c)) && s.orador && s.id <= h);
+  if (s99Inicio === null) s99Inicio = new Date().getFullYear() - 1; // mostra ano passado, atual e próximo
+  const anos = [s99Inicio, s99Inicio + 1, s99Inicio + 2];
+  $("#s99-faixa").textContent = `${anos[0]} – ${anos[2]}`;
+  const mapa = {};
+  feitas.forEach(s => { const k = norm(s.c) + "|" + s.id.slice(0, 4); (mapa[k] = mapa[k] || []).push(s); });
+  const temas = S.temas.filter(t => /^\d+$/.test(t.c));
+  const cel = (c, ano) => (mapa[c + "|" + ano] || []).map(s => {
+    const d = parseISO(s.id);
+    return `<div class="s99-data${s.id > h ? " futura" : ""}">${d.getDate()}/${MESES[d.getMonth()]}<span>${esc(s.orador)}</span></div>`;
+  }).join("");
+  $("#tabela-s99").innerHTML = `<colgroup><col class="c-titulo">${anos.map(() => '<col class="c-ano">').join("")}</colgroup>
+    <thead><tr><th class="ano-rot">Ano:</th>${anos.map(a => `<th class="ano">${a}</th>`).join("")}</tr></thead>
+    <tbody>${temas.map(t => `<tr>
+      <td class="titulo"><span class="n">${esc(t.c)}.</span> ${esc(t.t)}${t.desc ? `<span class="tag-desc">discurso descontinuado</span>` : ""}</td>
+      ${anos.map(a => `<td class="ano">${cel(norm(t.c), a)}</td>`).join("")}
+    </tr>`).join("")}</tbody>`;
+}
+
+/* ---- Histórico ---- */
+function renderHist(){
+  mostrarUltimaCopia();
+  const q = busca($("#busca-hist").value);
+  const h = hoje();
+  const lista = S.prog.filter(s => s.id < h).reverse()
+    .filter(s => !q || busca(`${s.c} ${s.tema} ${s.concludente || ""} ${s.orador} ${s.pres} ${s.leitor} ${s.dirig} ${s.refeicao} ${s.cong} ${s.visitar} ${s.nota}`).includes(q));
+  $("#lista-hist").innerHTML = lista.map(s => `<tr>
+    <td style="white-space:nowrap">${fmt(s.id)}</td><td class="c">${esc(s.c)}</td><td>${esc(s.tema)}</td>
+    <td>${esc(s.orador)}${s.cong ? `<span class="cong">Congr. ${esc(s.cong)}</span>` : ""}</td>
+    <td>${esc(s.pres)}</td><td>${esc(s.leitor)}</td><td>${esc(s.dirig)}</td><td>${esc(s.refeicao)}</td>
+  </tr>`).join("") || `<tr><td colspan="8" class="vazio">Nada encontrado.</td></tr>`;
+}
+
+/* =========================================================
+   6. EVENTOS
+   ========================================================= */
+document.querySelectorAll("[data-aba]").forEach(b => b.addEventListener("click", () => { S.aba = b.dataset.aba; render(); }));
+
+function acharAprovado(digitado){
+  const aprovados = S.nomes.fora || [];
+  return aprovados.find(n => busca(n) === busca(digitado)) || aprovados.find(n => mesmaPessoa(n, digitado));
+}
+// Já tem designação na própria congregação nessa semana?
+function designacaoLocal(nome, data){
+  const semana = S.prog.find(x => mesmaSemana(x.id, data));
+  const papeis = semana ? papeisDe(nome, semana) : [];
+  return papeis.length ? `Atenção: na semana de ${fmt(semana.id)} você já está designado como ${papeis.join(" e ")} na sua congregação. Consulte o coordenador de discurso público.` : "";
+}
+$("#v-insc").addEventListener("change", e => {
+  if (!e.target.closest("#form-inscricao")) return;
+  const msg = $("#insc-msg");
+  const nome = acharAprovado($("#insc-nome").value.trim()), data = $("#insc-data").value;
+  const aviso = nome && data ? designacaoLocal(nome, data) : "";
+  msg.textContent = aviso; msg.className = aviso ? "msg erro" : "msg";
+});
+$("#v-insc").addEventListener("submit", async e => {
+  if (e.target.id !== "form-inscricao") return;
+  e.preventDefault();
+  const msg = $("#insc-msg"); msg.className = "msg";
+  const nome = acharAprovado($("#insc-nome").value.trim());
+  if (!nome){ msg.textContent = "Consulte o coordenador de discurso público. Você ainda precisa ser aprovado pelo corpo de anciãos."; msg.classList.add("erro"); return; }
+  const conflito = designacaoLocal(nome, $("#insc-data").value);
+  if (conflito){ msg.textContent = conflito; msg.classList.add("erro"); return; }
+  const item = { data: $("#insc-data").value, orador: nome, cong: $("#insc-cong").value.trim(), criado: new Date().toISOString() };
+  if (item.data < hoje()){ msg.textContent = "Escolha uma data a partir de hoje."; msg.classList.add("erro"); return; }
+  msg.textContent = "Enviando…";
+  try {
+    const id = await DB.inscrever(item);
+    S.insc.push({ id, ...item, inscricao: true });
+    render(); e.target.reset();
+    const m = $("#insc-msg"); m.textContent = `Obrigado, ${nome}! Seu nome foi colocado na lista.`; m.className = "msg ok";
+  } catch (err){
+    msg.textContent = "Não foi possível enviar. Consulte o coordenador de discurso público."; msg.classList.add("erro");
+  }
+});
+
+/* Botão "Sair" do quadro: só fecha a página (ninguém está logado no quadro) */
+$("#btn-sair-quadro").addEventListener("click", () => {
+  window.close();
+  setTimeout(() => {   // o navegador não deixou fechar: mostra a tela de despedida
+    $("main").querySelectorAll(":scope > section, :scope > .instalar, :scope > .faixa").forEach(el => el.hidden = true);
+    $("#v-tchau").hidden = false;
+    $(".acoes-topo").hidden = true;
+  }, 300);
+});
+$("#btn-voltar-quadro").addEventListener("click", () => location.reload());
+
+$("#btn-anteriores").addEventListener("click", () => { S.verAnteriores = !S.verAnteriores; renderQuadro(); });
+$("#btn-imprimir").addEventListener("click", () => { S.aba = "quadro"; render(); setTimeout(() => window.print(), 50); });
+
+/* ---- PIN de 5 dígitos (bloqueio deste aparelho) ----
+   O e-mail e a senha continuam protegendo os dados no Firebase.
+   O PIN é pedido toda vez que a página do coordenador é aberta neste aparelho. */
+let tentativasPin = 0;
+const lerLS = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const gravarLS = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+const temPin = () => !!lerLS("dp_pin_hash");
+async function hashPin(pin, sal){
+  const txt = sal + ":" + pin;
+  if (window.crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 0; for (const ch of txt) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return "x" + h;
+}
+function mostrarTelaPin(){
+  const criando = !temPin();
+  $("#pin-titulo").textContent = criando ? "Crie o seu PIN" : "Digite o seu PIN";
+  $("#pin-ajuda").textContent = criando
+    ? "Escolha 5 números. Nas próximas vezes, neste aparelho, você entra só com o PIN."
+    : "PIN de 5 dígitos deste aparelho.";
+  $("#pin-2").hidden = !criando; $("#pin-2").required = criando;
+  setTimeout(() => $("#pin-1").focus(), 50);
+}
+$("#form-pin").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#pin-msg"); msg.textContent = "";
+  const p1 = $("#pin-1").value.trim(), p2 = $("#pin-2").value.trim();
+  if (!/^\d{5}$/.test(p1)){ msg.textContent = "O PIN precisa ter exatamente 5 números."; return; }
+  if (!temPin()){
+    if (p1 !== p2){ msg.textContent = "Os dois PINs não são iguais."; return; }
+    const sal = Math.random().toString(36).slice(2);
+    gravarLS("dp_pin_sal", sal); gravarLS("dp_pin_hash", await hashPin(p1, sal));
+  } else if (await hashPin(p1, lerLS("dp_pin_sal") || "") !== lerLS("dp_pin_hash")){
+    tentativasPin++;
+    $("#pin-1").value = "";
+    if (tentativasPin >= 5){
+      gravarLS("dp_pin_hash", null); gravarLS("dp_pin_sal", null);
+      alert("PIN errado 5 vezes. Por segurança, entre de novo com e-mail e senha e crie um PIN novo.");
+      await DB.sair(); return;
+    }
+    msg.textContent = `PIN errado. Restam ${5 - tentativasPin} tentativas.`; return;
+  }
+  tentativasPin = 0;
+  $("#pin-1").value = ""; $("#pin-2").value = "";
+  try { sessionStorage.setItem("dp_pin_ok", "1"); } catch {}
+  S.pinOk = true; render();
+  await aposLiberar();
+});
+$("#pin-esqueci").addEventListener("click", async () => {
+  if (!confirm("Entrar com e-mail e senha e criar um PIN novo?")) return;
+  gravarLS("dp_pin_hash", null); gravarLS("dp_pin_sal", null);
+  try { sessionStorage.removeItem("dp_pin_ok"); } catch {}
+  await DB.sair();
+});
+
+// "Sair" bloqueia a página: na próxima vez basta o PIN
+$("#btn-login").addEventListener("click", () => {
+  try { sessionStorage.removeItem("dp_pin_ok"); } catch {}
+  S.pinOk = false; render();
+});
+$("#btn-entrar").addEventListener("click", abrirLogin);
+function erroLogin(err){
+  const c = err && err.code || "";
+  const m = {
+    "auth/invalid-credential": "E-mail ou senha incorretos.",
+    "auth/wrong-password": "Senha incorreta.",
+    "auth/user-not-found": "Este e-mail não está cadastrado em Authentication → Usuários.",
+    "auth/invalid-email": "O e-mail está escrito de forma inválida.",
+    "auth/operation-not-allowed": "O login por E-mail/senha não está ativado no Firebase (Authentication → Método de login).",
+    "auth/too-many-requests": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+    "auth/network-request-failed": "Sem conexão com a internet ou o Firebase não respondeu.",
+    "auth/user-disabled": "Este usuário está desativado no Firebase."
+  }[c];
+  return (m || "Não foi possível entrar.") + (c ? ` (código: ${c})` : "");
+}
+function abrirLogin(){
+  $("#campo-email").hidden = DB.modo !== "firebase";
+  $("#login-email").required = DB.modo === "firebase";
+  $("#login-msg").textContent = DB.modo === "teste" ? "Modo de teste: a senha é 1234." : "";
+  $("#login-msg").className = "dica";
+  $("#dlg-login").showModal();
+}
+$("#login-cancelar").addEventListener("click", () => $("#dlg-login").close());
+$("#form-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#login-msg");
+  try {
+    await DB.entrar($("#login-email").value.trim(), $("#login-senha").value);
+    $("#login-senha").value = "";
+    $("#dlg-login").close();
+    S.aba = "prog";
+  } catch (err){
+    msg.textContent = DB.modo === "firebase" ? erroLogin(err) : err.message;
+    msg.className = "dica aviso";
+  }
+});
+
+$("#ver-passadas").addEventListener("change", renderProg);
+$("#form-lembrete").addEventListener("submit", async e => {
+  e.preventDefault();
+  const num = $("#lemb-num").value.trim(), ano = $("#lemb-ano").value.trim();
+  if (!/^\d{4}$/.test(ano)){ alert("Ano de serviço com 4 números, por exemplo 2027."); return; }
+  S.lembretes.push({ id: "l" + Date.now(), num, desde: $("#lemb-desde").value, ano, motivo: $("#lemb-motivo").value.trim() });
+  try { await DB.salvarLembretes(S.lembretes); } catch (err){ alert("Não foi salvo: " + err.message); }
+  $("#lemb-num").value = ""; renderProg();
+});
+$("#lista-lembretes").addEventListener("click", async e => {
+  const id = e.target.dataset.lemb; if (!id) return;
+  if (!confirm("Apagar este lembrete?")) return;
+  S.lembretes = S.lembretes.filter(l => l.id !== id);
+  try { await DB.salvarLembretes(S.lembretes); } catch (err){ alert("Não foi possível apagar: " + err.message); }
+  renderProg();
+});
+
+$("#form-add").addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = $("#nova-data").value;
+  if (!d) return;
+  if (S.prog.some(s => s.id === d)){ alert("Já existe uma semana nessa data."); return; }
+  const s = { ...vazia(), id: d };
+  S.prog.push(s); ordenarProg();
+  if (d < hoje()) $("#ver-passadas").checked = true;
+  renderProg();
+  const inp = document.querySelector(`.ed[data-id="${d}"] [data-f="c"]`);
+  if (inp){ inp.scrollIntoView({ block: "center" }); inp.focus(); }
+  try { await DB.salvarSemana(s); setEstado(d, "Salvo"); }
+  catch (err){ setEstado(d, "Não foi salvo: " + err.message, true); }
+});
+
+$("#lista-prog").addEventListener("focusin", e => {
+  const k = e.target.dataset && e.target.dataset.f; if (!k || !CAMPOS_FMT[k]) return;
+  const id = e.target.closest(".ed").dataset.id; campoAtivo[id] = k; mostrarFmt(id);
+});
+$("#lista-prog").addEventListener("mousedown", e => { if (e.target.closest(".fmt-barra button")) e.preventDefault(); });
+$("#lista-prog").addEventListener("click", e => {
+  const b = e.target.closest(".fmt-barra button"); if (!b) return;
+  aplicarFmt(b.closest(".ed").dataset.id, b.dataset.fmt);
+});
+$("#lista-prog").addEventListener("change", e => {
+  const k = e.target.dataset && e.target.dataset.fmt; if (!k || e.target.tagName !== "SELECT") return;
+  aplicarFmt(e.target.closest(".ed").dataset.id, k, e.target.value);
+});
+$("#fonte-quadro").addEventListener("change", async e => {
+  S.aparencia = { ...(S.aparencia || {}), fonte: e.target.value };
+  aplicarAparencia();
+  try { await DB.salvarAparencia(S.aparencia); } catch (err){ alert("Não foi salvo: " + err.message); }
+});
+$("#lista-prog").addEventListener("input", e => {
+  const f = e.target.dataset.f;
+  if (!f || f === "data") return;
+  const ed = e.target.closest(".ed"); const id = ed.dataset.id;
+  const s = S.prog.find(x => x.id === id);
+  s[f] = e.target.value;
+  if (f === "c"){
+    const t = acharTema(e.target.value);
+    if (t){
+      s.tema = t.t;
+      $('[data-f="tema"]', ed).value = s.tema;
+    }
+    atualizarDica(id);
+    $("[data-concl]", ed).hidden = !ehVisitaSC(s);
+  }
+  if (["pres","orador","leitor","dirig"].includes(f)) atualizarConflito(id);
+  agendarSalvar(id);
+});
+$("#lista-prog").addEventListener("change", e => {
+  if (e.target.dataset.f === "c"){
+    const ed = e.target.closest(".ed");
+    if (ed.classList.contains("repetido")){
+      const txt = $("[data-dica]", ed).textContent.replace("⚠ ", "");
+      alert(txt + (txt.includes("Ainda não passou um ano") || txt.includes("antes de completar") ? "\n\nO mesmo tema só pode ser repetido um ano depois da última vez." : ""));
+    }
+  }
+  if (e.target.dataset.f === "data") mudarData(e.target.closest(".ed").dataset.id, e.target.value, e.target);
+  else if (e.target.dataset.f) atualizarListasNomes();
+});
+$("#lista-prog").addEventListener("click", async e => {
+  if (e.target.dataset.acao !== "apagar") return;
+  const id = e.target.closest(".ed").dataset.id;
+  if (!confirm(`Apagar a semana de ${fmt(id)}?`)) return;
+  clearTimeout(timers[id]);
+  S.prog = S.prog.filter(x => x.id !== id);
+  try { await DB.apagarSemana(id); } catch (err){ alert("Não foi possível apagar: " + err.message); }
+  renderProg();
+});
+
+$("#novo-cat").innerHTML = Object.values(CAT).map(k => `<option>${esc(k)}</option>`).join("");
+$("#form-tema").addEventListener("submit", e => {
+  e.preventDefault();
+  const c = $("#novo-c").value.trim(), t = $("#novo-t").value.trim();
+  if (!c || !t) return;
+  if (acharTema(c)){ alert(`O código ${c} já existe na lista. Edite o tema dele na tabela.`); return; }
+  S.temas.push({ c, t, cat: $("#novo-cat").value, desc: false });
+  ordenarTemas();
+  $("#novo-c").value = ""; $("#novo-t").value = "";
+  $("#busca-temas").value = c;
+  renderTemas(); agendarSalvarTemas();
+});
+$("#busca-temas").addEventListener("input", renderTemas);
+const editarTema = e => {
+  const campo = e.target.dataset.t; if (!campo) return;
+  const tr = e.target.closest("tr");
+  const t = S.temas.find(x => x.c === tr.dataset.c); if (!t) return;
+  if (campo === "desc"){ t.desc = e.target.value === "1"; tr.classList.toggle("desc", t.desc); $(".tag-desc", tr).hidden = !t.desc; }
+  else t[campo] = e.target.value;
+  if (e.target.tagName === "TEXTAREA") ajustarAlturas(e.target);
+  agendarSalvarTemas();
+};
+$("#lista-temas").addEventListener("input", editarTema);
+$("#lista-temas").addEventListener("change", editarTema);
+$("#lista-temas").addEventListener("click", e => {
+  if (e.target.dataset.acao !== "apagar-tema") return;
+  const c = e.target.closest("tr").dataset.c;
+  if (!confirm(`Apagar o tema ${c} da lista?`)) return;
+  S.temas = S.temas.filter(x => x.c !== c);
+  renderTemas(); agendarSalvarTemas();
+});
+
+$("#busca-hist").addEventListener("input", renderHist);
+$("#btn-imprimir-s99").addEventListener("click", () => window.print());
+$("#s99-ant").addEventListener("click", () => { s99Inicio--; renderS99(); });
+$("#s99-prox").addEventListener("click", () => { s99Inicio++; renderS99(); });
+
+$("#form-fora").addEventListener("submit", e => {
+  e.preventDefault();
+  S.fora.push({ id: "f" + Date.now(), data: $("#fora-data").value, orador: $("#fora-orador").value.trim(), cong: $("#fora-cong").value.trim(), obs: $("#fora-obs").value.trim() });
+  ordenarFora(); e.target.reset(); renderFora(); agendarSalvarFora();
+});
+$("#lista-fora").addEventListener("input", e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const f = S.fora.find(x => x.id === e.target.closest("tr").dataset.id); if (!f) return;
+  f[k] = e.target.value; agendarSalvarFora();
+});
+$("#lista-fora").addEventListener("change", e => {
+  if (e.target.dataset.k === "data") ordenarFora();
+  if (e.target.dataset.k === "data" || e.target.dataset.k === "orador") renderFora();
+});
+$("#lista-fora").addEventListener("click", e => {
+  if (e.target.dataset.acao !== "apagar-fora") return;
+  const id = e.target.closest("tr").dataset.id;
+  if (!confirm("Apagar este discurso fora?")) return;
+  S.fora = S.fora.filter(x => x.id !== id); renderFora(); agendarSalvarFora();
+});
+
+const LINK_FORA = (CONFIG.firebase.projectId ? `https://${CONFIG.firebase.projectId}.web.app` : location.href.replace(/[^/]*$/, "")).replace(/\/$/, "") + "/discurso-fora.html";
+$("#link-fora").textContent = LINK_FORA;
+$("#btn-copiar-link").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(LINK_FORA); e.target.textContent = "Copiado!"; }
+  catch { prompt("Copie o link:", LINK_FORA); }
+  setTimeout(() => e.target.textContent = "Copiar link", 2000);
+});
+
+/* ---- Ícone na tela do celular (página discurso-fora.html) ---- */
+let pedidoInstalar = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); pedidoInstalar = e;
+  if (!jaDispensou()){ $("#caixa-instalar").hidden = false; $("#btn-instalar").hidden = false; }
+});
+const jaDispensou = () => { try { return localStorage.getItem("dp_instalar_nao_" + PAGINA) === "1"; } catch { return false; } };
+function prepararInstalar(){
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(x => x.unregister())).catch(() => {});
+  const instalado = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (instalado || jaDispensou()) return;
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent)){ $("#caixa-instalar").hidden = false; $("#instalar-ios").hidden = false; }
+}
+$("#btn-instalar").addEventListener("click", async () => {
+  if (!pedidoInstalar) return;
+  pedidoInstalar.prompt(); await pedidoInstalar.userChoice.catch(() => {});
+  pedidoInstalar = null; $("#caixa-instalar").hidden = true;
+});
+$("#btn-instalar-fechar").addEventListener("click", () => {
+  try { localStorage.setItem("dp_instalar_nao_" + PAGINA, "1"); } catch {}
+  $("#caixa-instalar").hidden = true;
+});
+
+$("#lista-insc").addEventListener("click", async e => {
+  if (e.target.dataset.acao !== "apagar-insc") return;
+  const id = e.target.closest("tr").dataset.id;
+  if (!confirm("Apagar esta inscrição?")) return;
+  try { await DB.apagarInscricao(id); S.insc = S.insc.filter(x => x.id !== id); renderFora(); }
+  catch (err){ alert("Não foi possível apagar: " + err.message); }
+});
+
+$("#grupos-nomes").addEventListener("submit", e => {
+  e.preventDefault();
+  const k = e.target.dataset.papel, inp = $("input", e.target), n = inp.value.trim();
+  if (!n) return;
+  if (!S.nomes[k].includes(n)){ S.nomes[k].push(n); S.nomes[k].sort((a, b) => a.localeCompare(b, "pt")); }
+  renderNomes(); salvarNomes();
+  $(`form[data-papel="${k}"] input`).focus();
+});
+$("#grupos-nomes").addEventListener("click", e => {
+  if (e.target.dataset.acao !== "tirar") return;
+  const k = e.target.dataset.papel, n = e.target.dataset.nome;
+  if (!confirm(`Tirar ${n} da lista?`)) return;
+  S.nomes[k] = S.nomes[k].filter(x => x !== n);
+  renderNomes(); salvarNomes();
+});
+
+function mostrarUltimaCopia(){
+  let u = ""; try { u = localStorage.getItem("dp_ultima_copia") || ""; } catch {}
+  const el = $("#estado-backup");
+  if (!u){ el.textContent = "Nenhuma cópia baixada neste computador ainda."; el.classList.add("erro"); return; }
+  const dias = Math.floor((new Date(hoje()) - new Date(u)) / 86400000);
+  el.textContent = `Última cópia: ${fmt(u)}${dias > 30 ? " (faz mais de um mês: baixe uma nova)" : ""}.`;
+  el.classList.toggle("erro", dias > 30);
+}
+$("#btn-backup").addEventListener("click", () => {
+  const dados = { copiaDeSeguranca: true, criadoEm: new Date().toISOString(), congregacao: CONFIG.congregacao,
+    programacao: S.prog, temas: S.temas, nomes: S.nomes, fora: S.fora, lembretes: S.lembretes, inscricoes: S.insc.map(({ inscricao, ...x }) => x) };
+  const blob = new Blob([JSON.stringify(dados, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `copia-discursos-${hoje()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  try { localStorage.setItem("dp_ultima_copia", hoje()); } catch {}
+  mostrarUltimaCopia();
+});
+
+$("#arquivo-import").addEventListener("change", async e => {
+  const arq = e.target.files[0]; if (!arq) return;
+  const el = $("#estado-import"); el.classList.remove("erro");
+  try {
+    const dados = JSON.parse(await arq.text());
+    if (!Array.isArray(dados.programacao) && Array.isArray(dados.temas)){
+      if (!confirm(`Atualizar ${dados.temas.length} temas? Os temas que você acrescentou (como EC) continuam na lista.`)){ e.target.value = ""; return; }
+      el.textContent = "Atualizando temas…";
+      S.temas = juntarTemas(dados.temas); ordenarTemas();
+      await DB.salvarTemas(S.temas);
+      el.textContent = `Pronto: ${dados.temas.length} temas atualizados.`;
+      e.target.value = ""; return;
+    }
+    if (!Array.isArray(dados.programacao)) throw new Error("este arquivo não tem a programação nem os temas");
+    const semanas = dados.programacao.filter(s => /^\d{4}-\d{2}-\d{2}$/.test(s.id)).map(s => ({ ...vazia(), ...s }));
+    const temas = Array.isArray(dados.temas) && dados.temas.length ? juntarTemas(dados.temas) : null;
+    const copia = !!dados.copiaDeSeguranca;
+    const pergunta = copia
+      ? `Restaurar a cópia de segurança de ${fmt(dados.criadoEm.slice(0, 10))}? Tudo o que está no site agora (programação, temas, nomes e discursos fora) será substituído pelo que está na cópia.`
+      : `Importar ${semanas.length} semanas${temas ? ` e ${temas.length} temas` : ""}? A programação atual será substituída pela do arquivo.`;
+    if (!confirm(pergunta)){ e.target.value = ""; return; }
+    el.textContent = "Importando…";
+    const remover = S.prog.map(s => s.id).filter(id => !semanas.some(s => s.id === id));
+    S.prog = semanas; ordenarProg();
+    if (temas){ S.temas = copia ? dados.temas : temas; ordenarTemas(); }
+    await DB.importar(semanas, temas ? S.temas : null, remover);
+    if (copia && Array.isArray(dados.fora)){
+      // inscrições feitas pelos oradores voltam como discursos fora normais
+      S.fora = dados.fora.concat((dados.inscricoes || []).map(i => ({ id: i.id || "f" + Math.random().toString(36).slice(2), data: i.data, orador: i.orador, cong: i.cong, obs: "" })));
+      ordenarFora(); await DB.salvarFora(S.fora);
+      if (Array.isArray(dados.lembretes)){ S.lembretes = dados.lembretes; await DB.salvarLembretes(S.lembretes); }
+    }
+    if (dados.nomes){ S.nomes = dados.nomes; PAPEIS.forEach(([k]) => S.nomes[k] = S.nomes[k] || [...(NOMES_PADRAO[k] || [])]); await DB.salvarNomes(S.nomes); }
+    el.textContent = copia ? "Pronto: cópia de segurança restaurada." : `Pronto: ${semanas.length} semanas importadas.`;
+    renderHist();
+  } catch (err){
+    el.textContent = "Não foi possível importar: " + err.message;
+    el.classList.add("erro");
+  }
+  e.target.value = "";
+});
+
+/* =========================================================
+   7. INÍCIO
+   ========================================================= */
+(async () => {
+  $("#cong-nome").textContent = CONFIG.congregacao;
+  try {
+    await DB.iniciar();
+    if (DB.modo === "firebase" && !(await portalAuth())) { const el = document.getElementById("lista-quadro") || document.body; el.innerHTML = '<p class="vazio" style="padding:20px">Entre pelo portal da congregação para ver esta página.</p>'; return; }
+    [S.temas, S.prog, S.nomes, S.fora, S.insc, S.lembretes, S.aparencia] = await Promise.all([DB.temas(), DB.programacao(), DB.nomes(), DB.fora(), DB.inscricoes().catch(() => []), DB.lembretes().catch(() => []), DB.aparencia().catch(() => ({}))]);
+    aplicarAparencia();
+    ordenarFora();
+    PAPEIS.forEach(([k]) => S.nomes[k] = S.nomes[k] || [...(NOMES_PADRAO[k] || [])]);
+    completarTitulos();
+    ordenarTemas(); ordenarProg();
+  } catch (e){
+    $("#lista-quadro").innerHTML = `<p class="vazio erro">Não foi possível carregar os dados: ${esc(e.message)}. Confira a configuração do Firebase.</p>`;
+    return;
+  }
+  const coord = PAGINA === "coordenador";
+  document.title = coord ? "Coordenador de Discurso Público" : "Programação de Discurso Público";
+  $(".topo h1").textContent = coord ? "Coordenador de Discurso Público" : "Programação de Discurso Público";
+  document.body.classList.toggle("publico", !coord);
+  if (PAGINA === "fora"){
+    document.title = "Discurso fora";
+    $(".topo h1").textContent = "Discurso em outra congregação";
+    document.body.classList.add("publico");
+    render(); prepararInstalar(); return;
+  }
+  prepararInstalar();
+  if (!coord){ render(); return; }
+  S.aba = "prog";
+  DB.aoMudarLogin(async v => {
+    S.logado = v;
+    if (!v){ S.pinOk = false; S.aba = "prog"; try { sessionStorage.removeItem("dp_pin_ok"); } catch {} render(); return; }
+    S.pinOk = temPin() && (() => { try { return sessionStorage.getItem("dp_pin_ok") === "1"; } catch { return false; } })();
+    render();
+    if (S.pinOk) await aposLiberar();
+  });
+})();
+
+let jaLiberado = false;
+async function aposLiberar(){
+  if (jaLiberado) return; jaLiberado = true;
+  {
+    { try { await corrigirAnoErrado(); } catch (e){ alert("Não foi possível corrigir as datas: " + e.message); } }
+    if (DB.modo === "firebase"){
+      try { await DB.notas(); } catch {}
+      if (!DB.foraExiste){ try { await DB.salvarFora(S.fora); } catch {} }
+      if (DB.nomesIncompletos){ try { await DB.salvarNomes(S.nomes); DB.nomesIncompletos = false; } catch {} }
+      if (!DB.temasExistem || titulosCompletados){ try { await DB.salvarTemas(S.temas); titulosCompletados = false; } catch {} }
+    }
+    render();
+  }
+}
+</script>
+</body>
+</html>

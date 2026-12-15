@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>S-89 — Designação</title>
+<meta name="theme-color" content="#1c2a48">
+<style>
+:root{--fundo:#eef0f4;--papel:#fff;--tinta:#1b2233;--suave:#5b6474;--azul:#1c2a48;--linha:#d5d9e1;--erro:#b3261e;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--fundo:#12151c;--papel:#1d222c;--tinta:#e9ecf2;--suave:#a3abba;--azul:#8fb0ff;--linha:#343b49;--erro:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--fundo:#12151c;--papel:#1d222c;--tinta:#e9ecf2;--suave:#a3abba;--azul:#8fb0ff;--linha:#343b49;--erro:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+main{max-width:30rem;margin:0 auto;padding:1.2rem 16px 2rem}
+h1{font-size:1.15rem;margin:0 0 .2rem}
+.sub{color:var(--suave);margin:0 0 1rem;font-size:.95rem}
+.folha{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.folha img{display:block;width:100%;height:auto}
+.botoes{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.btn{font:600 1rem/1.2 inherit;font-family:inherit;padding:.85rem .6rem;border-radius:10px;border:0;cursor:pointer;background:var(--azul);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn{color:#10162a}}
+:root[data-theme="dark"] .btn{color:#10162a}
+.btn.sec{background:transparent;color:var(--azul);border:2px solid var(--azul)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{margin-top:.8rem;color:var(--suave);font-size:.9rem;min-height:1.2em}
+.aviso{background:var(--papel);border:1px solid var(--linha);border-radius:10px;padding:1.2rem;text-align:center}
+.aviso.erro{color:var(--erro)}
+.carregando{color:var(--suave);text-align:center;padding:2rem 0}
+</style>
+</head>
+<body>
+<main>
+  <div id="conteudo"><p class="carregando">Carregando o seu S-89…</p></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="ponte.js"></script>
+<script src="s89-folha.js"></script>
+<script>
+// Página aberta pelo link do WhatsApp: mostra só o S-89 desta pessoa.
+// O código do link vem depois do # (não vai para o servidor) e o Firestore só entrega este documento,
+// e só até o fim da semana da reunião (veja vm_s89 em firestore.rules).
+const CONFIG = {
+  firebase: {                          // projeto novo (projeto-nagoya)
+    apiKey: "AIzaSyARkGQRyRUIhHvAEHUH_QS0kfoxMJBxQbM",
+    authDomain: "projeto-nagoya.firebaseapp.com",
+    projectId: "projeto-nagoya",
+    storageBucket: "projeto-nagoya.firebasestorage.app",
+    messagingSenderId: "912262019581",
+    appId: "1:912262019581:web:6699d435d91b083d560194"
+  }
+};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const indisponivel = (texto = "Este link não está mais disponível. Ele funciona só até o dia da reunião. Se precisar, peça o S-89 de novo ao irmão que cuida das designações.") =>
+  { $("#conteudo").innerHTML = `<div class="aviso">${esc(texto)}</div>`; };
+
+async function lerFolha(codigo){
+  if (!CONFIG.firebase.apiKey){        // modo de teste: os dados ficam neste aparelho
+    let m = {}; try { m = JSON.parse(localStorage.getItem("vm_s89") || "{}"); } catch {}
+    return m[codigo] || null;
+  }
+  firebase.initializeApp(CONFIG.firebase);
+  try {
+    const doc = await firebase.firestore().collection("vm_s89").doc(codigo).get();
+    if (!doc.exists) return null;
+    const d = doc.data();
+    return Object.assign({}, d, { expira: d.expira && d.expira.toMillis ? d.expira.toMillis() : d.expira });
+  } catch (e){
+    if (e && e.code === "permission-denied") return null;     // código errado ou link vencido
+    throw e;
+  }
+}
+
+function baixar(blob, nome){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+// No celular, abre o menu de compartilhar (que tem "Salvar imagem" / "Salvar em Arquivos"); no computador, baixa o arquivo
+async function salvar(blob, nome, tipo){
+  const arq = new File([blob], nome, { type: tipo });
+  const celular = matchMedia("(pointer: coarse)").matches;
+  if (celular && navigator.canShare && navigator.canShare({ files: [arq] })){
+    try { await navigator.share({ files: [arq] }); return "ok"; }
+    catch (e){ if (e.name === "AbortError") return "cancelado"; }
+  }
+  baixar(blob, nome); return "ok";
+}
+
+(async () => {
+  const codigo = decodeURIComponent(location.hash.slice(1));
+  if (!/^[A-Za-z0-9_-]{22}$/.test(codigo)) return indisponivel("Link incompleto. Abra o link exatamente como chegou no WhatsApp.");
+  let f;
+  try { f = await lerFolha(codigo); }
+  catch { return indisponivel("Não foi possível abrir agora. Verifique a internet e tente de novo."); }
+  if (!f || !(f.expira > Date.now())) return indisponivel();
+
+  const nomeArq = `S-89 ${f.semana || ""} parte ${String(f.parte || "").split(".")[0]} ${f.nome}`.replace(/\s+/g, " ").trim();
+  const primeiro = String(f.papel === "ajudante" ? f.ajudante : f.nome).split(" ")[0];
+  $("#conteudo").innerHTML = `<h1>Olá, ${esc(primeiro)}!</h1>
+    <p class="sub">Esta é a sua designação para a reunião Vida e Ministério${f.papel === "ajudante" ? ` (você é ajudante de ${esc(f.nome)})` : ""}.</p>
+    <div class="folha"><p class="carregando" id="gerando">Preparando a folhinha…</p></div>
+    <div class="botoes"><button class="btn" id="b-img" type="button" disabled>Salvar como imagem</button><button class="btn sec" id="b-pdf" type="button" disabled>Salvar como PDF</button></div>
+    <p class="msg" id="msg" aria-live="polite"></p>`;
+  try {
+    const bytes = await S89Folha.pdf([{ nome: f.nome, ajudante: f.ajudante, data: f.data, parte: f.parte, licao: f.licao }]);
+    const png = await S89Folha.png(bytes);
+    const img = new Image(); img.alt = `S-89 de ${f.nome}: ${f.parte}, ${f.data}`; img.src = URL.createObjectURL(png);
+    $(".folha").replaceChildren(img);
+    const msg = $("#msg");
+    $("#b-img").disabled = $("#b-pdf").disabled = false;
+    $("#b-img").addEventListener("click", async () => { if (await salvar(png, nomeArq + ".png", "image/png") === "ok") msg.textContent = "Imagem pronta."; });
+    $("#b-pdf").addEventListener("click", async () => { if (await salvar(new Blob([bytes], { type: "application/pdf" }), nomeArq + ".pdf", "application/pdf") === "ok") msg.textContent = "PDF pronto."; });
+  } catch (e){
+    $(".folha").innerHTML = `<p class="aviso erro">Não foi possível montar a folhinha: ${esc(e.message)}</p>`;
+  }
+})();
+</script>
+</body>
+</html>

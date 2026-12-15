@@ -324,8 +324,9 @@ let foraLiberado=false;
 // Território: abre sem senha, igual ao site atual (a página atual tem o próprio PIN para portas)
 const URL_TERRITORIO = "territorio/index.html";          // (antes: site antigo territorio-global)           // publicadores
 let terrModo='pub';
-const URL_PREPARACAO="https://dispu-8b465.web.app/coordenador.html"; // site atual de Discurso Público / Vida e Ministério (Preparação)
+const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
+function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="discursos/${pag}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="relatorio/${pag}" title="${titulo}"></iframe></div>`}
 const URL_TERRITORIO_ADMIN = "territorio/admin.html"; // anciãos
 
@@ -406,7 +407,7 @@ function nvSync(){if(!NV.on)return Promise.resolve();const novo={},upd={};
   for(const pid in NVP)if(!novo[pid]&&NVP[pid].uid)upd['uids/'+NVP[pid].uid]=null;
   for(const pid in novo){const p=novo[pid];
     if(p.uid&&p.contaNum!==p.numero){upd['uids/'+p.uid]=null;delete p.uid;delete p.contaNum}
-    if(p.uid)upd['uids/'+p.uid]={pid,nome:p.nome,papel:p.papel,negado:!!p.negado,bloqTerr:!!p.bloqTerr}}
+    if(p.uid)upd['uids/'+p.uid]={pid,nome:p.nome,papel:p.papel,negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP}}
   upd.pessoas=novo;upd.supers={titular:SUPERS.titular.nome||null,subst:SUPERS.subst.nome||null};NVP=novo;
   const apagar=Object.keys(upd).filter(k=>k.startsWith('uids/')&&upd[k]===null).map(k=>k.slice(5));
   return nvRef().update(upd).then(()=>nvEspelho(apagar)).then(nvCriaContas).catch(e=>alert('Não foi possível salvar na nuvem: '+(e&&e.message||e)))}
@@ -420,7 +421,7 @@ async function nvCriaContas(){if(!NV.on||NV.criando)return;const falta=Object.en
         if(e&&e.code==='auth/email-already-in-use'){try{u=(await a2.signInWithEmailAndPassword(c.email,c.senha)).user}catch(e2){}}}
       if(!u)continue;try{await a2.signOut()}catch(e){}
       await nvRef().update({['pessoas/'+pid+'/uid']:u.uid,['pessoas/'+pid+'/contaNum']:p.numero,
-        ['uids/'+u.uid]:{pid,nome:p.nome,papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr}});feitas++;prog()}
+        ['uids/'+u.uid]:{pid,nome:p.nome,papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP}});feitas++;prog()}
   }catch(e){console.warn('contas',e)}finally{NV.criando=false;nvEspelho()}}
 /* Importa os nomes do Relatório (grupos) e a função marcada no S-21 (ancião / servo) */
 async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('msgImp');
@@ -441,7 +442,7 @@ async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('
 function nvFs(){try{return NV.app.firestore()}catch(e){return null}}
 async function nvEspelho(apagar){const fs=nvFs();if(!fs||!NV.on)return;
   try{let b=fs.batch(),n=0;const vai=async()=>{if(n){await b.commit();b=fs.batch();n=0}};
-    for(const p of Object.values(NVP))if(p.uid){b.set(fs.doc('portal_uids/'+p.uid),{papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr,nome:p.nome});if(++n>=400)await vai()}
+    for(const p of Object.values(NVP))if(p.uid){b.set(fs.doc('portal_uids/'+p.uid),{papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP,nome:p.nome});if(++n>=400)await vai()}
     for(const u of (apagar||[])){b.delete(fs.doc('portal_uids/'+u));if(++n>=400)await vai()}
     await vai()}catch(e){console.warn('espelho',e)}}
 const CFG_TERR_ANTIGO={apiKey:"AIzaSyC0wbLVSgI2CBscVRS6em3Z3FDU7WPnqas",authDomain:"territorio-global.firebaseapp.com",projectId:"territorio-global",storageBucket:"territorio-global.firebasestorage.app",messagingSenderId:"460360691680",appId:"1:460360691680:web:0b8edeb1f13901ab870585"};
@@ -467,6 +468,38 @@ async function terrMigrar(){const fs=nvFs(),m=document.getElementById('msgTerrMi
     st(`✔ Pronto: ${docs.length} documentos dos territórios copiados (${docs.filter(d=>/^t\d+$/.test(d[0])).length} territórios). O site antigo continua igual.`);
     const f=document.querySelector('.terr-frame iframe');if(f)f.src=f.src}
   catch(e){st('Não foi possível copiar: '+(e.code||e.message||e)+'. Confira se o Firestore está ligado e as regras publicadas.','#ef4444')}}
+/* Diz às páginas dos discursos (mesmo endereço) quem entrou: só para a tela; as regras do Firestore é que protegem */
+function nvPapelLocal(){try{if(NV.eu)localStorage.setItem('portal_papel',JSON.stringify({papel:NV.eu.papel||'pub',coordDP:!!(NV.eu.coordDP||NV.dono&&NV.eu.nome==='Responsável'),nome:NV.eu.nome||''}));else localStorage.removeItem('portal_papel')}catch(e){}}
+/* Coordenador de discurso público escolhido (só ele prepara Discurso Público, Vida e Ministério e Anúncios Gerais) */
+function coordDPAtual(){return (Object.values(NVP).find(p=>p.coordDP)||{}).nome||''}
+function blocoCoordDP(){if(!NV.on)return '';const anc=PUBLICADORES.filter(n=>(PAPEL[n]||'pub')==='anciao'&&!ehSuper(n)).sort((a,b)=>a.localeCompare(b)),at=coordDPAtual();
+  return `<div class="cartao" style="padding:14px 16px"><h3 style="margin-bottom:6px">👤 Coordenador de discurso público</h3>
+   <p style="font-size:13px;color:var(--sub);margin:0 0 8px">Só ele prepara o Discurso Público, a Vida e Ministério e os Anúncios Gerais. Trocar pede a chave mestre.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="selCoordDP" style="width:auto;min-width:200px"><option value="">— ninguém —</option>${anc.map(n=>`<option ${n===at?'selected':''}>${esc(n)}</option>`).join('')}</select>
+   <button class="btn" onclick="salvaCoordDP()">Salvar</button><span style="font-size:14px">${at?`Atual: <b>${esc(at)}</b>`:'<span style="color:var(--ouro)">Ainda não escolhido.</span>'}</span></div>
+   ${anc.length?'':'<p style="font-size:13px;color:var(--ouro)">Marque quem é Ancião na Lista do login para aparecer aqui.</p>'}
+   <div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:10px"><button class="btn cinza" onclick="discMigrar()">📥 Copiar Discurso, Vida e Ministério, Anúncios e Indicadores do site antigo</button>
+   <span style="font-size:13px;color:var(--sub)"> O site antigo não muda. Pede o login do coordenador do site antigo.</span><div id="msgDiscMig" style="margin-top:6px;font-size:14px"></div></div></div>`}
+function salvaCoordDP(){const n=v('selCoordDP');pedeMestre('Coordenador de discurso público',()=>{Object.values(NVP).forEach(p=>p.coordDP=(p.nome===n)||null);nvSync();abrirAba('ancioes')})}
+const CFG_DISC_ANTIGO={apiKey:"AIzaSyDdW27BXnNlFGHMJ4k0ZkE3xK8B5UloXao",authDomain:"dispu-8b465.firebaseapp.com",projectId:"dispu-8b465",storageBucket:"dispu-8b465.firebasestorage.app",messagingSenderId:"989294524063",appId:"1:989294524063:web:be55782602c5127f7994aa"};
+const COLS_DISC=['dp_programacao','dp_config','dp_notas','dp_inscricoes','vm_config','vm_semanas','vm_apostila','vm_designacoes','vm_privado','vm_s89','vm_entrada','ag_anuncios','ag_arquivos','ind_config','ind_programacao','ind_celebracao','ind_nomes'];
+async function discMigrar(){const fs=nvFs(),m=document.getElementById('msgDiscMig'),st=(t,c)=>{if(m){m.style.color=c||'var(--verde)';m.textContent=t}};
+  if(!fs||!NV.on)return st('Entre pela nuvem (responsável ou ancião) para copiar.','#ef4444');
+  try{const ja=await fs.collection('dp_config').get();
+    if(ja.size&&!confirm('Já foi copiado antes. Copiar de novo troca os dados do projeto novo pelos do site antigo (o site antigo não muda). Continuar?'))return;
+    const em=prompt('E-mail do coordenador no site antigo (Discurso Público / Vida e Ministério):');if(!em)return st('Cópia cancelada.','#f59e0b');
+    const pw=prompt('Senha desse e-mail (do site antigo):');if(!pw)return st('Cópia cancelada.','#f59e0b');
+    const app=firebase.apps.find(a=>a.name==='discAntigo')||firebase.initializeApp(CFG_DISC_ANTIGO,'discAntigo'),fa=app.firestore();
+    try{await app.auth().signInWithEmailAndPassword(em.trim(),pw)}catch(e){return st('E-mail ou senha do site antigo incorretos.','#ef4444')}
+    let total=0;const faltou=[];
+    for(const c of COLS_DISC){st(`⏳ Copiando ${c}… (${total} documentos até agora)`);
+      let q;try{q=await fa.collection(c).get()}catch(e){faltou.push(c);continue}
+      const ds=[];q.forEach(d=>ds.push(d));
+      for(let i=0;i<ds.length;i+=5)await Promise.all(ds.slice(i,i+5).map(d=>fs.collection(c).doc(d.id).set(d.data())));
+      total+=ds.length}
+    try{await app.auth().signOut()}catch(e){}
+    st(`✔ Pronto: ${total} documentos copiados.`+(faltou.length?` Sem permissão para: ${faltou.join(', ')}.`:'')+' O site antigo continua igual.')}
+  catch(e){st('Não foi possível copiar: '+(e.code||e.message||e)+'. Confira se as regras do Firestore foram publicadas.','#ef4444')}}
 function nvSituacao(){return NV.on?'<span style="color:var(--verde)">☁️ Nuvem ligada: a lista fica no Firebase e vale em todos os aparelhos.</span>'
   :'<span style="color:var(--ouro)">🧪 Modo de teste: a lista fica só neste aparelho.</span>'}
 function setPapel(n,p){PAPEL[n]=p;nvSync();abrirAba('ancioes');msg('msgNovo',`✔ ${n}: ${({pub:'Publicador',servo:'Servo ministerial',anciao:'Ancião'})[p]}.`,1)}
@@ -621,7 +654,7 @@ async function entrar(){
    if(u){const eu=await nvMeu(u);
      if(eu&&await nvSenhaOk('pub',s,SENHA_PUB)){
        if(eu.negado){await NV.auth.signOut();e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
-       NV.eu=eu;nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
+       NV.eu=eu;nvPapelLocal();nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
        document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);return}
      try{await NV.auth.signOut()}catch(x){}}}
   // Toda vez: ID (nome) + senha geral de 6 números + 2ª senha = código de 8 números da pessoa
@@ -658,7 +691,7 @@ async function entrarPapel(){
     const eu=u?await nvMeu(u):null;
     if(eu&&papelServe(eu.papel,MODO)&&await nvSenhaOk(MODO==='anciao'?'anciao':'servo',s,MODO==='anciao'?PIN_ANCIAOS:PIN_SERVOS)){
       if(eu.negado){await NV.auth.signOut();ls('adm_'+MODO,null);e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
-      NV.eu=eu;nvAtivaDados();ls('errosLogin',null);ls('adm_'+MODO,eu.nome);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
+      NV.eu=eu;nvPapelLocal();nvAtivaDados();ls('errosLogin',null);ls('adm_'+MODO,eu.nome);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
       papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];if(eu.papel==='anciao')nvAtivaAnc();
       document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes');return}
     if(u&&eu&&!papelServe(eu.papel,MODO)){await NV.auth.signOut();ls('adm_'+MODO,null);e.textContent='Este link não é para a sua função. Use o link que os anciãos passaram para você.';return}
@@ -693,9 +726,9 @@ function loginResp(){if(!NV.ok)return alert('A nuvem não carregou. Verifique a 
       NV.user=r.user;NV.dono=true;m.remove();entrarDono()}catch(x){e.textContent='E-mail ou senha incorretos.'}};
   document.getElementById('okResp').onclick=vai;document.getElementById('rSenha').addEventListener('keydown',ev=>{if(ev.key==='Enter')vai()})}
 if(/[?&]responsavel/.test(location.search))setTimeout(()=>{try{abrirLogin()}catch(e){}if(MODO==='anciao')(NV.dono?entrarDono():loginResp())},1200);
-function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao'};nvAtivaAnc();nvAtivaDados();
+function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao',coordDP:true};nvPapelLocal();nvAtivaAnc();nvAtivaDados();
   document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes')}
-function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
+function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
@@ -707,10 +740,10 @@ const ABAS={
   fora:()=>telaFora(),
   zoom:()=>telaZoomPub(),
   assistencia:()=>telaAssistencia(),
-  anuncios:()=>`<div class="cartao"><h3>Anúncios Gerais</h3><p class="vazio">Cartas, relatório de contas, visita do superintendente, congresso e assembleia — como no quadro atual.</p></div>`,
-  discurso:()=>`<div class="cartao"><h3>Discurso Público</h3><p class="vazio">Programação dos discursos (data, presidente, tema, orador, leitor) — como no quadro atual.</p></div>`,
-  vida:()=>`<div class="cartao"><h3>Vida e Ministério</h3><p class="vazio">Quadro no formato S-140 — como no quadro atual.</p></div>`,
-  indicadores:()=>`<div class="cartao"><h3>Indicadores / Som e Palco</h3><p class="vazio">Programação de indicadores e som/palco — como está hoje.</p></div>`,
+  anuncios:()=>frameDisc('index.html#aba=ag','Anúncios Gerais'),
+  discurso:()=>frameDisc('index.html#aba=quadro','Discurso Público'),
+  vida:()=>frameDisc('index.html#aba=vm','Vida e Ministério'),
+  indicadores:()=>frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
   limpeza:()=>telaLimpezaPub(),
 };
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
@@ -781,7 +814,8 @@ function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPap
 function telaAnciaos(){
   if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
-  if(ancSub==='indprog')return `<div class="terr-aviso">Preparação dos Indicadores / Som e Palco — entre com o login dos indicadores (como hoje). Se não aparecer abaixo, <a href="${URL_PREPARACAO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_PREPARACAO}" title="Preparação dos Indicadores" loading="lazy"></iframe></div>`;
+  if(ancSub==='indprog')return frameDisc('index.html#aba=ind&preparar','Preparação dos Indicadores / Som e Palco — Responsável: Amarildo Teixeira · Ajudante: Massumi Tanaka');
+  if(ancSub==='coordenador')return blocoCoordDP()+frameDisc('coordenador.html','Preparação — Discurso Público e Vida e Ministério (só o coordenador escolhido)');
   if(ancSub==='limpprog')return telaLimpezaPrep();
   if(ancSub==='contas')return telaContas();
   if(ancSub==='visita')return telaVisita();

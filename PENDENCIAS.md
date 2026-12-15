@@ -43,3 +43,11 @@
 6. Passar os 3 links e os números pessoais aos irmãos; pedir para apagarem os ícones antigos.
 7. Depois de algumas semanas: apagar os sites antigos.
 Até lá: o trabalho de verdade continua nos sites antigos; o projeto novo é só para testar.
+
+## Discurso Público / Vida e Ministério / Anúncios Gerais / Indicadores no projeto novo (15/12/2026)
+- Páginas copiadas para projeto-nagoya/discursos/ (Firestore do projeto-nagoya). O site antigo dispu-8b465 não foi mexido.
+- Só quem entra no portal vê o quadro. Links do S-89 pelo WhatsApp continuam abrindo sem login.
+- Preparação (Discurso/VM/Anúncios): só o coordenador escolhido em Anciãos → Coordenador de Discurso Público (troca pede chave mestre).
+- Indicadores: servos e anciãos.
+- Copiar os dados: Anciãos → Coordenador de Discurso Público → "📥 Copiar Discurso…" (login do coordenador do site antigo). Repetir no dia de lançar.
+- FALTA: o robô da apostila (GitHub Actions do repositório vida-ministerio) ainda escreve no site antigo; no lançamento, apontar o robô para o projeto-nagoya ou trazer os temas pela cópia.
