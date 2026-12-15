@@ -417,7 +417,9 @@ function nvSync(){if(!NV.on)return Promise.resolve();const novo={},upd={};
     if(p.uid)upd['uids/'+p.uid]={pid,nome:p.nome,papel:p.papel,negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP}}
   upd.pessoas=novo;upd.supers={titular:SUPERS.titular.nome||null,subst:SUPERS.subst.nome||null};NVP=novo;
   const apagar=Object.keys(upd).filter(k=>k.startsWith('uids/')&&upd[k]===null).map(k=>k.slice(5));
-  return nvRef().update(upd).then(()=>nvEspelho(apagar)).then(nvCriaContas).catch(e=>alert('Não foi possível salvar na nuvem: '+(e&&e.message||e)))}
+  return nvRef().update(upd).then(()=>nvEspelho(apagar)).then(nvCriaContas).catch(e=>{alert('Não foi possível salvar na nuvem: '+(e&&e.message||e)+'\n\nA mudança NÃO foi salva. A lista vai voltar a mostrar o que está guardado na nuvem.');
+    nvRef('pessoas').once('value').then(s=>{NVP=s.val()||{};PUBLICADORES.length=0;for(const k in CODIGOS)delete CODIGOS[k];
+      Object.values(NVP).forEach(p=>{PUBLICADORES.push(p.nome);CODIGOS[p.nome]=p.numero;PAPEL[p.nome]=p.papel||'pub'});if(abaAtual==='ancioes')abrirAba('ancioes')}).catch(()=>location.reload())})}
 /* Cria a conta de quem ainda não tem (num app separado, para o ancião continuar conectado) */
 async function nvCriaContas(){if(!NV.on||NV.criando)return;const falta=Object.entries(NVP).filter(([k,p])=>!p.uid&&p.numero);if(!falta.length)return;NV.criando=true;
   try{const a2=(firebase.apps.find(a=>a.name==='criador')||firebase.initializeApp(window.CONFIG_FIREBASE,'criador')).auth();
