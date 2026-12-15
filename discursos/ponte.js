@@ -22,7 +22,7 @@ document.addEventListener("DOMContentLoaded", function(){
 var PONTE_QABA = { quadro: "dp", dp: "dp", vm: "vm", ag: "ag", ind: "ind", campo: "campo" };
 (function(){
   var m = location.hash.match(/aba=([a-z]+)/), k = m && PONTE_QABA[m[1]];
-  if (!k) return;
+  if (!k || /coordenador\.html$/.test(location.pathname)) return;
   var vazio = { dp: "Ainda não há discurso público programado.", vm: "Ainda não há programação da Vida e Ministério para mostrar. Ela aparece aqui a partir da data marcada pelo coordenador em Mostrar no quadro a partir de, e só as semanas que já têm nomes.",
     ag: "Nenhum anúncio no momento.", ind: "Ainda não há programação dos indicadores.", campo: "Ainda não há programação do serviço de campo." };
   var st = document.createElement("style");
@@ -42,6 +42,16 @@ var PONTE_QABA = { quadro: "dp", dp: "dp", vm: "vm", ag: "ag", ind: "ind", campo
     }, 250);
   });
 })();
+// Na página do coordenador: ...coordenador.html#aba=vm abre direto a aba (espera a pessoa entrar)
+window.addEventListener("load", function(){
+  var m = location.hash.match(/aba=([a-z]+)/);
+  if (!m || !/coordenador\.html$/.test(location.pathname)) return;
+  var t = setInterval(function(){
+    var b = document.querySelector('[data-aba="' + m[1] + '"]');
+    if (b && b.offsetParent){ b.click(); clearInterval(t); }
+  }, 400);
+  setTimeout(function(){ clearInterval(t); }, 600000);
+});
 window.addEventListener("load", function(){
   if (!/preparar/.test(location.hash)) return;
   var n = 0, t = setInterval(function(){

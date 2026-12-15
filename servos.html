@@ -816,6 +816,7 @@ function telaAnciaos(){
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos e Servos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
   if(ancSub==='indprog')return frameDisc('index.html#aba=ind&preparar','Preparação dos Indicadores / Som e Palco — Responsável: Amarildo Teixeira · Ajudante: Massumi Tanaka');
   if(ancSub==='coordenador')return blocoCoordDP()+frameDisc('coordenador.html','Preparação — Discurso Público e Vida e Ministério (só o coordenador escolhido)');
+  if(ancSub==='escola')return frameDisc('coordenador.html#aba=vm','Sup. da Escola — Vida e Ministério (apostilas, S-140, designações, S-89)');
   if(ancSub==='limpprog')return telaLimpezaPrep();
   if(ancSub==='contas')return telaContas();
   if(ancSub==='visita')return telaVisita();
