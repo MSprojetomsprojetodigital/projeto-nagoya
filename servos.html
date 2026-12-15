@@ -1030,7 +1030,8 @@ function telaContas(){
        ondrop="event.preventDefault();this.style.background='';contasSoltaPasta(event)">📥 Colocar vários de uma vez<br><span style="font-weight:400;font-size:14px">Arraste a pasta das contas para cá — ou toque para escolher a pasta</span></div>
      <p style="font-size:13px;color:var(--sub);margin:6px 0 0">Escolha a pasta que tem as pastas dos anos (2022, 2023…). O site separa sozinho em ano e mês pelo nome das pastas e dos arquivos e mostra antes de guardar. Quem já está guardado não entra de novo.</p>
      <input type="file" id="contasPasta" webkitdirectory multiple style="display:none" onchange="contasLote(this.files);this.value=''">
-     <div id="msgLote" style="margin-top:6px;font-size:14px"></div></div>`:''}</div>`;
+     <div id="msgLote" style="margin-top:6px;font-size:14px"></div>
+     <button class="btn cinza" style="width:100%;margin-top:10px" onclick="contasResumo()">📊 Conferir o que já foi colocado (todos os anos)</button></div>`:''}</div>`;
   if(contasMes===null){
     const anc=papel==='anciao';
     return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length,k=contasAno+'-'+m,mk=CONTAS_SEL.has(k);
@@ -1071,6 +1072,22 @@ function ctAnoMes(caminho){const sem=semAcento(String(caminho).toLowerCase()),pa
     const m=p.match(/^(0?[1-9]|1[0-2])(?!\d)/);if(m)return{ano,mes:+m[1]-1}}
   return{ano,mes:null}}
 let CT_LOTE=null;
+// Quadro de todos os anos × meses com quantos documentos há em cada pasta
+function contasResumo(){const [mi,ma]=contasFaixa(),anos=[];for(let a=Math.max(mi,CONTAS_INICIO);a<=ma;a++)anos.push(a);
+  const hoje=new Date(),passou=(a,m)=>a<hoje.getFullYear()||(a===hoje.getFullYear()&&m<hoje.getMonth());
+  let total=0,vazios=[];
+  const linhas=anos.map(a=>`<tr><th style="text-align:left;padding:6px 8px">${a}</th>${MESES_CT.map((n,m)=>{const q=contasDoMes(a,m).length;total+=q;
+    if(!q&&passou(a,m))vazios.push(n+' de '+a);
+    const cor=q?'background:rgba(22,163,74,.25)':(passou(a,m)?'background:rgba(245,158,11,.25)':'opacity:.4');
+    return `<td style="text-align:center;padding:6px 4px;border-radius:6px;${cor};cursor:pointer" title="${n} de ${a}" onclick="document.getElementById('modalResumo').remove();contasAno=${a};contasMes=${m};abrirAba('ancioes')">${q||'—'}</td>`}).join('')}<td style="text-align:center;font-weight:700">${MESES_CT.reduce((t,_,m)=>t+contasDoMes(a,m).length,0)}</td></tr>`).join('');
+  const m=document.createElement('div');m.id='modalResumo';m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:90;padding:14px';
+  m.innerHTML=`<div class="caixa" style="max-width:860px;width:100%;max-height:92vh;overflow:auto"><h2>📊 Contas guardadas</h2>
+   <p style="font-size:14px;color:var(--sub)">Número de documentos em cada mês. Verde: tem documento. Amarelo: mês que já passou e está vazio. Toque num mês para abrir.</p>
+   <div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:3px;font-size:14px;width:100%"><thead><tr><th></th>${MESES_CT.map(n=>`<th style="font-size:12px">${n.slice(0,3)}</th>`).join('')}<th style="font-size:12px">Total</th></tr></thead><tbody>${linhas}</tbody></table></div>
+   <p style="font-size:15px;margin-top:10px">Total: <b>${total}</b> documento${total===1?'':'s'}.</p>
+   ${vazios.length?`<p style="font-size:14px;color:#f59e0b">⚠️ ${vazios.length} ${vazios.length===1?'mês vazio':'meses vazios'}${vazios.length<=12?': '+vazios.join(', '):' (os amarelos no quadro)'}.</p>`:'<p style="font-size:14px;color:var(--verde)">✔ Todos os meses que já passaram têm documento.</p>'}
+   <button class="btn cinza" style="width:100%;margin-top:8px" onclick="document.getElementById('modalResumo').remove()">Fechar</button></div>`;
+  document.body.appendChild(m)}
 // Arrastar a pasta: lê todas as pastas de dentro e guarda o caminho de cada arquivo
 async function contasSoltaPasta(ev){const st=t=>{const e=document.getElementById('msgLote');if(e){e.style.color='var(--verde)';e.textContent=t}};
   const itens=[...(ev.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
