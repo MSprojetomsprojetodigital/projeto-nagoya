@@ -17,9 +17,9 @@ window.portalAuth = function(){
 document.addEventListener("DOMContentLoaded", function(){
   if (/coordenador\.html$/.test(location.pathname) && PORTAL.coordDP){ var st = document.createElement("style"); st.textContent = "#btn-login{display:none!important}"; document.head.appendChild(st); }
 });
-// Publicadores não veem o link da preparação dos indicadores
+// O link "Preparação da lista" não aparece no quadro: a preparação fica só na área dos servos/anciãos (Programação dos Indicadores)
 document.addEventListener("DOMContentLoaded", function(){
-  if (!portalServoOuAnciao()) { var st = document.createElement("style"); st.textContent = '[data-ind="preparar"]{display:none!important}'; document.head.appendChild(st); }
+  { var st = document.createElement("style"); st.textContent = '[data-ind="preparar"]{display:none!important}'; document.head.appendChild(st); }
 });
 // Abrir numa aba do quadro: ...#aba=quadro|vm|ag|ind  (e "&preparar" abre a Preparação da lista dos indicadores)
 // No portal cada aba mostra só a sua parte do quadro (sem a barra de abas de dentro).
