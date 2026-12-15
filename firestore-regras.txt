@@ -1,0 +1,31 @@
+rules_version = '2';
+// Regras do FIRESTORE do projeto-nagoya (territórios).
+// Quem pode: quem entrou pelo portal com a própria conta (lista em portal_uids), sem acesso negado.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function dono() { return request.auth != null && request.auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2'; }
+    function eu() { return get(/databases/$(database)/documents/portal_uids/$(request.auth.uid)).data; }
+    function membro() {
+      return request.auth != null && (dono() ||
+        (exists(/databases/$(database)/documents/portal_uids/$(request.auth.uid)) && eu().negado != true));
+    }
+    function anciao() { return request.auth != null && (dono() || (membro() && eu().papel == 'anciao')); }
+
+    // função de cada irmão (copiada da Lista do login pelo portal)
+    match /portal_uids/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || anciao());
+      allow write: if anciao();
+    }
+
+    // territórios: todos os irmãos do portal veem; quem tem "território bloqueado" não muda nada
+    match /territorios/{doc} {
+      allow read: if membro();
+      allow write: if dono() || (membro() && eu().bloqTerr != true);
+    }
+
+    // o resto fica fechado
+    match /{caminho=**} {
+      allow read, write: if false;
+    }
+  }
+}

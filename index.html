@@ -309,6 +309,7 @@ body.claro .tema-btn{background:#e4f0fd}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="relatorio/config.js"></script>
 <script>
 /* ===== Dados de teste (no site real virão do Firebase) ===== */
@@ -321,12 +322,12 @@ let asiLiberado=false;
 let PIN_FORA = "666666";     // senha de 6 dígitos da aba Discursos Fora
 let foraLiberado=false;
 // Território: abre sem senha, igual ao site atual (a página atual tem o próprio PIN para portas)
-const URL_TERRITORIO = "https://msprojetomsprojetodigital.github.io/territorio-global/";           // publicadores
+const URL_TERRITORIO = "territorio/index.html";          // (antes: site antigo territorio-global)           // publicadores
 let terrModo='pub';
 const URL_PREPARACAO="https://dispu-8b465.web.app/coordenador.html"; // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="relatorio/${pag}" title="${titulo}"></iframe></div>`}
-const URL_TERRITORIO_ADMIN = "https://msprojetomsprojetodigital.github.io/territorio-global/admin.html"; // anciãos
+const URL_TERRITORIO_ADMIN = "territorio/admin.html"; // anciãos
 
 // Data de nascimento de cada um, como está no S-21 (no site real vem do S-21, conferida no servidor)
 // 2ª senha: código de 8 números de cada publicador, criado automaticamente (no site real: Firebase, ligado ao S-21)
@@ -388,6 +389,7 @@ const papelServe=(p,modo)=>modo==='pub'||(modo==='servo'?(p==='servo'||p==='anci
 function nvAtivaAnc(){if(!NV.ok||NV.on)return;NV.on=true;
   nvRef('pessoas').on('value',s=>{NVP=s.val()||{};PUBLICADORES.length=0;for(const k in CODIGOS)delete CODIGOS[k];
     Object.values(NVP).forEach(p=>{PUBLICADORES.push(p.nome);CODIGOS[p.nome]=p.numero;PAPEL[p.nome]=p.papel||'pub'});
+    if(!NV.espelhado){NV.espelhado=true;nvEspelho()}
     if(document.getElementById('site').classList.contains('ativa')&&ancSub==='login'&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))abrirAba('ancioes');
     nvCriaContas()});
   nvRef('supers').on('value',s=>{const v=s.val()||{};SUPERS.titular.nome=v.titular||'';SUPERS.subst.nome=v.subst||''});
@@ -406,7 +408,8 @@ function nvSync(){if(!NV.on)return Promise.resolve();const novo={},upd={};
     if(p.uid&&p.contaNum!==p.numero){upd['uids/'+p.uid]=null;delete p.uid;delete p.contaNum}
     if(p.uid)upd['uids/'+p.uid]={pid,nome:p.nome,papel:p.papel,negado:!!p.negado,bloqTerr:!!p.bloqTerr}}
   upd.pessoas=novo;upd.supers={titular:SUPERS.titular.nome||null,subst:SUPERS.subst.nome||null};NVP=novo;
-  return nvRef().update(upd).then(nvCriaContas).catch(e=>alert('Não foi possível salvar na nuvem: '+(e&&e.message||e)))}
+  const apagar=Object.keys(upd).filter(k=>k.startsWith('uids/')&&upd[k]===null).map(k=>k.slice(5));
+  return nvRef().update(upd).then(()=>nvEspelho(apagar)).then(nvCriaContas).catch(e=>alert('Não foi possível salvar na nuvem: '+(e&&e.message||e)))}
 /* Cria a conta de quem ainda não tem (num app separado, para o ancião continuar conectado) */
 async function nvCriaContas(){if(!NV.on||NV.criando)return;const falta=Object.entries(NVP).filter(([k,p])=>!p.uid&&p.numero);if(!falta.length)return;NV.criando=true;
   try{const a2=(firebase.apps.find(a=>a.name==='criador')||firebase.initializeApp(window.CONFIG_FIREBASE,'criador')).auth();
@@ -418,7 +421,7 @@ async function nvCriaContas(){if(!NV.on||NV.criando)return;const falta=Object.en
       if(!u)continue;try{await a2.signOut()}catch(e){}
       await nvRef().update({['pessoas/'+pid+'/uid']:u.uid,['pessoas/'+pid+'/contaNum']:p.numero,
         ['uids/'+u.uid]:{pid,nome:p.nome,papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr}});feitas++;prog()}
-  }catch(e){console.warn('contas',e)}finally{NV.criando=false}}
+  }catch(e){console.warn('contas',e)}finally{NV.criando=false;nvEspelho()}}
 /* Importa os nomes do Relatório (grupos) e a função marcada no S-21 (ancião / servo) */
 async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('msgImp');
   m.style.color='var(--sub)';m.textContent='Lendo os nomes do Relatório…';
@@ -434,6 +437,36 @@ async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('
   lista.forEach(x=>{const ja=acheID(x.nome);if(ja){if(!ehSuper(ja))PAPEL[ja]=x.papel}else{PUBLICADORES.push(x.nome);CODIGOS[x.nome]=novoCodigo();PAPEL[x.nome]=x.papel}});
   m.style.color='var(--verde)';m.textContent=`✔ ${novos.length} nomes acrescentados. As contas estão sendo criadas (pode levar 1 ou 2 minutos, não feche a página)…`;
   await nvSync()}
+/* ===== Firestore: espelho das funções (as regras dos territórios leem daqui) e cópia dos territórios do site antigo ===== */
+function nvFs(){try{return NV.app.firestore()}catch(e){return null}}
+async function nvEspelho(apagar){const fs=nvFs();if(!fs||!NV.on)return;
+  try{let b=fs.batch(),n=0;const vai=async()=>{if(n){await b.commit();b=fs.batch();n=0}};
+    for(const p of Object.values(NVP))if(p.uid){b.set(fs.doc('portal_uids/'+p.uid),{papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr,nome:p.nome});if(++n>=400)await vai()}
+    for(const u of (apagar||[])){b.delete(fs.doc('portal_uids/'+u));if(++n>=400)await vai()}
+    await vai()}catch(e){console.warn('espelho',e)}}
+const CFG_TERR_ANTIGO={apiKey:"AIzaSyC0wbLVSgI2CBscVRS6em3Z3FDU7WPnqas",authDomain:"territorio-global.firebaseapp.com",projectId:"territorio-global",storageBucket:"territorio-global.firebasestorage.app",messagingSenderId:"460360691680",appId:"1:460360691680:web:0b8edeb1f13901ab870585"};
+async function terrMigrar(){const fs=nvFs(),m=document.getElementById('msgTerrMig'),st=(t,c)=>{if(m){m.style.color=c||'var(--verde)';m.textContent=t}};
+  if(!fs||!NV.on)return st('Entre pela nuvem (responsável ou ancião) para copiar.','#ef4444');
+  try{const ja=await fs.doc('territorios/base').get();
+    if(ja.exists&&!confirm('Os territórios já foram copiados antes. Copiar de novo vai trocar os dados do projeto novo pelos do site antigo (o site antigo não muda). Continuar?'))return;
+    st('⏳ Lendo o site antigo dos territórios…');
+    const app=firebase.apps.find(a=>a.name==='terrAntigo')||firebase.initializeApp(CFG_TERR_ANTIGO,'terrAntigo'),fa=app.firestore();
+    let docs=[];
+    const lerTudo=async()=>{docs=[];try{const q=await fa.collection('territorios').get();q.forEach(d=>docs.push([d.id,d.data()]));return true}catch(e){return false}};
+    if(!await lerTudo()){
+      const em=prompt('O site antigo pede login para copiar tudo.\nE-mail do administrador do site antigo dos territórios:');if(!em)return st('Cópia cancelada.','#f59e0b');
+      const pw=prompt('Senha desse e-mail (do site antigo dos territórios):');if(!pw)return st('Cópia cancelada.','#f59e0b');
+      try{await app.auth().signInWithEmailAndPassword(em.trim(),pw)}catch(e){return st('E-mail ou senha do site antigo incorretos.','#ef4444')}
+      if(!await lerTudo()){ // sem permissão para listar: lê um por um
+        for(const id of ['base','geo','prog','geral','config','pin'])try{const d=await fa.doc('territorios/'+id).get();if(d.exists)docs.push([id,d.data()])}catch(e){}
+        let vazio=0;for(let i=1;i<=400&&vazio<40;i++){try{const d=await fa.doc('territorios/t'+i).get();if(d.exists){docs.push(['t'+i,d.data()]);vazio=0}else vazio++}catch(e){vazio++}if(i%20===0)st(`⏳ Lendo territórios: ${i}…`)}}}
+    if(!docs.find(d=>d[0]==='base'))return st('Não encontrei os dados no site antigo (documento "base"). Nada foi copiado.','#ef4444');
+    st(`⏳ Copiando ${docs.length} documentos para o projeto novo…`);
+    for(let i=0;i<docs.length;i+=400){const b=fs.batch();docs.slice(i,i+400).forEach(([id,d])=>b.set(fs.doc('territorios/'+id),d));await b.commit()}
+    try{await app.auth().signOut()}catch(e){}
+    st(`✔ Pronto: ${docs.length} documentos dos territórios copiados (${docs.filter(d=>/^t\d+$/.test(d[0])).length} territórios). O site antigo continua igual.`);
+    const f=document.querySelector('.terr-frame iframe');if(f)f.src=f.src}
+  catch(e){st('Não foi possível copiar: '+(e.code||e.message||e)+'. Confira se o Firestore está ligado e as regras publicadas.','#ef4444')}}
 function nvSituacao(){return NV.on?'<span style="color:var(--verde)">☁️ Nuvem ligada: a lista fica no Firebase e vale em todos os aparelhos.</span>'
   :'<span style="color:var(--ouro)">🧪 Modo de teste: a lista fica só neste aparelho.</span>'}
 function setPapel(n,p){PAPEL[n]=p;nvSync();abrirAba('ancioes');msg('msgNovo',`✔ ${n}: ${({pub:'Publicador',servo:'Servo ministerial',anciao:'Ancião'})[p]}.`,1)}
@@ -759,7 +792,7 @@ function telaAnciaos(){
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login')return telaAcessos();
   if(ancSub==='secretario')return blocoJwhub()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
-  if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
+  if(ancSub==='servico')return (NV.on?`<div class="cartao" style="padding:12px 16px"><button class="btn" onclick="terrMigrar()">📥 Copiar os territórios do site antigo</button> <span style="font-size:13px;color:var(--sub)">Uma vez só (ou de novo antes de lançar). O site antigo não muda.</span><div id="msgTerrMig" style="margin-top:6px;font-size:14px"></div></div>`:'')+`<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${URL_TERRITORIO_ADMIN}" title="Territórios — Anciãos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
   return `<div class="cartao"><h3>${s[0]}</h3><ul style="margin:12px 0 0 20px;line-height:1.9">${s[1].map(i=>`<li>${i}</li>`).join('')}</ul>

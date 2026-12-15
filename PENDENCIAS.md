@@ -28,3 +28,8 @@
 - Antes de lançar: tirar o modo de teste (nomes/números de teste no código e o botão "Entrar direto").
 - Feito (13/12): S-21 restaurado no Relatório novo e 61 nomes importados para a Lista do login, com contas.
 - Próximo: levar para a nuvem anúncios, Zoom, Documentos JW, Contas, Limpeza.
+
+## Territórios no projeto novo (15/12/2026)
+- Páginas copiadas para projeto-nagoya/territorio/ (Firestore do projeto-nagoya). O site antigo territorio-global não foi mexido.
+- Regras do Firestore: firestore-regras.txt (portal_uids espelha a função de cada irmão; territórios só para quem entrou pelo portal).
+- Copiar os dados: Anciãos → Sup. de Serviço (Territórios) → "📥 Copiar os territórios do site antigo" (repetir antes de lançar).
