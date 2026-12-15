@@ -6,8 +6,7 @@
 - Mostrar na seção dos servos: **Responsável: Amarildo Teixeira** · **Ajudante: Massumi Tanaka**.
 
 ## Contas da Congregação (aba nova — anciãos e servos)
-- Hoje os documentos ficam só no aparelho de quem colocou (teste).
-- Antes de colocar documentos de verdade: guardar no Firebase protegido (só anciãos e servos logados podem ver), como o S-21.
+- ✅ Feito: os documentos ficam no Firebase protegido (portal/contas — só anciãos e servos logados). Enviar por Gmail ou JW Hub.
 - Começa em 2022. Guarda o ano atual + 5 anteriores; em 2028 apaga o 2022 automaticamente (e assim por diante).
 
 ## Território x Lista do login
@@ -27,7 +26,7 @@
 - Primeira vez: o dono entra no Relatório com "Entrar na nuvem" e depois em anciaos.html → "Entrar como responsável".
 - Antes de lançar: tirar o modo de teste (nomes/números de teste no código e o botão "Entrar direto").
 - Feito (13/12): S-21 restaurado no Relatório novo e 61 nomes importados para a Lista do login, com contas.
-- Próximo: levar para a nuvem anúncios, Zoom, Documentos JW, Contas, Limpeza.
+- ✅ Feito: anúncios, Zoom, Documentos JW, Contas e Limpeza já ficam na nuvem.
 
 ## Territórios no projeto novo (15/12/2026)
 - Páginas copiadas para projeto-nagoya/territorio/ (Firestore do projeto-nagoya). O site antigo territorio-global não foi mexido.
@@ -38,7 +37,9 @@
 1. Relatório: no site antigo → Exportar Backup → no portal (Secretário) → Restaurar Backup (traz os relatórios mais recentes).
 2. Lista do login: Importar nomes do S-21 de novo (só acrescenta quem faltar).
 3. Territórios: Sup. de Serviço (Territórios) → "📥 Copiar os territórios do site antigo" de novo (traz as mudanças feitas no antigo).
-4. Discursos / Vida e Ministério: copiar de novo do site antigo (quando essa parte estiver pronta).
+4. Discursos / Vida e Ministério: Anciãos → Coordenador de Discurso Público → "📥 Copiar Discurso…" de novo.
+4b. Robô da apostila: apontar para o projeto-nagoya.
+4c. Trocar as senhas de teste (111111 / 333333 / 123456) em 🔑 Senhas.
 5. Tirar o modo de teste (botão "Entrar direto", nomes de teste).
 6. Passar os 3 links e os números pessoais aos irmãos; pedir para apagarem os ícones antigos.
 7. Depois de algumas semanas: apagar os sites antigos.
@@ -51,3 +52,9 @@ Até lá: o trabalho de verdade continua nos sites antigos; o projeto novo é s�
 - Indicadores: servos e anciãos.
 - Copiar os dados: Anciãos → Coordenador de Discurso Público → "📥 Copiar Discurso…" (login do coordenador do site antigo). Repetir no dia de lançar.
 - FALTA: o robô da apostila (GitHub Actions do repositório vida-ministerio) ainda escreve no site antigo; no lançamento, apontar o robô para o projeto-nagoya ou trazer os temas pela cópia.
+
+## 15/12/2026 (noite)
+- Portal: cada aba (Discurso, Vida e Ministério, Anúncios, Indicadores) mostra só a sua parte do quadro.
+- Sup. da Escola abre a preparação da Vida e Ministério. Dentro do portal a preparação não pede PIN.
+- Limpeza: escolher o dia da semana; botão para colocar a lista da planilha (dez/2026–fev/2027); opção Assembleia de Circuito/Congresso.
+- Visita e Contas: enviar também pelo JW Hub (baixa o .zip e abre hub.jw.org) — conferir se o JW Hub aceita .zip.
