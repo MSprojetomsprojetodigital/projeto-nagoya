@@ -1839,7 +1839,30 @@ function addGrupo(){const n=v('limpNovoGrupo').trim();if(!n)return msg('msgGrupo
   if(L.grupos.some(g=>g.toLowerCase()===n.toLowerCase()))return msg('msgGrupo','Esse grupo já existe.');L.grupos.push(n);salvaLIMP(L);abrirAba('ancioes');msg('msgGrupo','✔ Grupo criado.',1)}
 function tiraGrupo(i){const L=LIMP();L.grupos.splice(i,1);salvaLIMP(L);abrirAba('ancioes')}
 function salvaResp(){const n=v('limpResp').trim();if(!n)return msg('msgResp','Digite o nome do responsável.');const L=LIMP();L.resp=n;salvaLIMP(L);abrirAba('ancioes');msg('msgResp','✔ Responsável salvo.',1)}
-function selGrupo(id,campo,val,grupos){return `<select onchange="mudaLimp(${id},'${campo}',this.value)"><option value="">— escolher grupo —</option>${grupos.map(g=>`<option ${g===val?'selected':''}>${esc(g)}</option>`).join('')}</select>`}
+const LIMP_ESPECIAIS=['Assembleia de Circuito','Congresso'];
+function selGrupo(id,campo,val,grupos){const t=grupos.concat(LIMP_ESPECIAIS.filter(x=>!grupos.includes(x)));if(val&&!t.includes(val))t.push(val);
+  return `<select onchange="mudaLimp(${id},'${campo}',this.value)"><option value="">— escolher grupo —</option>${t.map(g=>`<option ${g===val?'selected':''}>${esc(g)}</option>`).join('')}</select>`}
+// Lista da planilha (dezembro de 2026 a fevereiro de 2027): [segunda da semana, meio de semana, grupo, fim de semana, grupo, visita]
+const LIMP_PLANILHA=[
+ ['2026-11-30','2026-12-01','Minato','2026-12-05','Nakagawa',true],
+ ['2026-12-07','2026-12-07','Doutoku','2026-12-12','Inazawa'],
+ ['2026-12-14','2026-12-14','Minato','2026-12-19','Nakagawa'],
+ ['2026-12-21','2026-12-21','Doutoku','2026-12-26','Inazawa'],
+ ['2026-12-28','2026-12-28','Minato','2027-01-02','Nakagawa'],
+ ['2027-01-04','2027-01-04','Doutoku','2027-01-09','Inazawa'],
+ ['2027-01-11','2027-01-12','Minato','2027-01-16','Nakagawa'],
+ ['2027-01-18','2027-01-19','Doutoku','2027-01-23','Inazawa'],
+ ['2027-01-25','2027-01-26','Minato','2027-01-30','Nakagawa'],
+ ['2027-02-01','2027-02-02','Doutoku','2027-02-06','Inazawa'],
+ ['2027-02-08','2027-02-09','Minato','2027-02-13','Nakagawa'],
+ ['2027-02-15','2027-02-16','Assembleia de Circuito','2027-02-20','Assembleia de Circuito'],
+ ['2027-02-22','2027-02-23','Doutoku','2027-02-27','Inazawa']];
+function limpPlanilha(){const L=LIMP(),ja=L.semanas.filter(s=>LIMP_PLANILHA.some(x=>x[0]===s.seg)).length;
+  if(ja&&!confirm('Já existem '+ja+' semanas nessas datas. Trocar pelas da planilha?'))return;
+  ['Minato','Nakagawa','Doutoku','Inazawa'].forEach(g=>{if(!L.grupos.includes(g))L.grupos.push(g)});
+  let id=Date.now();
+  LIMP_PLANILHA.forEach(([seg,meio,gMeio,fim,gFim,visita])=>{L.semanas=L.semanas.filter(s=>s.seg!==seg);L.semanas.push({id:id++,seg,meio,fim,gMeio,gFim,visita:!!visita})});
+  L.semanas.sort((a,b)=>a.seg<b.seg?-1:1);salvaLIMP(L);abrirAba('ancioes');msg('msgGrupo','✔ Lista de dezembro a fevereiro colocada.',1)}
 function campoData(id,campo,val,seg){const DS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],b=dt(seg);
   return `<select onchange="mudaLimp(${id},'${campo}',this.value)" style="width:100%">${DS.map((n,k)=>{const d=new Date(b);d.setDate(d.getDate()+k);const v=iso(d);
     return `<option value="${v}" ${v===val?'selected':''}>${n}, ${fmtData(v)}</option>`}).join('')}<option value="" ${val?'':'selected'}>— Sem data —</option></select>`}
@@ -1859,6 +1882,7 @@ function telaLimpezaPrep(){const L=LIMP();
      <div><span class="rotulo">Fim de semana</span>${campoData(s.id,'fim',s.fim,s.seg)}${selGrupo(s.id,'gFim',s.gFim,L.grupos)}</div>
     </div>
     <div style="text-align:right;margin-top:8px"><button class="btn cinza mini" onclick="apagaSemana(${s.id})">Apagar semana</button></div></div>`).join('')}
+  ${L.semanas.some(s=>s.seg==='2027-02-22')?'':`<div class="cartao" style="padding:12px 16px"><button class="btn" onclick="limpPlanilha()">📥 Colocar a lista da planilha (dezembro a fevereiro)</button><div class="erro" id="msgPlanilha"></div></div>`}
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="novaSemana()">+ Adicionar semana</button>
    <button class="btn cinza" onclick="imprimeLimpeza()">🖨️ Imprimir (A4)</button></div>${folhaLimpeza(L,L.semanas.filter(s=>s.seg>=iso(inicioSemana(new Date()))))}
   <p style="font-size:12px;color:var(--sub);margin-top:8px">Meio de semana: segunda até dezembro de 2026, terça a partir de 2027. Fim de semana: sábado. Marcando "Visita do superintendente", a reunião daquela semana passa para segunda.</p>`}
