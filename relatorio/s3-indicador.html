@@ -754,9 +754,14 @@ a{color:#7DD3FC}
       auth.onAuthStateChanged(function (u) {
         if (!primeira) return;
         primeira = false;
-        if (u && !u.isAnonymous) { adminNuvem = true; N.adminNuvem = true; }
-        if (!u) auth.signInAnonymously().catch(function () {});
-        conectar();
+        if (!u) { auth.signInAnonymously().catch(function () {}); conectar(); return; }
+        if (u.isAnonymous) { conectar(); return; }
+        // Conta do portal: publicador e servo usam esta página como publicador (não administrador)
+        db.ref('portal/uids/' + u.uid).once('value').then(function (s) {
+          var p = s.val();
+          if (u.uid === DONO || !p || p.papel === 'anciao') { adminNuvem = true; N.adminNuvem = true; }
+          conectar();
+        }, function () { adminNuvem = true; N.adminNuvem = true; conectar(); });
       });
     }
     setTimeout(function () { semNuvem('tempo esgotado'); }, 12000);
