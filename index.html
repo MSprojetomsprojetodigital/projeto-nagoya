@@ -347,7 +347,7 @@ function salvaSuper(k){
     s.nome=novo;if(novo){PUBLICADORES.push(novo);CODIGOS[novo]=novoCodigo()}nvSync();
     abrirAba('ancioes');msg(m,novo?`✔ ${novo} cadastrado. Número pessoal: ${CODIGOS[novo]}`:'✔ Nome tirado. O número pessoal antigo não funciona mais.',1)});
 }
-function quadroSupers(){return `<div class="cartao" style="border-color:var(--ouro)"><h3>🧳 Superintendente de Circuito</h3>
+function quadroSupers(){return '';/* tirado: os documentos vão ao superintendente por Gmail ou JW Hub */return `<div class="cartao" style="border-color:var(--ouro)"><h3>🧳 Superintendente de Circuito</h3>
   <p style="color:var(--sub);font-size:14px;margin:6px 0 10px">A cada troca de superintendente, apague o nome e coloque o novo: o número pessoal antigo deixa de funcionar e um novo é criado sozinho. Pede a chave mestre.</p>
   ${Object.entries(SUPERS).map(([k,s])=>`<span class="rotulo">${s.rot}</span>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="sup_${k}" value="${esc(s.nome)}" placeholder="Nome completo" style="flex:1;min-width:180px"><button class="btn" onclick="salvaSuper('${k}')">Salvar</button></div>
@@ -403,7 +403,6 @@ function nvSalvaSenhas(){if(!NV.on)return;nvRef().update({privado:{senhaPub:SENH
 /* Grava a lista inteira (nomes, números, função, bloqueios) e acerta as contas */
 function nvSync(){if(!NV.on)return Promise.resolve();const novo={},upd={};
   for(const n of PUBLICADORES){const pid=pidDe(n),old=NVP[pid]||{};novo[pid]=Object.assign({},old,{nome:n,numero:CODIGOS[n],papel:PAPEL[n]||old.papel||'pub'})}
-  for(const s of Object.values(SUPERS))if(s.nome&&novo[pidDe(s.nome)])Object.assign(novo[pidDe(s.nome)],{papel:'anciao',super:true});
   for(const pid in NVP)if(!novo[pid]&&NVP[pid].uid)upd['uids/'+NVP[pid].uid]=null;
   for(const pid in novo){const p=novo[pid];
     if(p.uid&&p.contaNum!==p.numero){upd['uids/'+p.uid]=null;delete p.uid;delete p.contaNum}
@@ -863,7 +862,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
   const seta=(n,ok,t)=>`<button class="btn" style="min-width:44px;font-size:18px;padding:4px 12px;${ok?'':'opacity:.3;pointer-events:none'}" onclick="visitaAno+=${n};abrirAba('ancioes')" aria-label="${t}">${n<0?'◀':'▶'}</button>`;
   const outros=(VISITA_DOCS||[]).filter(d=>d.ano===visitaAno).sort((a,b)=>a.id-b.id);
   return `<div class="cartao"><h3>📁 Documentos para a visita do Superintendente de Circuito</h3>
-   <p class="vazio" style="margin:6px 0 12px">Tudo o que o superintendente precisa ver na visita, num lugar só. Só os anciãos e o superintendente veem.</p>
+   <p class="vazio" style="margin:6px 0 12px">Tudo o que o superintendente precisa ver na visita, num lugar só. Só os anciãos veem; para o superintendente, envie por Gmail ou JW Hub.</p>
    ${nuvem?`<div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:2;min-width:220px" onclick="visitaPrepara()">🔄 Preparar documentos para a visita</button>
      <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📤 Enviar marcados — Gmail ou JW Hub (${visitaQtd()})</button></div>
