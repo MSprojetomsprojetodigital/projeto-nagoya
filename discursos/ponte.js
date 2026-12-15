@@ -13,6 +13,10 @@ window.portalAuth = function(){
     } catch (e) { r(null); }
   });
 };
+// Na preparação, entrou pelo portal: sem PIN, então o botão de bloquear (Sair) não aparece
+document.addEventListener("DOMContentLoaded", function(){
+  if (/coordenador\.html$/.test(location.pathname) && PORTAL.coordDP){ var st = document.createElement("style"); st.textContent = "#btn-login{display:none!important}"; document.head.appendChild(st); }
+});
 // Publicadores não veem o link da preparação dos indicadores
 document.addEventListener("DOMContentLoaded", function(){
   if (!portalServoOuAnciao()) { var st = document.createElement("style"); st.textContent = '[data-ind="preparar"]{display:none!important}'; document.head.appendChild(st); }

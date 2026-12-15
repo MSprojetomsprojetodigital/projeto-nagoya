@@ -5260,7 +5260,8 @@ if (PAGINA === "publico"){
     }
     S.logado = v;
     if (!v){ S.pinOk = false; S.aba = "prog"; try { sessionStorage.removeItem("dp_pin_ok"); } catch {} render(); return; }
-    S.pinOk = temPin() && (() => { try { return sessionStorage.getItem("dp_pin_ok") === "1"; } catch { return false; } })();
+    // Projeto novo: quem entrou pelo portal (coordenador escolhido) não precisa de PIN
+    S.pinOk = (window.PORTAL && PORTAL.coordDP) || temPin() && (() => { try { return sessionStorage.getItem("dp_pin_ok") === "1"; } catch { return false; } })();
     render();
     if (S.pinOk) await aposLiberar();
   });
