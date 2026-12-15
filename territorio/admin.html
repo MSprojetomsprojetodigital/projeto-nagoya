@@ -1096,7 +1096,7 @@ window.MODO="admin";
  function iniciar(base){if(ok)return;ok=true;if(window.__splashFim)setTimeout(__splashFim,50);window.__BASE=base;M.hidden=true;document.getElementById("app").hidden=false;
   var sc=document.createElement("script");sc.textContent=document.getElementById("main").textContent;document.body.appendChild(sc);
   var br=document.createElement("div");br.className="barra";
-  if(window.MODO==="admin"){var b=document.createElement("button");b.className="pill cz";b.textContent="Sair da conta";b.onclick=function(){firebase.auth().signOut().then(function(){location.reload();});};br.appendChild(b);}
+  if(window.MODO==="admin"&&window.top===window){var b=document.createElement("button");b.className="pill cz";b.textContent="Sair da conta";b.onclick=function(){firebase.auth().signOut().then(function(){location.reload();});};br.appendChild(b);}
   var st=document.createElement("span");br.appendChild(st);
   function onl(){var on=navigator.onLine;st.className="pill "+(on?"on":"off");st.textContent="● "+(on?"Online":"Sem internet")+" – "+(window.MODO==="admin"?"Anciãos e Servos Ministeriais":"Visualização");}
   onl();addEventListener("online",onl);addEventListener("offline",onl);
