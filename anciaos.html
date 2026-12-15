@@ -380,13 +380,17 @@ const nvRef=p=>NV.db.ref('portal'+(p?'/'+p:''));
 (function(){try{if(typeof firebase==='undefined'||!window.CONFIG_FIREBASE)return;
   NV.app=firebase.apps.length?firebase.app():firebase.initializeApp(window.CONFIG_FIREBASE);
   NV.auth=NV.app.auth();NV.db=NV.app.database();NV.ok=true;
-  NV.auth.onAuthStateChanged(u=>{NV.user=u&&!u.isAnonymous?u:null;NV.dono=!!u&&u.uid===window.CONFIG_DONO_UID;try{preparaLogin()}catch(e){}})}catch(e){NV.ok=false}})();
+  NV.auth.onAuthStateChanged(u=>{NV.user=u&&!u.isAnonymous?u:null;nvConfereSessao(u);NV.dono=!!u&&u.uid===window.CONFIG_DONO_UID;try{preparaLogin()}catch(e){}})}catch(e){NV.ok=false}})();
 async function nvEntra(nome,num){if(!NV.ok||!nome||!num)return null;const c=credDe(nome,num);
   try{const r=await NV.auth.signInWithEmailAndPassword(c.email,c.senha);return r.user}catch(e){return null}}
 function nvVigiaEu(u){try{NV.db.ref('portal/uids/'+u.uid).on('value',s=>{const v=s.val();if(!v||!NV.eu||NV.eu.pid!==v.pid)return;
   const mudouTerr=!!NV.eu.bloqTerr!==!!v.bloqTerr;Object.assign(NV.eu,v);
   if(v.negado){sair();return}
   if(mudouTerr&&abaAtual==='territorios')abrirAba('territorios',false)})}catch(e){}}
+/* Se outra pessoa entrar neste mesmo navegador (outra aba), a conta do Firebase troca para todas as abas.
+   Aqui a aba antiga percebe e pede para entrar de novo, em vez de dar "Permission denied" ao salvar. */
+function nvConfereSessao(u){if(!NV.uidSessao)return;if(u&&u.uid===NV.uidSessao)return;
+  NV.uidSessao=null;alert('Outra pessoa entrou no site neste mesmo navegador, e a sua entrada foi trocada. Entre de novo.\n\nPara testar como outra pessoa, use uma janela anônima.');location.reload()}
 async function nvMeu(u){try{return (await NV.db.ref('portal/uids/'+u.uid).once('value')).val()}catch(e){return null}}
 async function nvSenhaOk(p,val,local){try{const h=(await nvRef('senhas/'+p).once('value')).val();return h?h===hSenha(p,val):val===local}catch(e){return val===local}}
 const papelServe=(p,modo)=>modo==='pub'||(modo==='servo'?(p==='servo'||p==='anciao'):p==='anciao');
@@ -657,7 +661,7 @@ async function entrar(){
    if(u){const eu=await nvMeu(u);
      if(eu&&await nvSenhaOk('pub',s,SENHA_PUB)){
        if(eu.negado){await NV.auth.signOut();e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
-       NV.eu=eu;nvVigiaEu(u);nvPapelLocal();nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
+       NV.eu=eu;NV.uidSessao=u.uid;nvVigiaEu(u);nvPapelLocal();nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
        document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);return}
      try{await NV.auth.signOut()}catch(x){}}}
   // Toda vez: ID (nome) + senha geral de 6 números + 2ª senha = código de 8 números da pessoa
@@ -694,7 +698,7 @@ async function entrarPapel(){
     const eu=u?await nvMeu(u):null;
     if(eu&&papelServe(eu.papel,MODO)&&await nvSenhaOk(MODO==='anciao'?'anciao':'servo',s,MODO==='anciao'?PIN_ANCIAOS:PIN_SERVOS)){
       if(eu.negado){await NV.auth.signOut();ls('adm_'+MODO,null);e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
-      NV.eu=eu;nvPapelLocal();nvAtivaDados();ls('errosLogin',null);ls('adm_'+MODO,eu.nome);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
+      NV.eu=eu;NV.uidSessao=u.uid;nvPapelLocal();nvAtivaDados();ls('errosLogin',null);ls('adm_'+MODO,eu.nome);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
       papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];if(eu.papel==='anciao')nvAtivaAnc();
       document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes');return}
     if(u&&eu&&!papelServe(eu.papel,MODO)){await NV.auth.signOut();ls('adm_'+MODO,null);e.textContent='Este link não é para a sua função. Use o link que os anciãos passaram para você.';return}
@@ -729,9 +733,9 @@ function loginResp(){if(!NV.ok)return alert('A nuvem não carregou. Verifique a 
       NV.user=r.user;NV.dono=true;m.remove();entrarDono()}catch(x){e.textContent='E-mail ou senha incorretos.'}};
   document.getElementById('okResp').onclick=vai;document.getElementById('rSenha').addEventListener('keydown',ev=>{if(ev.key==='Enter')vai()})}
 if(/[?&]responsavel/.test(location.search))setTimeout(()=>{try{abrirLogin()}catch(e){}if(MODO==='anciao')(NV.dono?entrarDono():loginResp())},1200);
-function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao',coordDP:true};nvPapelLocal();nvAtivaAnc();nvAtivaDados();
+function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao',coordDP:true};NV.uidSessao=NV.auth.currentUser&&NV.auth.currentUser.uid;nvPapelLocal();nvAtivaAnc();nvAtivaDados();
   document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes')}
-function sair(){if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
+function sair(){NV.uidSessao=null;if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
