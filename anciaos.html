@@ -1024,7 +1024,10 @@ function telaContas(){
    <div style="display:flex;align-items:center;justify-content:center;gap:16px">${seta(-1,contasAno>mi,'Ano anterior')}
    <div style="font-size:28px;font-weight:700;min-width:90px;text-align:center">${contasAno}</div>${seta(1,contasAno<ma,'Próximo ano')}</div>
    ${contasMes===null?`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:12px">
-     <button class="btn" style="width:100%" onclick="document.getElementById('contasPasta').click()">📥 Colocar vários de uma vez (escolher a pasta das contas)</button>
+     <div id="ctDropPasta" style="border:2px dashed var(--ouro);border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;font-weight:700"
+       onclick="document.getElementById('contasPasta').click()"
+       ondragover="event.preventDefault();this.style.background='rgba(212,175,55,.12)'" ondragleave="this.style.background=''"
+       ondrop="event.preventDefault();this.style.background='';contasSoltaPasta(event)">📥 Colocar vários de uma vez<br><span style="font-weight:400;font-size:14px">Arraste a pasta das contas para cá — ou toque para escolher a pasta</span></div>
      <p style="font-size:13px;color:var(--sub);margin:6px 0 0">Escolha a pasta que tem as pastas dos anos (2022, 2023…). O site separa sozinho em ano e mês pelo nome das pastas e dos arquivos e mostra antes de guardar. Quem já está guardado não entra de novo.</p>
      <input type="file" id="contasPasta" webkitdirectory multiple style="display:none" onchange="contasLote(this.files);this.value=''">
      <div id="msgLote" style="margin-top:6px;font-size:14px"></div></div>`:''}</div>`;
@@ -1068,10 +1071,20 @@ function ctAnoMes(caminho){const sem=semAcento(String(caminho).toLowerCase()),pa
     const m=p.match(/^(0?[1-9]|1[0-2])(?!\d)/);if(m)return{ano,mes:+m[1]-1}}
   return{ano,mes:null}}
 let CT_LOTE=null;
+// Arrastar a pasta: lê todas as pastas de dentro e guarda o caminho de cada arquivo
+async function contasSoltaPasta(ev){const st=t=>{const e=document.getElementById('msgLote');if(e){e.style.color='var(--verde)';e.textContent=t}};
+  const itens=[...(ev.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(!itens.length)return contasLote(ev.dataTransfer.files);
+  st('⏳ Lendo a pasta…');const out=[];
+  const lerTudo=leitor=>new Promise((ok,er)=>{const acc=[];const um=()=>leitor.readEntries(l=>{if(!l.length)return ok(acc);acc.push(...l);um()},er);um()});
+  const anda=async(e,cam)=>{if(e.isFile){const f=await new Promise((ok,er)=>e.file(ok,er));f._cam=cam+e.name;out.push(f)}
+    else if(e.isDirectory){for(const x of await lerTudo(e.createReader()))await anda(x,cam+e.name+'/')}};
+  try{for(const e of itens)await anda(e,'')}catch(e){return st('Não foi possível ler a pasta: '+(e.message||e))}
+  st('');contasLote(out)}
 function contasLote(lista){const [mi,ma]=contasFaixa(),bom=f=>/pdf$|^image\//.test(f.type)||/\.(pdf|jpe?g|png|heic|webp)$/i.test(f.name);
-  const fs=[...(lista||[])].filter(f=>!/(^|\/)\./.test(f.webkitRelativePath||f.name));
+  const fs=[...(lista||[])].filter(f=>!/(^|\/)\./.test(f._cam||f.webkitRelativePath||f.name));
   const ok=[],semMes=[],outroTipo=[],foraAnos=[],ja=[];
-  for(const f of fs){const cam=f.webkitRelativePath||f.name;
+  for(const f of fs){const cam=f._cam||f.webkitRelativePath||f.name;
     if(!bom(f)){outroTipo.push(cam);continue}
     const am=ctAnoMes(cam);
     if(!am||am.mes===null){semMes.push(cam);continue}
