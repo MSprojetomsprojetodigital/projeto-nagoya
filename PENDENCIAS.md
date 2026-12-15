@@ -39,7 +39,7 @@
 3. Territórios: Sup. de Serviço (Territórios) → "📥 Copiar os territórios do site antigo" de novo (traz as mudanças feitas no antigo).
 4. Discursos / Vida e Ministério: Anciãos → Coordenador de Discurso Público → "📥 Copiar Discurso…" de novo.
 4b. Robô da apostila: apontar para o projeto-nagoya.
-4c. Trocar as senhas de teste (111111 / 333333 / 123456) em 🔑 Senhas.
+4c. ✅ Senhas novas criadas (15/12).
 5. Tirar o modo de teste (botão "Entrar direto", nomes de teste).
 6. Passar os 3 links e os números pessoais aos irmãos; pedir para apagarem os ícones antigos.
 7. Depois de algumas semanas: apagar os sites antigos.
@@ -58,3 +58,6 @@ Até lá: o trabalho de verdade continua nos sites antigos; o projeto novo é s�
 - Sup. da Escola abre a preparação da Vida e Ministério. Dentro do portal a preparação não pede PIN.
 - Limpeza: escolher o dia da semana; botão para colocar a lista da planilha (dez/2026–fev/2027); opção Assembleia de Circuito/Congresso.
 - Visita e Contas: enviar também pelo JW Hub (baixa o .zip e abre hub.jw.org) — conferir se o JW Hub aceita .zip.
+- Relatório e Assistência: publicador e servo do portal abrem como publicador (corrigido "Conta não autorizada").
+- Bloquear território: a página dos territórios confere sozinha (também pelo link direto) e muda na hora.
+- Páginas de dentro com número de versão (VERSAO em index.html): trocar a cada atualização grande.
