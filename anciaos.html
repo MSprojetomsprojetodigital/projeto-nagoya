@@ -1840,8 +1840,9 @@ function addGrupo(){const n=v('limpNovoGrupo').trim();if(!n)return msg('msgGrupo
 function tiraGrupo(i){const L=LIMP();L.grupos.splice(i,1);salvaLIMP(L);abrirAba('ancioes')}
 function salvaResp(){const n=v('limpResp').trim();if(!n)return msg('msgResp','Digite o nome do responsável.');const L=LIMP();L.resp=n;salvaLIMP(L);abrirAba('ancioes');msg('msgResp','✔ Responsável salvo.',1)}
 function selGrupo(id,campo,val,grupos){return `<select onchange="mudaLimp(${id},'${campo}',this.value)"><option value="">— escolher grupo —</option>${grupos.map(g=>`<option ${g===val?'selected':''}>${esc(g)}</option>`).join('')}</select>`}
-function campoData(id,campo,val){return `<div style="display:flex;gap:6px"><input type="date" value="${val||''}" onclick="abreCal(this)" onchange="mudaLimp(${id},'${campo}',this.value)" style="flex:1">
-  <button class="btn cinza mini" style="margin-top:0" title="Deixar sem data" onclick="mudaLimp(${id},'${campo}','')">Sem data</button></div>`}
+function campoData(id,campo,val,seg){const DS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'],b=dt(seg);
+  return `<select onchange="mudaLimp(${id},'${campo}',this.value)" style="width:100%">${DS.map((n,k)=>{const d=new Date(b);d.setDate(d.getDate()+k);const v=iso(d);
+    return `<option value="${v}" ${v===val?'selected':''}>${n}, ${fmtData(v)}</option>`}).join('')}<option value="" ${val?'':'selected'}>— Sem data —</option></select>`}
 function telaLimpezaPrep(){const L=LIMP();
   return `<div class="cartao"><h3>🧹 Programação da Limpeza do Salão do Reino</h3>
    <span class="rotulo">Responsável</span>
@@ -1854,8 +1855,8 @@ function telaLimpezaPrep(){const L=LIMP();
      <b>Semana de ${fmtData(s.seg)}</b>
      <label class="visita ${s.visita?'on':''}"><input type="checkbox" ${s.visita?'checked':''} onchange="mudaLimp(${s.id},'visita',this.checked)"> Visita do superintendente</label></div>
     <div class="grade2" style="margin-top:6px">
-     <div><span class="rotulo">Meio de semana ${s.visita?'<span class="tag-visita">Visita do sup.</span>':''}</span>${campoData(s.id,'meio',s.meio)}<p class="dia-txt">${fmtDia(s.meio)}</p>${selGrupo(s.id,'gMeio',s.gMeio,L.grupos)}</div>
-     <div><span class="rotulo">Fim de semana</span>${campoData(s.id,'fim',s.fim)}<p class="dia-txt">${fmtDia(s.fim)}</p>${selGrupo(s.id,'gFim',s.gFim,L.grupos)}</div>
+     <div><span class="rotulo">Meio de semana ${s.visita?'<span class="tag-visita">Visita do sup.</span>':''}</span>${campoData(s.id,'meio',s.meio,s.seg)}${selGrupo(s.id,'gMeio',s.gMeio,L.grupos)}</div>
+     <div><span class="rotulo">Fim de semana</span>${campoData(s.id,'fim',s.fim,s.seg)}${selGrupo(s.id,'gFim',s.gFim,L.grupos)}</div>
     </div>
     <div style="text-align:right;margin-top:8px"><button class="btn cinza mini" onclick="apagaSemana(${s.id})">Apagar semana</button></div></div>`).join('')}
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="flex:1" onclick="novaSemana()">+ Adicionar semana</button>
