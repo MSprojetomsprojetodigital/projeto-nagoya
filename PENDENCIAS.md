@@ -33,3 +33,13 @@
 - Páginas copiadas para projeto-nagoya/territorio/ (Firestore do projeto-nagoya). O site antigo territorio-global não foi mexido.
 - Regras do Firestore: firestore-regras.txt (portal_uids espelha a função de cada irmão; territórios só para quem entrou pelo portal).
 - Copiar os dados: Anciãos → Sup. de Serviço (Territórios) → "📥 Copiar os territórios do site antigo" (repetir antes de lançar).
+
+## ✅ NO DIA DE LANÇAR (lista para não esquecer)
+1. Relatório: no site antigo → Exportar Backup → no portal (Secretário) → Restaurar Backup (traz os relatórios mais recentes).
+2. Lista do login: Importar nomes do S-21 de novo (só acrescenta quem faltar).
+3. Territórios: Sup. de Serviço (Territórios) → "📥 Copiar os territórios do site antigo" de novo (traz as mudanças feitas no antigo).
+4. Discursos / Vida e Ministério: copiar de novo do site antigo (quando essa parte estiver pronta).
+5. Tirar o modo de teste (botão "Entrar direto", nomes de teste).
+6. Passar os 3 links e os números pessoais aos irmãos; pedir para apagarem os ícones antigos.
+7. Depois de algumas semanas: apagar os sites antigos.
+Até lá: o trabalho de verdade continua nos sites antigos; o projeto novo é só para testar.
