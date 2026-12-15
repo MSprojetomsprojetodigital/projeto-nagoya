@@ -23,7 +23,7 @@ var PONTE_QABA = { quadro: "dp", dp: "dp", vm: "vm", ag: "ag", ind: "ind", campo
 (function(){
   var m = location.hash.match(/aba=([a-z]+)/), k = m && PONTE_QABA[m[1]];
   if (!k) return;
-  var vazio = { dp: "Ainda não há discurso público programado.", vm: "Ainda não há programação da Vida e Ministério.",
+  var vazio = { dp: "Ainda não há discurso público programado.", vm: "Ainda não há programação da Vida e Ministério para mostrar. Ela aparece aqui a partir da data marcada pelo coordenador em Mostrar no quadro a partir de, e só as semanas que já têm nomes.",
     ag: "Nenhum anúncio no momento.", ind: "Ainda não há programação dos indicadores.", campo: "Ainda não há programação do serviço de campo." };
   var st = document.createElement("style");
   st.textContent = "#quadro-abas{display:none!important}"
