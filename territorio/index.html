@@ -1414,12 +1414,21 @@ window.MODO="ver";
    Array.prototype.forEach.call(bar.children,function(bt,i){bt.classList.toggle("on",i===ABA);});
    ss.forEach(function(sx,i){sx.hidden=i!==ABA;});}
   new MutationObserver(function(){if(!ap.querySelector(":scope>.stb"))aplicar();}).observe(ap,{childList:true});}
+ // Território bloqueado na Lista do login: só a programação e o local de encontro (vale também pelo link direto, e muda na hora)
+ function vigiaBloq(u){var bl=false,t=null,orig=null;
+  function aplica(){var st=document.getElementById("estiloBloqTerr");
+   if(bl&&!st){st=document.createElement("style");st.id="estiloBloqTerr";st.textContent='.nv [data-v="vi"],.nv [data-v="vm"],.nv [data-v="vt"],#tbt,#tbx,#vi,#vm,#vt{display:none!important}';document.head.appendChild(st);}
+   if(!bl&&st)st.remove();
+   clearInterval(t);t=setInterval(function(){if(typeof window.sv!=="function")return;clearInterval(t);
+    if(bl&&!orig){orig={sv:window.sv,openT:window.openT};window.sv=function(v){return orig.sv(["vi","vm","vt"].indexOf(v)>=0?"vp":v);};window.openT=function(){};try{orig.sv("vp");}catch(e){}}
+    if(!bl&&orig){window.sv=orig.sv;window.openT=orig.openT;orig=null;}},250);}
+  try{firebase.firestore().collection("portal_uids").doc(u.uid).onSnapshot(function(d){bl=!!(d.exists&&d.data().bloqTerr);aplica();},function(){});}catch(e){}}
  function base(){aviso("Carregando…");B.get().then(function(sn){
    if(sn.exists){iniciar(JSON.parse(sn.data().data));return;}
    if(window.MODO==="admin"){M.hidden=true;document.getElementById("imp").hidden=false;}
    else aviso("O site ainda está sendo preparado pelos responsáveis.");
   }).catch(function(e){aviso("Não foi possível carregar ("+(e.code||e)+"). Verifique a internet e as regras do Firebase.");});}
- if(window.MODO!=="admin"){aviso("Carregando…");firebase.auth().onAuthStateChanged(function(u){if(u&&!u.isAnonymous)base();else aviso("Entre pelo portal da congregação para ver os territórios.");});return;}
+ if(window.MODO!=="admin"){aviso("Carregando…");firebase.auth().onAuthStateChanged(function(u){if(u&&!u.isAnonymous){base();vigiaBloq(u);}else aviso("Entre pelo portal da congregação para ver os territórios.");});return;}
  var L=document.getElementById("login"),lm=document.getElementById("lgm");
  firebase.auth().onAuthStateChanged(function(u){if(u){L.hidden=true;base();}else{M.hidden=true;L.hidden=false;if(window.__splashFim)__splashFim();}});
  function entrar(){lm.textContent="";firebase.auth().signInWithEmailAndPassword(document.getElementById("lge").value.trim(),document.getElementById("lgs").value).catch(function(e){lm.textContent="E-mail ou senha incorretos ("+(e.code||"erro")+").";});}

@@ -383,6 +383,10 @@ const nvRef=p=>NV.db.ref('portal'+(p?'/'+p:''));
   NV.auth.onAuthStateChanged(u=>{NV.user=u&&!u.isAnonymous?u:null;NV.dono=!!u&&u.uid===window.CONFIG_DONO_UID;try{preparaLogin()}catch(e){}})}catch(e){NV.ok=false}})();
 async function nvEntra(nome,num){if(!NV.ok||!nome||!num)return null;const c=credDe(nome,num);
   try{const r=await NV.auth.signInWithEmailAndPassword(c.email,c.senha);return r.user}catch(e){return null}}
+function nvVigiaEu(u){try{NV.db.ref('portal/uids/'+u.uid).on('value',s=>{const v=s.val();if(!v||!NV.eu||NV.eu.pid!==v.pid)return;
+  const mudouTerr=!!NV.eu.bloqTerr!==!!v.bloqTerr;Object.assign(NV.eu,v);
+  if(v.negado){sair();return}
+  if(mudouTerr&&abaAtual==='territorios')abrirAba('territorios',false)})}catch(e){}}
 async function nvMeu(u){try{return (await NV.db.ref('portal/uids/'+u.uid).once('value')).val()}catch(e){return null}}
 async function nvSenhaOk(p,val,local){try{const h=(await nvRef('senhas/'+p).once('value')).val();return h?h===hSenha(p,val):val===local}catch(e){return val===local}}
 const papelServe=(p,modo)=>modo==='pub'||(modo==='servo'?(p==='servo'||p==='anciao'):p==='anciao');
@@ -653,7 +657,7 @@ async function entrar(){
    if(u){const eu=await nvMeu(u);
      if(eu&&await nvSenhaOk('pub',s,SENHA_PUB)){
        if(eu.negado){await NV.auth.signOut();e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
-       NV.eu=eu;nvPapelLocal();nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
+       NV.eu=eu;nvVigiaEu(u);nvPapelLocal();nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
        document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);return}
      try{await NV.auth.signOut()}catch(x){}}}
   // Toda vez: ID (nome) + senha geral de 6 números + 2ª senha = código de 8 números da pessoa
