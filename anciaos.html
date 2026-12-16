@@ -327,7 +327,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261216k';
+const VERSAO='20261216l';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -440,17 +440,33 @@ async function nvCriaContas(){if(!NV.on||NV.criando)return;const falta=Object.en
    Só acrescenta: quem sai do S-21 continua na lista até alguém marcar "Mudou de congregação". */
 function nvVigiaS21(){let tm=null,ultimo='';
   const confere=async()=>{try{let grupos=(await NV.db.ref('membros').once('value')).val();try{grupos=typeof grupos==='string'?JSON.parse(grupos):grupos}catch(e){grupos=null}
-    if(!grupos)return;const s21=(await NV.db.ref('s21').once('value')).val()||{};const novos=[];
-    Object.values(grupos).forEach(arr=>(arr||[]).forEach(x=>{if(!x||!x.nome||!x.nome.trim())return;const nome=x.nome.trim().replace(/\s+/g,' ');
-      if(acheID(nome)||novos.some(n=>n.nome===nome))return;let c={};try{c=JSON.parse(s21['pub_'+x.id]||'{}')||{}}catch(e){}
-      novos.push({nome,papel:c.anciao?'anciao':c.servo?'servo':'pub'})}));
-    const chave=novos.map(n=>n.nome).join('|');if(!novos.length||chave===ultimo)return;ultimo=chave;
-    novos.forEach(x=>{PUBLICADORES.push(x.nome);CODIGOS[x.nome]=novoCodigo();PAPEL[x.nome]=x.papel});
+    if(!grupos)return;const s21=(await NV.db.ref('s21').once('value')).val()||{};
+    const membros=[];Object.values(grupos).forEach(arr=>(arr||[]).forEach(x=>{if(x&&x.nome&&x.nome.trim())membros.push({id:String(x.id),nome:x.nome.trim().replace(/\s+/g,' ')})}));
+    const papelDe=id=>{let c={};try{c=JSON.parse(s21['pub_'+id]||'{}')||{}}catch(e){}return c.anciao?'anciao':c.servo?'servo':'pub'};
+    const porS21=id=>Object.values(NVP).find(p=>String(p.s21||'')===id);
+    let mudou=false;const novos=[],trocas=[];
+    for(const m of membros){const ligado=porS21(m.id);
+      if(ligado){if(ligado.nome!==m.nome&&!acheID(m.nome)){trocas.push([ligado.nome,m.nome]);renomeia(ligado.nome,m.nome);mudou=true}continue}
+      const ja=acheID(m.nome);
+      if(ja){const p=NVP[pidDe(ja)];if(p&&!p.s21){p.s21=m.id;mudou=true}continue}
+      if(!novos.some(n=>n.nome===m.nome))novos.push({nome:m.nome,papel:papelDe(m.id),s21:m.id})}
+    const chave=JSON.stringify([novos.map(n=>n.nome),trocas]);if(!mudou&&!novos.length)return;if(chave===ultimo&&!mudou)return;ultimo=chave;
+    novos.forEach(x=>{PUBLICADORES.push(x.nome);CODIGOS[x.nome]=novoCodigo();PAPEL[x.nome]=x.papel;NVP[pidDe(x.nome)]=Object.assign(NVP[pidDe(x.nome)]||{},{s21:x.s21})});
     await nvSync();
-    if(abaAtual==='ancioes'&&ancSub==='login')abrirAba('ancioes');
-    }
+    if(trocas.length)renomeiaListasDiscursos(trocas);
+    if(abaAtual==='ancioes'&&ancSub==='login')abrirAba('ancioes')}
     catch(e){console.warn('S-21 → Lista do login',e)}};
   try{NV.db.ref('membros').on('value',()=>{clearTimeout(tm);tm=setTimeout(confere,1500+Math.random()*1500)})}catch(e){}}
+/* Nome trocado no S-21: troca na Lista do login (mesmo número pessoal, mesma função e bloqueios; a conta é refeita sozinha) */
+function renomeia(velho,novo){const i=PUBLICADORES.indexOf(velho);if(i<0)return;PUBLICADORES[i]=novo;
+  CODIGOS[novo]=CODIGOS[velho];PAPEL[novo]=PAPEL[velho];delete CODIGOS[velho];delete PAPEL[velho];
+  const pv=NVP[pidDe(velho)];if(pv){const c=Object.assign({},pv,{nome:novo});delete c.uid;delete c.contaNum;NVP[pidDe(novo)]=c;
+    if(pv.uid){const fake=Object.assign({},pv);NVP['__velho_'+pidDe(velho)]=fake}delete NVP[pidDe(velho)]}}
+/* e nas listas de nomes do Discurso Público e dos Indicadores (se quem está no site puder mudar) */
+async function renomeiaListasDiscursos(trocas){const fs=nvFs();if(!fs)return;
+  const troca=v=>{if(typeof v==='string'){for(const [a,b] of trocas)if(v===a)return b;return v}if(Array.isArray(v))return v.map(troca);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=troca(v[k]);return o}return v};
+  for(const caminho of ['dp_config/nomes','ind_nomes/lista']){try{const d=await fs.doc(caminho).get();if(!d.exists)continue;const a=d.data(),b=troca(a);
+    if(JSON.stringify(a)!==JSON.stringify(b))await fs.doc(caminho).set(b)}catch(e){console.warn('renomear '+caminho,e)}}}
 async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('msgImp');
   m.style.color='var(--sub)';m.textContent='Lendo os nomes do Relatório…';
   let grupos,s21;try{grupos=(await NV.db.ref('membros').once('value')).val();s21=(await NV.db.ref('s21').once('value')).val()||{}}
