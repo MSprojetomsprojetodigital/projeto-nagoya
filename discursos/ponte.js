@@ -75,9 +75,10 @@ window.addEventListener("load", function(){
     + ".anc-anuncios .um{border-top:1px dashed rgba(212,175,55,.5);padding-top:8px;margin-top:8px}"
     + "@media print{.anc-anuncios{display:none!important}}";
   document.head.appendChild(st);
-  function caixa(){
-    var ini = P.inicioSemana(new Date()), fim = new Date(ini); fim.setDate(fim.getDate() + 6);
+  function caixa(seg, atual){
+    var ini = new Date(seg + "T00:00:00"), fim = new Date(ini); fim.setDate(fim.getDate() + 6);
     var a = P.iso(ini), b = P.iso(fim), lista = (P.ptAnuncios() || []).filter(function(x){ return x.data && x.data >= a && x.data <= b; });
+    if (!lista.length && !atual) return "";
     var h = '<div class="anc-anuncios" data-ponte="1"><h4><span>📢 Anúncios desta semana</span><span class="cad">🔒 Só os anciãos veem</span></h4>';
     if (!lista.length) h += '<p style="opacity:.75;margin:0">Nenhum anúncio do coordenador para esta semana.</p>';
     lista.forEach(function(x, i){
@@ -90,12 +91,14 @@ window.addEventListener("load", function(){
   }
   var ultimo = "";
   function poe(){
-    var q = document.getElementById("vm-quadro"); if (!q) return;
-    var sem = q.querySelector(".vm-semana.atual") || q.querySelector(".vm-semana"); if (!sem) return;
-    var html = caixa(), ja = q.querySelector('[data-ponte="1"]');
-    if (ja && ja.previousElementSibling === sem && html === ultimo) return;
-    if (ja) ja.remove();
-    ultimo = html; sem.insertAdjacentHTML("afterend", html);
+    var q = document.getElementById("vm-quadro"); if (!q || typeof vmLista !== "function") return;
+    var cards = q.querySelectorAll(".vm-semana"), sem = vmLista(); if (!cards.length) return;
+    var hoje = P.iso(P.inicioSemana(new Date())), partes = [];
+    for (var i = 0; i < cards.length && i < sem.length; i++) partes.push(caixa(sem[i].id, sem[i].id === hoje || (i === 0 && sem[0].id > hoje)));
+    var chave = partes.join("|"), ja = q.querySelectorAll('[data-ponte="1"]');
+    if (chave === ultimo && (ja.length || !chave.replace(/\|/g, ""))) return;
+    ja.forEach(function(e){ e.remove(); }); ultimo = chave;
+    for (var k = 0; k < partes.length; k++) if (partes[k]) cards[k].insertAdjacentHTML("afterend", partes[k]);
     q.querySelectorAll('a[data-topo]').forEach(function(l){ l.onclick = function(e){ e.preventDefault(); var hr = l.getAttribute("href"); if (hr.charAt(0) === "#") P.location.hash = hr.slice(1); else P.open(hr, "_blank"); }; });
   }
   setInterval(poe, 1500); poe();
