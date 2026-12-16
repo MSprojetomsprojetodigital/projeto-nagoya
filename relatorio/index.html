@@ -6933,6 +6933,9 @@ switchAdminTab = function(tab) {
   document.head.appendChild(css);
   document.addEventListener('DOMContentLoaded',function(){
     try{MINUTOS_BLOQUEIO=1e9}catch(e){}
+    // Para apagar: no portal vale a CHAVE MESTRE do portal (aba Senhas), no lugar do PIN antigo + chave do responsável
+    try{if(typeof window.parent.pedeMestre==='function'){
+      window.exigirChave=function(acao,aoConfirmar){var P=window.parent;P.pedeMestre('Confirmar: '+P.esc(acao),aoConfirmar)};}}catch(e){}
     adminUnlocked=true;
     var o=document.getElementById('pinOverlay');if(o)o.style.display='none';
     switchMode('admin');
