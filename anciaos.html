@@ -327,7 +327,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261215c';
+const VERSAO='20261216a';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -979,8 +979,14 @@ async function visitaPrepara(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
       feitos++;if(feitos%5===0)st(`⏳ Copiando os cartões S-21: ${feitos} de ${total}…`)}}
     // 3. Resumos por categoria
     st('⏳ Copiando os resumos por categoria…');
+    // ano de serviço anterior + atual, um depois do outro no mesmo documento
+    {const hj=new Date(),atual=hj.getMonth()>=8?hj.getFullYear():hj.getFullYear()-1;
     for(const [c,t] of [['reg','P. Regular'],['aux','P. Auxiliar'],['pub','Publicador']]){try{w.switchAdminTab('s21'+c)}catch(e){}await espera(200);
-      const bt=w.document.querySelector('#s21'+c+'CardContainer .s21-btn-print');if(bt){const h=pega(()=>bt.click());if(h)novos.push({secao:'cat',titulo:t,ordem:ordem++,html:h})}}
+      let html='';
+      for(const a of [atual-1,atual]){try{w.renderS21ResumoCat(c,a)}catch(e){}await espera(150);
+        const bt=w.document.querySelector('#s21'+c+'CardContainer .s21-btn-print');if(bt){const h=pega(()=>bt.click());if(h)html+=h}}
+      if(html){const corpo=[...html.matchAll(/<body[^>]*>([\s\S]*?)<\/body>/gi)].map(x=>x[1]),css=(html.match(/<style>([\s\S]*?)<\/style>/i)||[])[1]||'';
+        novos.push({secao:'cat',titulo:t+' — anos de serviço '+atual+' e '+(atual+1),ordem:ordem++,html:pagina('Resumo '+t,css+'.pag{page-break-after:always}',(corpo.length?corpo:[html]).map(x=>'<div class="pag">'+x+'</div>').join(''))})}}}
     // 4. S-88
     st('⏳ Copiando o S-88…');try{w.switchAdminTab('s88')}catch(e){}await espera(500);
     {const sel=w.document.getElementById('s88AnoSelect'),hj=new Date(),ini=(hj.getMonth()>=8?hj.getFullYear():hj.getFullYear()-1)-1;   // ano de serviço anterior + atual
