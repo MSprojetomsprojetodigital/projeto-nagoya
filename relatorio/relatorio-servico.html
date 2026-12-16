@@ -5291,6 +5291,16 @@ function autoSalvarDadosPessoaisS21(membroId) {
   if (sexoEl) infoAtual.sexo = sexoEl.value;
   dados[key] = infoAtual;
   salvarS21Dados(dados);
+  // Nome trocado no cartão: troca também na lista dos grupos (é dela que saem as outras listas do site)
+  var novoNome = String(infoAtual.nome || '').trim().replace(/\s+/g, ' ');
+  if (novoNome) {
+    var mudou = false;
+    Object.keys(MEMBROS).forEach(function(g){ (MEMBROS[g] || []).forEach(function(m){ if (parseInt(m.id) === parseInt(membroId) && m.nome !== novoNome) { m.nome = novoNome; mudou = true; } }); });
+    if (mudou) {
+      salvarMembros();
+      var op = document.querySelector('#s21PublicadorSelect option[value="' + membroId + '"]'); if (op) op.textContent = novoNome;
+    }
+  }
 }
 
 // Texto do cartao S-21 de um ano (para WhatsApp e Gmail)
