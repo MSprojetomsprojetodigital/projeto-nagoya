@@ -65,3 +65,38 @@ window.addEventListener("load", function(){
     if (n > 60) clearInterval(t);
   }, 300);
 });
+// Anciãos: os anúncios do Coordenador do Corpo de Anciãos aparecem embaixo do quadro da Vida e Ministério desta semana
+window.addEventListener("load", function(){
+  var P; try { P = window.parent; if (P === window || !P.inicioSemana || !P.ptAnuncios || PORTAL.papel !== "anciao") return; } catch (e) { return; }
+  var st = document.createElement("style");
+  st.textContent = ".anc-anuncios{margin:12px 0 18px;border:1.5px solid #d4af37;border-radius:12px;padding:14px 16px;background:rgba(212,175,55,.07)}"
+    + ".anc-anuncios h4{margin:0 0 8px;font-size:1.05rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}"
+    + ".anc-anuncios .cad{font-size:.75rem;font-weight:600;color:#b8901f;background:rgba(212,175,55,.18);border-radius:999px;padding:2px 10px}"
+    + ".anc-anuncios .um{border-top:1px dashed rgba(212,175,55,.5);padding-top:8px;margin-top:8px}"
+    + "@media print{.anc-anuncios{display:none!important}}";
+  document.head.appendChild(st);
+  function caixa(){
+    var ini = P.inicioSemana(new Date()), fim = new Date(ini); fim.setDate(fim.getDate() + 6);
+    var a = P.iso(ini), b = P.iso(fim), lista = (P.ptAnuncios() || []).filter(function(x){ return x.data && x.data >= a && x.data <= b; });
+    var h = '<div class="anc-anuncios" data-ponte="1"><h4><span>📢 Anúncios desta semana</span><span class="cad">🔒 Só os anciãos veem</span></h4>';
+    if (!lista.length) h += '<p style="opacity:.75;margin:0">Nenhum anúncio do coordenador para esta semana.</p>';
+    lista.forEach(function(x, i){
+      h += '<div class="' + (i ? 'um' : '') + '"><div class="anuncio-txt">' + P.textoAnuncio(x) + '</div>'
+        + (x.pdfs || []).map(function(p, j){ return '<div style="margin-top:6px">📄 <a href="' + P.urlDe(p, x.id + '-' + j) + '" data-topo="1">' + P.esc(p.nome) + '</a></div>'; }).join('')
+        + '</div>';
+    });
+    if (lista.length) h += P.ptRodape();
+    return h + '</div>';
+  }
+  var ultimo = "";
+  function poe(){
+    var q = document.getElementById("vm-quadro"); if (!q) return;
+    var sem = q.querySelector(".vm-semana.atual") || q.querySelector(".vm-semana"); if (!sem) return;
+    var html = caixa(), ja = q.querySelector('[data-ponte="1"]');
+    if (ja && ja.previousElementSibling === sem && html === ultimo) return;
+    if (ja) ja.remove();
+    ultimo = html; sem.insertAdjacentHTML("afterend", html);
+    q.querySelectorAll('a[data-topo]').forEach(function(l){ l.onclick = function(e){ e.preventDefault(); var hr = l.getAttribute("href"); if (hr.charAt(0) === "#") P.location.hash = hr.slice(1); else P.open(hr, "_blank"); }; });
+  }
+  setInterval(poe, 1500); poe();
+});
