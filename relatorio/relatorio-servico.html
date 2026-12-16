@@ -1963,6 +1963,7 @@ function proximoIdSeguro() {
   Object.keys(MEMBROS).forEach(function(g){ MEMBROS[g].forEach(function(m){ ids.push(parseInt(m.id) || 0); }); });
   lerLista('inativos').forEach(function(m){ ids.push(parseInt(m.id) || 0); });
   RELATORIOS.forEach(function(r){ ids.push(parseInt(r.id) || 0); });
+  try { Object.keys(carregarS21Dados()).forEach(function(k){ var m = /^pub_(\d+)$/.exec(k); if (m) ids.push(parseInt(m[1]) || 0); }); } catch (e) {}
   var n = Math.max.apply(null, ids) + 1;
   if (proximoId < n) proximoId = n;
   return proximoId++;
@@ -4321,7 +4322,7 @@ function renderGerenciarGrupos() {
     btnAdicionar.onclick = (function(g, inp){ return function(){
       const nome = inp.value.trim();
       if (!nome) { alert('Digite o nome.'); return; }
-      MEMBROS[g].push({ id: proximoId++, nome: nome, cat: 'Publicador' });
+      MEMBROS[g].push({ id: proximoIdSeguro(), nome: nome, cat: 'Publicador' });
       salvarMembros(); inp.value = ''; renderGerenciarGrupos(); loadMembros();
     }; })(grupo, addInput);
 
