@@ -327,7 +327,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261216b';
+const VERSAO='20261216c';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1080,6 +1080,7 @@ function telaContas(){
      :'<p class="vazio">Nenhum documento nesta pasta ainda.</p>'}</div>`;
 }
 /* ---- Auditoria: marcar documentos (à mão ou procurando no nome e no texto dos PDFs) ---- */
+const AUD_VER=2;   // muda quando a regra de procura muda: os documentos são conferidos de novo
 const AUD_RE=/relat[óo]rio de auditoria|auditoria das contas|audit report|\bS-25[bc]\b|監査報告/i;   // texto de dentro do PDF (título do S-25b/S-25c)
 const AUD_NOME=/auditori|audit|監査|(^|[^a-z0-9])s-?25(b|c|_|-|\s|\.|\d{6})/i;   // nome do arquivo: S-25b / S-25c (Relatório de Auditoria)
 async function contasMarcaAud(id,v){const d=(CONTAS_DOCS||[]).find(x=>x.id===id);if(!d)return;d.aud=!!v;
@@ -1096,13 +1097,13 @@ async function ehAuditoria(f,nome){if(AUD_NOME.test(f.name||'')||AUD_RE.test(nom
   if(!(/pdf/.test(f.type||'')||/\.pdf$/i.test(f.name||'')))return false;try{return AUD_RE.test(await textoPdf(f))}catch(e){return false}}
 async function contasBlob(d){if(d.nv)return nvBaixaArq('contas',d.id);if(d.arq)return d.arq;if(d.blob)return d.blob;if(d.file)return d.file;return null}
 async function contasProcuraAud(){const st=(t,c)=>{const e=document.getElementById('msgAud');if(e){e.style.color=c||'var(--verde)';e.textContent=t}};
-  const lista=(CONTAS_DOCS||[]).filter(d=>!d.aud&&!d.audVisto);let achou=0,semTexto=0,n=0;
+  const lista=(CONTAS_DOCS||[]).filter(d=>!d.aud&&d.audV!==AUD_VER);let achou=0,semTexto=0,n=0;
   if(!lista.length)return st('✔ Todos os documentos já foram conferidos (os novos são conferidos sozinhos ao colocar).');
   for(const d of lista){n++;st(`⏳ Procurando auditoria: ${n} de ${lista.length}… (não feche a página)`);
     let tem=AUD_NOME.test(d.nome||'');
     if(!tem&&/pdf/.test(d.tipo||'')||!tem&&/\.pdf$/i.test(d.nome||'')){try{const b=await contasBlob(d);if(b){const t=await textoPdf(b);if(!t.trim())semTexto++;tem=AUD_RE.test(t)}}catch(e){semTexto++}}
     else if(!tem)semTexto++;
-    if(!tem){d.audVisto=true;try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id+'/audVisto').set(true)}catch(e){}}
+    if(!tem){d.audV=AUD_VER;try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id+'/audV').set(AUD_VER);else{const db=await abreDBContas();db.transaction('docs','readwrite').objectStore('docs').put(d)}}catch(e){}}
     if(tem){achou++;d.aud=true;try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id+'/aud').set(true);else{const db=await abreDBContas();db.transaction('docs','readwrite').objectStore('docs').put(d)}}catch(e){}}}
   abrirAba('ancioes');
   st(`✔ Procura terminada: ${achou} documento${achou===1?'':'s'} de auditoria encontrado${achou===1?'':'s'} e marcado${achou===1?'':'s'}.`+(semTexto?` ${semTexto} são fotos ou PDFs escaneados (sem texto): esses não dá para ler sozinho — se algum for da auditoria, abra o mês e marque ☑ 🔍 Auditoria.`:''))}
@@ -1175,18 +1176,18 @@ async function contasLoteGuarda(){const l=CT_LOTE||[],m=document.getElementById(
   if(!nvSessao())return st('Entre pela nuvem (Responsável ou o seu login) para guardar.','#ef4444');
   let id=Date.now(),n=0,erro=0;
   for(const x of l){st(`⏳ Guardando ${n+1} de ${l.length}… (não feche a página)`);
-    try{const f=await diminuiFoto(x.f),d={id:id++,ano:x.ano,mes:x.mes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audVisto:true};if(await ehAuditoria(f,x.cam))d.aud=true;
+    try{const f=await diminuiFoto(x.f),d={id:id++,ano:x.ano,mes:x.mes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER};if(await ehAuditoria(f,x.cam))d.aud=true;
       await nvSobeArq('contas',d.id,f);await NV.db.ref('portal/contas/docs/'+d.id).set(d);n++}catch(e){erro++}}
   CT_LOTE=null;abrirAba('ancioes');
   st(`✔ ${n} documento${n===1?'':'s'} guardado${n===1?'':'s'} na nuvem.`+(erro?` ${erro} deram erro — tente de novo (os que já entraram não repetem).`:''),erro?'#f59e0b':'')}
 async function contasAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^image\//.test(f.type)||/\.pdf$/i.test(f.name));
   if(!fs.length){msg('msgContas','Só PDF ou foto.');return}
   if(nvSessao()){msg('msgContas','⏳ Guardando na nuvem…',1);let id=Date.now();
-    try{for(const f0 of fs){const f=await diminuiFoto(f0),d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audVisto:true};if(await ehAuditoria(f))d.aud=true;
+    try{for(const f0 of fs){const f=await diminuiFoto(f0),d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER};if(await ehAuditoria(f))d.aud=true;
       await nvSobeArq('contas',d.id,f);await NV.db.ref('portal/contas/docs/'+d.id).set(d)}}
     catch(e){return msg('msgContas','Não foi possível guardar na nuvem: '+(e.message||e))}
     abrirAba('ancioes');return msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+' na nuvem.',1)}
-  let id=Date.now();for(const f of fs){const d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f,audVisto:true};if(await ehAuditoria(f))d.aud=true;await contasSalva(d);CONTAS_DOCS.push(d)}
+  let id=Date.now();for(const f of fs){const d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f,audV:AUD_VER};if(await ehAuditoria(f))d.aud=true;await contasSalva(d);CONTAS_DOCS.push(d)}
   abrirAba('ancioes');msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
 function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar documento — '+esc(d.nome),async()=>{if(d.nv){await nvApagaArq('contas',id,'docs');return}await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
