@@ -1080,7 +1080,8 @@ function telaContas(){
      :'<p class="vazio">Nenhum documento nesta pasta ainda.</p>'}</div>`;
 }
 /* ---- Auditoria: marcar documentos (à mão ou procurando no nome e no texto dos PDFs) ---- */
-const AUD_RE=/auditori|audit|監査/i;
+const AUD_RE=/relat[óo]rio de auditoria|auditoria das contas|audit report|\bS-25[bc]\b|監査報告/i;   // texto de dentro do PDF (título do S-25b/S-25c)
+const AUD_NOME=/auditori|audit|監査|(^|[^a-z0-9])s-?25(b|c|_|-|\s|\.|\d{6})/i;   // nome do arquivo: S-25b / S-25c (Relatório de Auditoria)
 async function contasMarcaAud(id,v){const d=(CONTAS_DOCS||[]).find(x=>x.id===id);if(!d)return;d.aud=!!v;
   try{if(d.nv)await NV.db.ref('portal/contas/docs/'+id+'/aud').set(v?true:null);
     else{const db=await abreDBContas();await new Promise((ok,no)=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').put(d);t.oncomplete=ok;t.onerror=no})}}
@@ -1091,14 +1092,14 @@ function carregaPdfJs(){if(PDFJS)return PDFJS;PDFJS=new Promise((ok,no)=>{const 
 async function textoPdf(blob){const lib=await carregaPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='';
   for(let i=1;i<=Math.min(pdf.numPages,30);i++){const c=await (await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n';if(AUD_RE.test(t))break}return t}
 // Confere sozinho ao colocar: nome do arquivo e o texto do PDF
-async function ehAuditoria(f,nome){if(AUD_RE.test(nome||f.name||''))return true;
+async function ehAuditoria(f,nome){if(AUD_NOME.test(f.name||'')||AUD_RE.test(nome||''))return true;
   if(!(/pdf/.test(f.type||'')||/\.pdf$/i.test(f.name||'')))return false;try{return AUD_RE.test(await textoPdf(f))}catch(e){return false}}
 async function contasBlob(d){if(d.nv)return nvBaixaArq('contas',d.id);if(d.arq)return d.arq;if(d.blob)return d.blob;if(d.file)return d.file;return null}
 async function contasProcuraAud(){const st=(t,c)=>{const e=document.getElementById('msgAud');if(e){e.style.color=c||'var(--verde)';e.textContent=t}};
   const lista=(CONTAS_DOCS||[]).filter(d=>!d.aud&&!d.audVisto);let achou=0,semTexto=0,n=0;
   if(!lista.length)return st('✔ Todos os documentos já foram conferidos (os novos são conferidos sozinhos ao colocar).');
   for(const d of lista){n++;st(`⏳ Procurando auditoria: ${n} de ${lista.length}… (não feche a página)`);
-    let tem=AUD_RE.test(d.nome||'');
+    let tem=AUD_NOME.test(d.nome||'');
     if(!tem&&/pdf/.test(d.tipo||'')||!tem&&/\.pdf$/i.test(d.nome||'')){try{const b=await contasBlob(d);if(b){const t=await textoPdf(b);if(!t.trim())semTexto++;tem=AUD_RE.test(t)}}catch(e){semTexto++}}
     else if(!tem)semTexto++;
     if(!tem){d.audVisto=true;try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id+'/audVisto').set(true)}catch(e){}}
