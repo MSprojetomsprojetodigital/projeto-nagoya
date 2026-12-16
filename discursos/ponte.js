@@ -99,7 +99,7 @@ window.addEventListener("load", function(){
     if (chave === ultimo && (ja.length || !chave.replace(/\|/g, ""))) return;
     ja.forEach(function(e){ e.remove(); }); ultimo = chave;
     for (var k = 0; k < partes.length; k++) if (partes[k]) cards[k].insertAdjacentHTML("afterend", partes[k]);
-    q.querySelectorAll('a[data-topo]').forEach(function(l){ l.onclick = function(e){ e.preventDefault(); var hr = l.getAttribute("href"); if (hr.charAt(0) === "#") P.location.hash = hr.slice(1); else P.open(hr, "_blank"); }; });
+    q.querySelectorAll('a[data-topo]').forEach(function(l){ l.onclick = function(e){ e.preventDefault(); var hr = l.getAttribute("href"); var m = hr.match(/^#arq-([a-z]+)-(.+)$/); if (m && P.verArquivo) P.verArquivo(m[1], m[2], l.textContent.trim()); else P.open(hr, "_blank"); }; });
   }
   setInterval(poe, 1500); poe();
 });
