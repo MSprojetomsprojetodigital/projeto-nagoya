@@ -111,9 +111,9 @@ window.addEventListener("load", function(){
   var st = document.createElement("style");
   st.textContent = m[1] === "vm" ? '#nav [data-aba]:not([data-aba="vm"]){display:none!important}'
                 : m[1] === "ag" ? '#nav [data-aba]:not([data-aba="ag"]){display:none!important}#btn-login{display:none!important}'
-                                 : '#nav [data-aba="vm"],#nav [data-aba="ind"],#nav [data-aba="ag"]{display:none!important}';
+                                 : '#nav [data-aba="vm"],#nav [data-aba="ind"],#nav [data-aba="ag"],#nav [data-aba="quadro"]{display:none!important}';
   document.head.appendChild(st);
   if (m[1] === "dp") setInterval(function(){
-    try { if (S && (S.aba === "vm" || S.aba === "ind" || S.aba === "ag")) { var q = document.querySelector('#nav [data-aba="quadro"]'); if (q) q.click(); } } catch (e) {}
+    try { if (S && (S.aba === "vm" || S.aba === "ind" || S.aba === "ag" || S.aba === "quadro")) { var q = document.querySelector('#nav [data-aba="prog"]'); if (q) q.click(); } } catch (e) {}
   }, 700);
 })();
