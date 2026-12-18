@@ -61,3 +61,10 @@ Até lá: o trabalho de verdade continua nos sites antigos; o projeto novo é s�
 - Relatório e Assistência: publicador e servo do portal abrem como publicador (corrigido "Conta não autorizada").
 - Bloquear território: a página dos territórios confere sozinha (também pelo link direto) e muda na hora.
 - Páginas de dentro com número de versão (VERSAO em index.html): trocar a cada atualização grande.
+
+## Dia do lançamento — copiar de novo do sistema velho (decidido 19/12)
+1. Territórios: Anciãos → Sup. de Serviço → "📥 Copiar os territórios do site antigo".
+2. Discurso / Vida e Ministério / Anúncios Gerais / Indicadores: Anciãos → Coordenador de Discurso Público → "📥 Copiar…".
+3. Relatório: backup no Relatório antigo → restaurar no portal (Secretário).
+- Não precisa copiar: Lista do login (vem do S-21), Contas, Limpeza, Zoom, Anúncios dos anciãos, Visita; apostila (robô grava nos dois desde 19/12).
+- Até lá o trabalho de verdade continua no sistema velho; o portal é só teste.
