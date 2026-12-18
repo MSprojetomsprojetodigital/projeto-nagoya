@@ -5252,6 +5252,9 @@ if (PAGINA === "publico"){
     // O e-mail dos indicadores só usa a "Preparação da lista" no quadro de anúncios, não esta página
     const u = DB.modo === "firebase" && DB.auth.currentUser;
     // Projeto novo: só o coordenador escolhido pelos anciãos (no portal) prepara aqui
+    // Anúncios Gerais (#so=ag): qualquer ancião prepara, pela aba do Coordenador do Corpo de Anciãos
+    const SO_AG = /so=ag/.test(location.hash) && window.PORTAL && PORTAL.papel === "anciao";
+    if (v && SO_AG){ S.logado = true; S.pinOk = true; S.aba = "ag"; render(); if (!jaLiberado){ jaLiberado = true; try { await carregarAg(); } catch (e) { console.warn(e); } render(); } return; }
     if (v && !(window.PORTAL && PORTAL.coordDP)){
       const mm = document.querySelector("main");
       if (mm) mm.innerHTML = '<p class="vazio" style="padding:24px">Esta preparação é só para o <b>coordenador de discurso público</b> escolhido pelos anciãos no portal.</p>';

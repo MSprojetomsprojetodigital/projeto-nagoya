@@ -63,14 +63,15 @@ service cloud.firestore {
     match /vm_entrada/{doc}        { allow read, write: if coordenador(); }
 
     // ===== Anúncios Gerais =====
+    // Anúncios Gerais: o coordenador de discurso público e os anciãos (aba Coordenador do Corpo de Anciãos)
     match /ag_anuncios/{id} {
-      allow read: if coordenador() || (membro() && resource.data.publico == true);
-      allow write: if coordenador();
+      allow read: if coordenador() || anciao() || (membro() && resource.data.publico == true);
+      allow write: if coordenador() || anciao();
     }
     match /ag_arquivos/{parte} {
       allow get: if membro();
-      allow list, delete: if coordenador();
-      allow create, update: if coordenador()
+      allow list, delete: if coordenador() || anciao();
+      allow create, update: if (coordenador() || anciao())
         && request.resource.data.dados is bytes && request.resource.data.dados.size() < 1000000;
     }
 
