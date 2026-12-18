@@ -38,7 +38,7 @@
 2. Lista do login: Importar nomes do S-21 de novo (só acrescenta quem faltar).
 3. Territórios: Sup. de Serviço (Territórios) → "📥 Copiar os territórios do site antigo" de novo (traz as mudanças feitas no antigo).
 4. Discursos / Vida e Ministério: Anciãos → Coordenador de Discurso Público → "📥 Copiar Discurso…" de novo.
-4b. Robô da apostila: apontar para o projeto-nagoya.
+4b. Robô da apostila: já grava nos dois projetos (antigo e novo) quando existirem os Secrets ROBO2_EMAIL/ROBO2_SENHA no repositório vida-ministerio. No lançamento: nada a fazer; depois de apagar o site antigo, tirar a parte do dispu-8b465 do enviar_firebase.py.
 4c. ✅ Senhas novas criadas (15/12).
 5. Tirar o modo de teste (botão "Entrar direto", nomes de teste).
 6. Passar os 3 links e os números pessoais aos irmãos; pedir para apagarem os ícones antigos.

@@ -60,7 +60,22 @@ service cloud.firestore {
       allow list, write: if coordenador();
     }
     // Temas da apostila (o robô antigo escreve no site antigo; aqui o coordenador traz pela cópia)
-    match /vm_entrada/{doc}        { allow read, write: if coordenador(); }
+    // ===== Robô da apostila (GitHub Actions do repositório vida-ministerio) =====
+    // Conta própria do robô (criada no Authentication com este e-mail). Ele só escreve a
+    // "caixa de entrada" (temas da apostila, sem nomes); nada entra sem o Sup. da Escola confirmar.
+    function roboApostila() {
+      return request.auth != null && request.auth.token.email == 'robo.apostila@portal-nagoya.app';
+    }
+    match /vm_entrada/{doc} {
+      allow read: if coordenador();
+      allow write: if coordenador() || (roboApostila()
+        && ((doc == 'apostila'
+             && request.resource.data.keys().hasOnly(['dados', 'gerado', 'semanas', 'de', 'ate'])
+             && request.resource.data.dados is string
+             && request.resource.data.dados.size() < 900000)
+         || (doc == 'estado'
+             && request.resource.data.keys().hasOnly(['verificado', 'ate']))));
+    }
 
     // ===== Anúncios Gerais =====
     // Anúncios Gerais: o coordenador de discurso público e os anciãos (aba Coordenador do Corpo de Anciãos)
