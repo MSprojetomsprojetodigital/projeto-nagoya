@@ -103,3 +103,16 @@ window.addEventListener("load", function(){
   }
   setInterval(poe, 1500); poe();
 });
+// Cada coisa no seu lugar (portal): coordenador.html#so=dp → sem Vida e Ministério e sem Indicadores
+// (ficam em Sup. da Escola e em Programação dos Indicadores); #so=vm → só a Vida e Ministério (Sup. da Escola)
+(function(){
+  if (!/coordenador\.html$/.test(location.pathname)) return;
+  var m = location.hash.match(/so=([a-z]+)/); if (!m) return;
+  var st = document.createElement("style");
+  st.textContent = m[1] === "vm" ? '#nav [data-aba]:not([data-aba="vm"]){display:none!important}'
+                                 : '#nav [data-aba="vm"],#nav [data-aba="ind"]{display:none!important}';
+  document.head.appendChild(st);
+  if (m[1] === "dp") setInterval(function(){
+    try { if (S && (S.aba === "vm" || S.aba === "ind")) { var q = document.querySelector('#nav [data-aba="quadro"]'); if (q) q.click(); } } catch (e) {}
+  }, 700);
+})();
