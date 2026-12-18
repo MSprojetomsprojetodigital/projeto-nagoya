@@ -327,7 +327,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261218d';
+const VERSAO='20261219a';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -771,7 +771,7 @@ function loginResp(){if(!NV.ok)return alert('A nuvem não carregou. Verifique a 
 if(/[?&]responsavel/.test(location.search))setTimeout(()=>{try{abrirLogin()}catch(e){}if(MODO==='anciao')(NV.dono?entrarDono():loginResp())},1200);
 function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao',coordDP:true};NV.uidSessao=NV.auth.currentUser&&NV.auth.currentUser.uid;nvPapelLocal();nvAtivaAnc();nvAtivaDados();
   document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes')}
-function sair(){NV.uidSessao=null;if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
+function sair(){NV.uidSessao=null;loginAberto=false;if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
@@ -855,7 +855,12 @@ const SUBS={
   senhas:['🔑 Senhas',[],''],
 };
 function barraAnciaos(){const nb=idsBloq().length+avisosNovos();return subsDoPapel().filter(k=>!(papel==='anciao'&&(k==='terrserv'||k==='fora'))).map(k=>[k,SUBS[k]]).map(([k,v])=>`<button class="${k===ancSub?'ativa':''}" onclick="ancSub='${k}';abrirAba('ancioes')">${v[0]}${k==='login'&&nb?' <span class="badge">'+nb+'</span>':''}</button>`).join('')+''}
-let dpVista='prep',corpoVista='reuniao';
+let dpVista='prep',corpoVista='reuniao',loginAberto=false;
+// Lista do login: abre com a chave mestre (fica aberta até sair ou recarregar a página)
+function abreListaLogin(){const k=document.getElementById('kLogin'),e=document.getElementById('erroKLogin');
+  if(!CHAVE_MESTRE){e.textContent='A chave mestre ainda não foi criada (na aba 🔑 Senhas).';return}
+  if(k.value!==CHAVE_MESTRE){e.textContent='Chave mestre incorreta.';k.value='';k.focus();return}
+  loginAberto=true;abrirAba('ancioes')}
 function telaAnciaos(){
   if(!subsDoPapel().includes(ancSub)||(papel==='anciao'&&ancSub==='terrserv'))ancSub=papel==='anciao'?'servico':subsDoPapel()[0];
   if(ancSub==='terrserv')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais (pede a senha do território). Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq(URL_TERRITORIO_ADMIN)}" title="Territórios — Anciãos e Servos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
@@ -877,7 +882,11 @@ function telaAnciaos(){
       (corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
-  if(ancSub==='login')return telaAcessos();
+  if(ancSub==='login'){if(!loginAberto)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Lista do login</h2>
+    <p>Para abrir, digite a chave mestre.</p>
+    <input id="kLogin" type="password" inputmode="numeric" maxlength="6" style="text-align:center;font-size:22px;letter-spacing:8px" onkeydown="if(event.key==='Enter')abreListaLogin()">
+    <div class="erro" id="erroKLogin"></div><button class="btn" style="width:100%" onclick="abreListaLogin()">Abrir</button></div>`;
+    return telaAcessos()}
   if(ancSub==='secretario')return blocoJwhub()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
   if(ancSub==='servico')return (NV.on?`<div class="cartao" style="padding:12px 16px"><button class="btn" onclick="terrMigrar()">📥 Copiar os territórios do site antigo</button> <span style="font-size:13px;color:var(--sub)">Uma vez só (ou de novo antes de lançar). O site antigo não muda.</span><div id="msgTerrMig" style="margin-top:6px;font-size:14px"></div></div>`:'')+`<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq(URL_TERRITORIO_ADMIN)}" title="Territórios — Anciãos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
