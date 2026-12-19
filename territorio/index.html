@@ -1201,9 +1201,11 @@ window.MODO="ver";
     if(st&&st.u&&st.u[0]&&st.u[0].f===k&&!usAberto(t)){var u=st.u[0];delete u.f;delete u.mf;delete u.bf;delete u.n;delete u.tot;delete u.p;mud[t]=1;}Object.keys(mud).forEach(save);return;}
    var m={};if(f&&S[f]&&f!==t){var ab=usAberto(f),fim=(ab&&ab.i&&k<ab.i)?hojeISO():k;usFecha(f,fim,"Trocado para "+tlab(t),e.by);m[f]=1;}if(t&&S[t]&&f!==t&&usAbre(t,k,e.by,"Troca de "+(f?tlab(f):"—")))m[t]=1;Object.keys(m).forEach(save);}catch(er){}};
   document.addEventListener("change",function(e){var el=e.target;if(!el.dataset||!el.dataset.k||!CUR||!S[CUR])return;if(!(el.classList.contains("cs")||el.closest&&el.closest("td.dt")))return;
-   setTimeout(function(){var tid=CUR,mud=false,pe=pendentes(tid);if(!usAberto(tid)&&pe.p.length<pe.tot){var d=hojeISO();mud=usAbre(tid,d,"","Primeira porta marcada")||mud;}
+   setTimeout(function(){var tid=CUR,mud=false,pe=pendentes(tid);if(!usAberto(tid)&&pe.p.length>0&&pe.p.length<pe.tot){var d=hojeISO();mud=usAbre(tid,d,"","Primeira porta marcada")||mud;}
     if(usAberto(tid)&&pe.p.length===0){mud=usFecha(tid,hojeISO(),"Concluído — todas as portas feitas","")||mud;}if(mud)save(tid);},50);});};
  window.usFechaTodosReset=function(por){Object.keys(S).forEach(function(tid){if(usAberto(tid)){usFecha(tid,hojeISO(),"Reset dos territórios",por);}});};
+ function usLimpa(L){var r=[];L.forEach(function(x){if(x.i&&x.i===x.f&&x.mi==="Primeira porta marcada"&&/^Concluído — todas/.test(x.mf||"")&&!x.n)return;r.push(x);});
+  for(var j=0;j<r.length-1;j++){var x=r[j],y=r[j+1];if(!x.i&&y.i&&y.f===x.f){r[j]=Object.assign({},y,{mf:x.mf||y.mf,bf:x.bf||y.bf,n:x.n,tot:x.tot,p:x.p});r.splice(j+1,1);}}return r;}
  window.usRender=function(){var b=document.getElementById("usbox");if(!b)return;
   var h='<p class="hn">Começa sozinho quando a primeira porta é marcada ou quando o território entra numa troca. Termina sozinho quando todas as portas são feitas, quando o território é trocado por outro ou no reset. Ao terminar, guarda a lista das portas que não foram feitas.</p>';
   var resumo='<table class="hs usr"><tr><th>Território</th><th>Portas</th><th>Nunca feitas</th></tr>',tN=0,tT=0;
@@ -1212,7 +1214,7 @@ window.MODO="ver";
   TL.forEach(function(gr){gr[1].forEach(function(t){var tid=t[0],s=S[tid];if(!s)return;var a=usAberto(tid),pe=pendentes(tid),u=(s.u||[]);
    h+='<div class="usc" style="border-left:6px solid '+(GC[gr[0]]||"#ccc")+'"><div class="ush"><b>'+esc(tid+" "+t[1])+'</b> <span class="hn">'+esc(gr[0])+'</span> '+(a?'<span class="usb on">Em uso desde '+fdt(a.i)+' — '+(pe.tot-pe.p.length)+' de '+pe.tot+' portas feitas</span> <button class="btn" data-usf="'+tid+'">Encerrar hoje</button>':'<span class="usb">Livre</span> <button class="btn" data-usi="'+tid+'">Começar hoje</button>')+'</div>';
    var nv=nunca(tid);h+='<div class="usn">'+(nv.p.length?'<details><summary>🚫 <b>'+nv.p.length+'</b> de '+nv.tot+' portas nunca feitas</summary><ul class="usl">'+nv.p.map(function(p){return'<li>'+esc(p)+'</li>';}).join("")+'</ul></details>':'<span class="pcp">✓ Todas as portas já foram feitas pelo menos uma vez</span>')+'</div>';
-   var fechados=u.filter(function(x){return x.f;});
+   var fechados=usLimpa(u.filter(function(x){return x.f;}));
    if(fechados.length){h+='<table class="hs ust"><tr><th>Início</th><th>Fim</th><th>Dias</th><th>Como terminou</th><th>Portas não feitas</th></tr>'+fechados.slice(0,12).map(function(x){var dias=(x.i&&x.f)?Math.round((new Date(x.f)-new Date(x.i))/864e5):"—";
      return'<tr><td>'+fdt(x.i)+(x.mi?'<br><span class="hn">'+esc(x.mi)+'</span>':'')+'</td><td>'+fdt(x.f)+'</td><td>'+dias+'</td><td>'+esc(x.mf||"")+(x.bf?'<br><span class="hn">por '+esc(x.bf)+'</span>':'')+'</td><td>'+(x.n?'<details><summary><b>'+x.n+'</b> de '+(x.tot||"?")+'</summary><ul class="usl">'+(x.p||[]).map(function(p){return'<li>'+esc(p)+'</li>';}).join("")+'</ul></details>':'<span class="pcp">Todas feitas</span>')+'</td></tr>';}).join("")+'</table>';}
    else h+='<p class="hn">Nenhum período terminado ainda.</p>';h+='</div>';});});
@@ -1238,7 +1240,7 @@ window.MODO="ver";
   if(d.fimx){var f2=t.closest(".fbf");f2.hidden=true;f2.innerHTML="";return;}
   if(d.fimok){var bx=t.closest(".fbf"),nm=bx.querySelector(".fbn").value,pw=bx.querySelector(".fbs").value.trim(),m=bx.querySelector(".fbm2"),mot=(bx.querySelector('input[name=fbm]:checked')||{}).value||"Encerrado",novo=bx.querySelector(".fbnovo").checked;
    if(!nm){m.textContent="Escolha seu nome.";return;}if(!PH||await hash(pw)!==PH){m.textContent="Senha incorreta.";return;}
-   var tid=d.fimok;usFecha(tid,hojeISO(),mot,nm);if(novo)usAbre(tid,hojeISO(),nm,"Continuação — "+(mot==="Concluído"?"novo ciclo":"terminar o que faltou"));save(tid);
+   var tid=d.fimok,s0=S[tid],u0=s0&&s0.u&&s0.u[0];if(!usAberto(tid)&&u0&&u0.f){u0.mf=mot+(u0.mf?" ("+u0.mf+")":"");u0.bf=nm;}else usFecha(tid,hojeISO(),mot,nm);if(novo)usAbre(tid,hojeISO(),nm,"Continuação — "+(mot==="Concluído"?"novo ciclo":"terminar o que faltou"));save(tid);
    var bar2=bx.closest(".fimbar");bar2.querySelector(".fbf").innerHTML='<p class="ok">✓ Território finalizado por '+esc(nm)+' ('+esc(mot)+').'+(novo?' Novo período aberto.':'')+' Veja em Início e fim do uso (Histórico).</p>';
    setTimeout(function(){var b3=document.querySelector(".fimbar");if(b3)b3.remove();if(window.finalBar){var vt=document.getElementById("vt");}render();},1800);}});
  // ---------- botão Instalar ícone ----------
