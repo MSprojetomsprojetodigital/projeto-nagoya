@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>(function(){var p=location.pathname,m=/servos\.html$/i.test(p)?['servo','Nagoya Servos']:/anciaos\.html$/i.test(p)?['anc','Nagoya Anciãos']:['pub','Nagoya'];
 document.write('<link rel="manifest" href="icones/'+m[0]+'.webmanifest"><link rel="apple-touch-icon" href="icones/'+m[0]+'-180.png"><meta name="apple-mobile-web-app-title" content="'+m[1]+'">')})();</script>
-<meta name="x-desc" content="Protótipo de portal da congregação com abertura de globo girando, login dos publicadores e abas de territórios, relatório de serviço, assistência, anúncios, discurso público, Vida e Ministério e reunião pelo Zoom. Área dos anciãos com PIN, anúncios do coordenador, tabela S-3 e troca de senhas. Visual escuro ou claro.">
+<meta name="x-desc" content="Portal da congregação com abertura de globo girando, login dos publicadores e abas de territórios, relatório de serviço, assistência, anúncios, discurso público, Vida e Ministério e reunião pelo Zoom. Área dos anciãos com PIN, anúncios do coordenador, tabela S-3 e troca de senhas. Visual escuro ou claro.">
 <style>
 :root{color-scheme:dark;--bg:#050b1a;--card:#0c1730;--line:#1e3566;--txt:#e6efff;--sub:#8fa8d6;--azul:#3b82f6;--ciano:#5ec8ff;--ouro:#d9b45a;--verde:#6fd39a}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -278,8 +278,6 @@ body.claro .tema-btn{background:#e4f0fd}
     <div class="erro" id="erroLogin"></div>
     <div id="travado" style="display:none" class="travado"><span id="travadoTxt" onclick="toqueTrava()">🔒 Acesso bloqueado.<br>Entre em contato com o secretário.</span><div id="desbBox"></div></div>
     <button class="btn" id="btnEntrar" style="width:100%" onclick="entrar()">Entrar</button>
-    <button class="btn" id="btnTeste" style="width:100%;margin-top:10px;background:#16a34a" onclick="entrarTeste()">⚡ Entrar direto (só no teste)</button>
-    <div class="dica">Protótipo: ID <b>Irmão Teste 1</b>, senha <b>111111</b>, número pessoal <b>48213907</b>.<br>(Irmão Teste 2: 73150268 · Irmã Teste 3: 26594183)</div>
   </div>
 </section>
 
@@ -319,11 +317,11 @@ body.claro .tema-btn{background:#e4f0fd}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="relatorio/config.js"></script>
 <script>
-/* ===== Dados de teste (no site real virão do Firebase) ===== */
-const PUBLICADORES = ["Irmão Teste 1","Irmão Teste 2","Irmã Teste 3"];
-const PIONEIROS_REGULARES = ["Irmão Teste 2"]; // no site real: lista do Relatório de Serviço
-let SENHA_PUB = "111111";    // uma senha de 6 números para todos os publicadores
-let PIN_ANCIAOS = "123456";  // um PIN para todos os anciãos
+/* ===== Listas: vêm do Firebase depois que a pessoa entra ===== */
+const PUBLICADORES = [];
+const PIONEIROS_REGULARES = []; // no site real: lista do Relatório de Serviço
+let SENHA_PUB = null;     // uma senha de 6 números para todos os publicadores
+let PIN_ANCIAOS = null;   // um PIN para todos os anciãos
 let PIN_ASSIST = "444444";   // senha de 6 dígitos dos indicadores (aba Assistência)
 let asiLiberado=false;
 let PIN_FORA = "666666";     // senha de 6 dígitos da aba Discursos Fora
@@ -334,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219l';
+const VERSAO='20261219m';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -342,7 +340,7 @@ const URL_TERRITORIO_ADMIN = "territorio/admin.html"; // anciãos
 
 // Data de nascimento de cada um, como está no S-21 (no site real vem do S-21, conferida no servidor)
 // 2ª senha: código de 8 números de cada publicador, criado automaticamente (no site real: Firebase, ligado ao S-21)
-const CODIGOS={"Irmão Teste 1":"48213907","Irmão Teste 2":"73150268","Irmã Teste 3":"26594183"};
+const CODIGOS={};
 function novoCodigo(){let c;do{c=String(Math.floor(10000000+Math.random()*90000000))}while(Object.values(CODIGOS).includes(c));return c}
 /* Superintendente de circuito (titular e substituto): nome + número pessoal; trocar o nome cria número novo */
 const SUPERS={titular:{nome:'',rot:'Superintendente de Circuito'},subst:{nome:'',rot:'Superintendente Substituto'}};
@@ -366,6 +364,8 @@ function quadroSupers(){return '';/* tirado: os documentos vão ao superintenden
 function acrescentaPublicador(nome){nome=nome.trim().replace(/\s+/g,' ');if(!nome||acheID(nome))return false;PUBLICADORES.push(nome);CODIGOS[nome]=novoCodigo();nvSync();return true}
 const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 function acheID(t){return PUBLICADORES.find(n=>semAcento(n)===semAcento(t))}
+function nomeDig(){const t=(document.getElementById('nome').value||'').trim().replace(/\s+/g,' ');return acheID(t)||t||null} // o nome que a pessoa digitou
+const estaBloq=n=>!!n&&idsBloq().some(x=>semAcento(x)===semAcento(n));
 /* ===================== NUVEM (Firebase projeto-nagoya) =====================
    Cada irmão tem uma conta própria. E-mail e senha da conta saem do ID + número pessoal (ninguém digita e-mail).
    portal/pessoas  (só anciãos)  · portal/uids/{uid} (a própria pessoa e anciãos) · portal/senhas (hash, membros)
@@ -681,7 +681,7 @@ function mostraTrava(on,agora){const L=document.getElementById('login');L.classL
   document.getElementById('travado').style.display=on?'':'none';document.getElementById('erroLogin').textContent='';
   L.querySelectorAll('input').forEach(i=>i.disabled=false);document.getElementById('btnEntrar').disabled=false}
 // ao digitar de novo, o aviso some (o aparelho não fica travado: só o nome bloqueado)
-document.addEventListener('input',ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#login')&&ev.target.id!=='pinDesb'){const t=document.getElementById('travado');if(t&&t.style.display!=='none')mostraTrava(false)}});
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.closest&&ev.target.closest('#login')&&!ev.target.closest('#desbBox')){const t=document.getElementById('travado');if(t&&t.style.display!=='none')mostraTrava(false)}});
 /* ===== 3 links: index.html = publicadores · servos.html = servos ministeriais · anciaos.html = anciãos ===== */
 const MODO=/servos\.html$/i.test(location.pathname)?'servo':/anciaos\.html$/i.test(location.pathname)?'anciao':'pub';
 function preparaLogin(){
@@ -701,7 +701,7 @@ function preparaLogin(){
   if(MODO==='anciao'&&!NV.dono){const t=document.getElementById('linkResp')||(()=>{const a=document.createElement('a');a.id='linkResp';a.href='#';a.textContent='🔑 Sou o responsável (entrar com e-mail)';a.style.cssText='display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--sub)';a.onclick=ev=>{ev.preventDefault();loginResp()};document.getElementById('btnEntrar').parentNode.appendChild(a);return a})();t.style.display=''}else{const t=document.getElementById('linkResp');if(t)t.style.display='none'}
 }
 async function entrar(){
-  {const nb=acheID(document.getElementById('nome').value);if(nb&&idsBloq().includes(nb))return mostraTrava(true)}
+  {const nb=nomeDig();if(estaBloq(nb))return mostraTrava(true)}
   if(MODO!=='pub')return entrarPapel();
   {const nome=document.getElementById('nome').value.trim(),s=document.getElementById('senha').value,d=document.getElementById('nasc').value.replace(/\D/g,''),e=document.getElementById('erroLogin');
    const u=await nvEntra(nome,d);
@@ -712,10 +712,10 @@ async function entrar(){
        document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);return}
      try{await NV.auth.signOut()}catch(x){}}}
   // Toda vez: ID (nome) + senha geral de 6 números + 2ª senha = código de 8 números da pessoa
-  const n=acheID(document.getElementById('nome').value),s=document.getElementById('senha').value,
+  const n=nomeDig(),s=document.getElementById('senha').value,
         d=document.getElementById('nasc').value.replace(/\D/g,''),e=document.getElementById('erroLogin');
-  if(n&&idsBloq().includes(n))return mostraTrava(true);
-  if(!n||SENHA_PUB!==s||d!==CODIGOS[n]){
+  if(estaBloq(n))return mostraTrava(true);
+  if(NV.ok||!n||!SENHA_PUB||SENHA_PUB!==s||d!==CODIGOS[n]){   // a conta não entrou na nuvem = erro
     const ke='errosLogin_'+(n||'?'),t=(+ls(ke)||0)+1;ls(ke,String(t));   // erros contados por nome
     if(t>=MAX_ERROS){registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls(ke,null);return mostraTrava(true,true)}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
@@ -725,19 +725,21 @@ async function entrar(){
   document.getElementById('quem').textContent='👤 '+n;mostra('site');abrirAba('territorios',false);
 }
 let toques=0;function toqueTrava(){if(++toques>=3){toques=0;desbloqAparelho()}} // 3 toques na mensagem: escondido, só os anciãos sabem
-function desbloqAparelho(){document.getElementById('desbBox').innerHTML=`<div style="margin-top:10px;font-weight:400;font-size:14px">PIN dos anciãos:<input id="pinDesb" type="password" inputmode="numeric" maxlength="6" style="margin-top:6px;text-align:center;pointer-events:auto;opacity:1">
+function desbloqAparelho(){const st='margin-top:6px;text-align:center;pointer-events:auto;opacity:1';document.getElementById('desbBox').innerHTML=`<div style="margin-top:10px;font-weight:400;font-size:14px">Só um ancião desbloqueia aqui:
+  <input id="desbNome" placeholder="ID do ancião" autocomplete="off" style="${st}"><input id="desbNum" type="password" inputmode="numeric" maxlength="8" placeholder="Número pessoal do ancião" style="${st}"><input id="pinDesb" type="password" inputmode="numeric" maxlength="6" placeholder="Senha dos anciãos" style="${st}">
   <button class="btn" style="margin-top:8px;width:100%;pointer-events:auto;opacity:1" onclick="confDesb()">Desbloquear</button><div id="erroDesb" style="color:#fca5a5;margin-top:6px"></div></div>`;
-  const i=document.getElementById('pinDesb');i.disabled=false;i.focus()}
-function confDesb(){if(document.getElementById('pinDesb').value!==PIN_ANCIAOS){document.getElementById('erroDesb').textContent='PIN incorreto.';return}
-  ls('aparelhoBloq',null);ls('errosLogin',null);document.getElementById('desbBox').innerHTML='';mostraTrava(false);
-  document.getElementById('erroLogin').textContent='Aparelho desbloqueado. Se o ID também estiver bloqueado, desbloqueie em Anciãos → Senhas.'}
-// Protótipo: limpa bloqueios antigos de teste uma vez (versão 2)
-if(ls('resetTeste')!=='4'){['aparelhoBloq','errosLogin','idsBloqueados'].forEach(k=>ls(k,null));ls('resetTeste','4')}
+  document.getElementById('desbNome').focus()}
+async function confDesb(){const er=document.getElementById('erroDesb'),nm=document.getElementById('desbNome').value.trim(),nu=document.getElementById('desbNum').value.replace(/\D/g,''),pin=document.getElementById('pinDesb').value;
+  er.textContent='Conferindo…';const u=await nvEntra(nm,nu),eu=u?await nvMeu(u):null;
+  const ok=eu&&eu.papel==='anciao'&&!eu.negado&&await nvSenhaOk('anciao',pin,PIN_ANCIAOS);
+  if(u)try{await NV.auth.signOut()}catch(x){}
+  if(!ok){er.textContent='Dados do ancião incorretos.';return}
+  ['aparelhoBloq','errosLogin','idsBloqueados'].forEach(k=>ls(k,null));Object.keys(localStorage).filter(k=>k.startsWith('errosLogin_')).forEach(k=>ls(k,null));
+  document.getElementById('desbBox').innerHTML='';mostraTrava(false);
+  document.getElementById('erroLogin').textContent='✔ Desbloqueado neste aparelho. A pessoa já pode entrar.'}
+if(ls('resetTeste')!=='5'){['aparelhoBloq','errosLogin','idsBloqueados','logBloq'].forEach(k=>ls(k,null));Object.keys(localStorage).filter(k=>k.startsWith('errosLogin_')).forEach(k=>ls(k,null));ls('resetTeste','5')} // limpa os bloqueios dos testes, uma vez
 ls('aparelhoBloq',null);   // o aparelho não fica mais travado: só o nome da pessoa
 document.getElementById('nasc').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
-// SÓ NO PROTÓTIPO: entra como Irmão Teste 1 e já libera Anciãos, Assistência e Discursos Fora. Sai antes do site real.
-function entrarTeste(){ls('aparelhoBloq',null);ls('errosLogin',null);mostraTrava(false);ancLiberado=MODO!=='pub';papel=MODO==='pub'?null:MODO;asiLiberado=true;foraLiberado=true;
-  document.getElementById('quem').textContent='👤 Irmão Teste 1';mostra('site');abrirAba(MODO==='pub'?'territorios':'ancioes',false)}
 async function entrarPapel(){
   const salvo=ls('adm_'+MODO),e=document.getElementById('erroLogin');
   if(NV.ok){const s=document.getElementById('senha').value,d=document.getElementById('nasc').value.replace(/\D/g,'');
@@ -750,10 +752,10 @@ async function entrarPapel(){
       document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes');return}
     if(u&&eu&&!papelServe(eu.papel,MODO)){await NV.auth.signOut();ls('adm_'+MODO,null);e.textContent='Este link não é para a sua função. Use o link que os anciãos passaram para você.';return}
     if(u&&!salvo){try{await NV.auth.signOut()}catch(x){}}}
-  const n=salvo||acheID(document.getElementById('nome').value),s=document.getElementById('senha').value;
+  const n=salvo||nomeDig(),s=document.getElementById('senha').value;
   const d=document.getElementById('nasc').value.replace(/\D/g,'');
-  if(n&&idsBloq().includes(n))return mostraTrava(true);
-  const ok=n&&s===(MODO==='anciao'?PIN_ANCIAOS:PIN_SERVOS)&&(salvo||d===CODIGOS[n]);
+  if(estaBloq(n))return mostraTrava(true);
+  const ok=!NV.ok&&n&&s&&s===(MODO==='anciao'?PIN_ANCIAOS:PIN_SERVOS)&&(salvo||d===CODIGOS[n]);
   if(!ok){const ke='errosLogin_'+(n||'?'),t=(+ls(ke)||0)+1;ls(ke,String(t));   // erros contados por nome
     if(t>=MAX_ERROS){registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls(ke,null);return mostraTrava(true,true)}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
@@ -801,7 +803,7 @@ const ABAS={
   limpeza:()=>telaLimpezaPub(),
 };
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
-let PIN_SERVOS="333333"; // senha de 6 números dos servos ministeriais
+let PIN_SERVOS=null; // senha de 6 números dos servos ministeriais
 const NOME_PAPEL={anciao:'Ancião',servo:'Servo ministerial'};
 const SUBS_SERVO=['terrserv','indprog','limpprog','assist','fora','contas']; // Discursos Fora: servos e anciãos (cada um coloca o seu)
 function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
@@ -836,8 +838,7 @@ document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>{abrirAba(b.d
 
 /* ===== Anciãos (PIN de 6 dígitos) ===== */
 function telaPin(){return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Anciãos</h2><p>Digite a senha de 6 dígitos.</p>
-  <div class="pin">${'<input maxlength="1" inputmode="numeric">'.repeat(6)}</div><div class="erro" id="erroPin"></div>
-  <div class="dica">Protótipo: PIN <b>123456</b></div></div>`}
+  <div class="pin">${'<input maxlength="1" inputmode="numeric">'.repeat(6)}</div><div class="erro" id="erroPin"></div></div>`}
 function iniciaPin(){
   const cs=[...document.querySelectorAll('.pin input')];cs[0].focus();
   cs.forEach((c,i)=>{
@@ -1806,8 +1807,7 @@ function telaAssistencia(){
   if(!asiLiberado)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Assistência</h2>
     <p>Só para os indicadores. Digite a senha de 6 dígitos.</p>
     <input id="pinAsi" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" style="text-align:center;font-size:22px;letter-spacing:8px" onkeydown="if(event.key==='Enter')entraAsi()">
-    <div class="erro" id="erroPinAsi"></div><button class="btn" style="width:100%" onclick="entraAsi()">Entrar</button>
-    <div class="dica">Protótipo: senha dos indicadores <b>444444</b></div></div>`;
+    <div class="erro" id="erroPinAsi"></div><button class="btn" style="width:100%" onclick="entraAsi()">Entrar</button></div>`;
   if(!asi.data)asi.data=iso(new Date());if(asi.semana===null)asi.semana=semanaDoMes(asi.data);
   const hoje=new Date(),ant=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
   const [a,m]=asi.data.split('-');
@@ -1899,14 +1899,13 @@ function trocaTema(){const t=document.body.classList.contains('claro')?'futurist
 aplicaTema((()=>{try{return localStorage.getItem('tema')}catch(e){return null}})()||'futurista');
 
 /* ===== Discursos Fora (oradores aprovados colocam o discurso em outra congregação) ===== */
-const ORADORES=['Irmão Teste 1','Irmão Teste 2']; // no site real: nomes aprovados pelo corpo de anciãos
+const ORADORES=[]; // no site real: nomes aprovados pelo corpo de anciãos
 const FORA=[]; // no site real: Firebase, junto com a programação do Coordenador de Discurso Público
 function telaFora(){
   if(!foraLiberado)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Discursos Fora</h2>
     <p>Para os oradores que fazem discurso em outra congregação. Digite a senha de 6 dígitos.</p>
     <input id="pinFora" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" style="text-align:center;font-size:22px;letter-spacing:8px" onkeydown="if(event.key==='Enter')entraFora()">
-    <div class="erro" id="erroFora"></div><button class="btn" style="width:100%" onclick="entraFora()">Entrar</button>
-    <div class="dica">Protótipo: senha <b>666666</b></div></div>`;
+    <div class="erro" id="erroFora"></div><button class="btn" style="width:100%" onclick="entraFora()">Entrar</button></div>`;
   const lista=[...FORA].sort((a,b)=>a.data.localeCompare(b.data));
   return `<div class="cartao"><h3>🎤 Colocar meu discurso em outra congregação</h3>
    <span class="rotulo">Orador</span><select id="fOr"><option value="">Escolha seu nome…</option>${ORADORES.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
@@ -2013,8 +2012,7 @@ function telaAdmin(){
     <button class="btn" style="width:100%" onclick="entraAdmin()">Entrar</button>
     <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px">
      <a href="#" style="color:var(--sub)" onclick="escolhaAdm=null;abrirAba('ancioes');return false">‹ Voltar</a>
-     ${id?`<a href="#" style="color:var(--sub)" onclick="ls('adm_${pp}',null);abrirAba('ancioes');return false">Não é ${esc(id)}?</a>`:''}</div>
-    <div class="dica">Protótipo: senha dos anciãos <b>123456</b> · senha dos servos <b>333333</b></div></div>`;
+     ${id?`<a href="#" style="color:var(--sub)" onclick="ls('adm_${pp}',null);abrirAba('ancioes');return false">Não é ${esc(id)}?</a>`:''}</div></div>`;
 }
 function entraAdmin(){
   const pp=escolhaAdm,salvo=idDoAparelho(pp),e=document.getElementById('erroAdm');
