@@ -879,7 +879,7 @@ function telaAnciaos(){
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora')return frameDisc('discurso-fora.html','Discursos Fora — cada orador coloca o discurso quando é convidado (aparece no quadro do Discurso Público)');
   if(ancSub==='corpo'){const bt=(k,t)=>`<button class="btn ${corpoVista===k?'':'cinza'}" style="flex:1;min-width:200px" onclick="corpoVista='${k}';abrirAba('ancioes')">${t}</button>`;
-    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião (só anciãos)')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}</div>`+
+    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}</div>`+
       (corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
