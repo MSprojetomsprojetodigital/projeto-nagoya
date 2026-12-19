@@ -1888,6 +1888,13 @@ function vmSemanaHtml(s){
   return `<div class="vm-semana${atual ? " atual" : ""}">${s.visita ? `<p class="vm-visita">${VM_VISITA_TITULO}</p>` : ""}<h3>${esc(String(s.data || "").toUpperCase())} | ${esc(s.leitura)}${s.obs ? `<span class="obs">${esc(s.obs)}</span>` : ""}</h3>`
     + (!vmTemNomes(s) ? `</div>` : `<table class="vm-tab"><colgroup><col style="width:.45rem"><col style="width:3.4rem"><col><col style="width:24%"><col style="width:24%"></colgroup><tbody>${linhas}</tbody></table></div>`);
 }
+// Rótulo na lista de semanas: sem nada se já tem nomes; a observação (ex.: Assembleia de Circuito) se houver; senão "(sem nomes)"
+function vmRotuloSemana(s){
+  const d = S.vmDes[s.id];
+  if (d && d.presidente) return "";
+  const obs = String((d && d.observacao) || "").trim();
+  return obs ? ` (${esc(obs)})` : " (sem nomes)";
+}
 // Só entram no quadro as semanas que já têm nomes (ou uma observação, como Assembleia de Circuito)
 const vmTemNomes = s => (s.linhas || []).some(l => [l.nome, l.estudante].some(n => { n = String(n || "").trim(); return n && !n.startsWith("("); }));
 function vmLista(){
@@ -2377,7 +2384,7 @@ function vmPreencherImpressao(){
   const de = $("#vm-imp-de"), ate = $("#vm-imp-ate");
   if (!S.vmAp.length){ de.innerHTML = ate.innerHTML = ""; $("#vm-imp-btn").disabled = true; return; }
   $("#vm-imp-btn").disabled = false;
-  const ops = S.vmAp.map((s, i) => `<option value="${i}">${esc(s.data)}${S.vmDes[s.id] && S.vmDes[s.id].presidente ? "" : " (sem nomes)"}</option>`).join("");
+  const ops = S.vmAp.map((s, i) => `<option value="${i}">${esc(s.data)}${vmRotuloSemana(s)}</option>`).join("");
   const vDe = de.value, vAte = ate.value;
   de.innerHTML = ops; ate.innerHTML = ops;
   const ini = Math.max(0, S.vmAp.findIndex(s => s.id >= segundaDaSemana(hoje())));
@@ -2395,7 +2402,7 @@ function renderVmPrep(){
   const sem = vmSemanaAtual();
   if (!S.vmEd || S.vmEdId !== sem.id){ S.vmEd = vmClone(S.vmDes[sem.id]); S.vmEdId = sem.id; S.vmSujo = false; }
   S.vmCont = vmContagem();
-  $("#vm-sel-semana").innerHTML = S.vmAp.map((s, i) => `<option value="${i}"${i === S.vmIdx ? " selected" : ""}>${esc(s.data)} | ${esc(s.leitura)}${S.vmDes[s.id] && S.vmDes[s.id].presidente ? "" : " (sem nomes)"}</option>`).join("");
+  $("#vm-sel-semana").innerHTML = S.vmAp.map((s, i) => `<option value="${i}"${i === S.vmIdx ? " selected" : ""}>${esc(s.data)} | ${esc(s.leitura)}${vmRotuloSemana(s)}</option>`).join("");
   const d = S.vmEd, semB = vmAplicarSemana(sem, d);
   const L = vmMontarLinhas(sem, d, S.vmAj);
   const porNum = {}; semB.partes.forEach(p => porNum[p.num] = p);
