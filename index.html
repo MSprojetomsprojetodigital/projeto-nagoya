@@ -276,7 +276,7 @@ body.claro .tema-btn{background:#e4f0fd}
     <label id="lblNasc">Número pessoal</label>
     <input id="nasc" type="password" inputmode="numeric" maxlength="8" placeholder="Número pessoal (8 números)">
     <div class="erro" id="erroLogin"></div>
-    <div id="travado" style="display:none" class="travado"><span id="travadoTxt" onclick="toqueTrava()">🔒 Acesso bloqueado.<br>Entre em contato com o secretário.</span><div id="desbBox"></div></div>
+    <div id="travado" style="display:none" class="travado"><span id="travadoTxt">🔒 Acesso bloqueado.<br>Entre em contato com o secretário.</span><div id="desbBox"></div></div>
     <button class="btn" id="btnEntrar" style="width:100%" onclick="entrar()">Entrar</button>
   </div>
 </section>
@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219m';
+const VERSAO='20261219n';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -411,6 +411,7 @@ function nvAtivaAnc(){if(!NV.ok||NV.on)return;NV.on=true;
     if(!NV.espelhado){NV.espelhado=true;nvEspelho();nvVigiaS21()}
     if(document.getElementById('site').classList.contains('ativa')&&ancSub==='login'&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))abrirAba('ancioes');
     nvCriaContas()});
+  nvRef('bloqLogin').on('value',s=>{BLQ=s.val()||{};if(document.getElementById('site').classList.contains('ativa')&&abaAtual==='ancioes')abrirAba('ancioes')});
   nvRef('supers').on('value',s=>{const v=s.val()||{};SUPERS.titular.nome=v.titular||'';SUPERS.subst.nome=v.subst||''});
   nvRef('privado').once('value').then(s=>{const v=s.val();
     if(!v)return nvSalvaSenhas();   // primeira vez: guarda as senhas atuais na nuvem
@@ -671,8 +672,15 @@ function abrirLogin(){mostra('login');preparaLogin();const f=document.getElement
 /* ===== Bloqueio após 3 erros ===== */
 const MAX_ERROS=3;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
-function idsBloq(){if(NV.on)return Object.values(NVP).filter(p=>p.bloqueado).map(p=>p.nome);try{return JSON.parse(ls('idsBloqueados')||'[]')}catch(e){return[]}} // no site real: no Firebase (vale em qualquer aparelho)
-function salvaBloq(a){if(NV.on){Object.values(NVP).forEach(p=>p.bloqueado=a.includes(p.nome)||null);return nvSync()}ls('idsBloqueados',JSON.stringify(a))}
+let BLQ={}; // portal/bloqLogin: quem errou a senha 3 vezes (fica na nuvem, vale em todos os aparelhos)
+function idsBloq(){if(NV.on)return Object.values(BLQ).map(x=>x.nome);try{return JSON.parse(ls('idsBloqueados')||'[]')}catch(e){return[]}} // no site real: no Firebase (vale em qualquer aparelho)
+function salvaBloq(a){if(NV.on){for(const k in BLQ)if(!a.includes(BLQ[k].nome))nvRef('bloqLogin/'+k).remove().catch(()=>{});return}ls('idsBloqueados',JSON.stringify(a))}
+// 3º erro: guarda o bloqueio na nuvem (qualquer pessoa pode criar, só os anciãos apagam)
+function bloqueiaNome(n){if(!n)return;if(NV.ok){NV.db.ref('portal/bloqLogin/'+pidDe(n)).set({nome:n,quando:Date.now()}).catch(()=>{const a=idsBloq();if(!a.includes(n)){a.push(n);ls('idsBloqueados',JSON.stringify(a))}});return}
+  const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}
+// confere na nuvem se o nome digitado está bloqueado
+async function bloqNuvem(n){if(!n)return false;if(estaBloq(n))return true;if(!NV.ok)return false;
+  try{return (await NV.db.ref('portal/bloqLogin/'+pidDe(n)).once('value')).exists()}catch(e){return false}}
 function negados(){if(NV.on)return Object.values(NVP).filter(p=>p.negado).map(p=>p.nome);try{return JSON.parse(ls('idsNegados')||'[]')}catch(e){return[]}} // bloqueio feito pelos anciãos (no site real: Firebase)
 function salvaNeg(a){if(NV.on){Object.values(NVP).forEach(p=>p.negado=a.includes(p.nome)||null);return nvSync()}ls('idsNegados',JSON.stringify(a))}
 // agora=true: acabou de errar pela 3ª vez → "Acesso bloqueado…"; já estava bloqueado → "Aplicativo indisponível"
@@ -701,7 +709,7 @@ function preparaLogin(){
   if(MODO==='anciao'&&!NV.dono){const t=document.getElementById('linkResp')||(()=>{const a=document.createElement('a');a.id='linkResp';a.href='#';a.textContent='🔑 Sou o responsável (entrar com e-mail)';a.style.cssText='display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--sub)';a.onclick=ev=>{ev.preventDefault();loginResp()};document.getElementById('btnEntrar').parentNode.appendChild(a);return a})();t.style.display=''}else{const t=document.getElementById('linkResp');if(t)t.style.display='none'}
 }
 async function entrar(){
-  {const nb=nomeDig();if(estaBloq(nb))return mostraTrava(true)}
+  {const nb=nomeDig();if(await bloqNuvem(nb))return mostraTrava(true)}
   if(MODO!=='pub')return entrarPapel();
   {const nome=document.getElementById('nome').value.trim(),s=document.getElementById('senha').value,d=document.getElementById('nasc').value.replace(/\D/g,''),e=document.getElementById('erroLogin');
    const u=await nvEntra(nome,d);
@@ -717,26 +725,13 @@ async function entrar(){
   if(estaBloq(n))return mostraTrava(true);
   if(NV.ok||!n||!SENHA_PUB||SENHA_PUB!==s||d!==CODIGOS[n]){   // a conta não entrou na nuvem = erro
     const ke='errosLogin_'+(n||'?'),t=(+ls(ke)||0)+1;ls(ke,String(t));   // erros contados por nome
-    if(t>=MAX_ERROS){registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls(ke,null);return mostraTrava(true,true)}
+    if(t>=MAX_ERROS){if(!NV.ok)registraBloq(n);bloqueiaNome(n);ls(ke,null);return mostraTrava(true,true)}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
   ls('errosLogin',null);
   if(negados().includes(n)){e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';document.getElementById('senha').value='';document.getElementById('nasc').value='';return}
   e.textContent='';document.getElementById('senha').value='';document.getElementById('nasc').value='';
   document.getElementById('quem').textContent='👤 '+n;mostra('site');abrirAba('territorios',false);
 }
-let toques=0;function toqueTrava(){if(++toques>=3){toques=0;desbloqAparelho()}} // 3 toques na mensagem: escondido, só os anciãos sabem
-function desbloqAparelho(){const st='margin-top:6px;text-align:center;pointer-events:auto;opacity:1';document.getElementById('desbBox').innerHTML=`<div style="margin-top:10px;font-weight:400;font-size:14px">Só um ancião desbloqueia aqui:
-  <input id="desbNome" placeholder="ID do ancião" autocomplete="off" style="${st}"><input id="desbNum" type="password" inputmode="numeric" maxlength="8" placeholder="Número pessoal do ancião" style="${st}"><input id="pinDesb" type="password" inputmode="numeric" maxlength="6" placeholder="Senha dos anciãos" style="${st}">
-  <button class="btn" style="margin-top:8px;width:100%;pointer-events:auto;opacity:1" onclick="confDesb()">Desbloquear</button><div id="erroDesb" style="color:#fca5a5;margin-top:6px"></div></div>`;
-  document.getElementById('desbNome').focus()}
-async function confDesb(){const er=document.getElementById('erroDesb'),nm=document.getElementById('desbNome').value.trim(),nu=document.getElementById('desbNum').value.replace(/\D/g,''),pin=document.getElementById('pinDesb').value;
-  er.textContent='Conferindo…';const u=await nvEntra(nm,nu),eu=u?await nvMeu(u):null;
-  const ok=eu&&eu.papel==='anciao'&&!eu.negado&&await nvSenhaOk('anciao',pin,PIN_ANCIAOS);
-  if(u)try{await NV.auth.signOut()}catch(x){}
-  if(!ok){er.textContent='Dados do ancião incorretos.';return}
-  ['aparelhoBloq','errosLogin','idsBloqueados'].forEach(k=>ls(k,null));Object.keys(localStorage).filter(k=>k.startsWith('errosLogin_')).forEach(k=>ls(k,null));
-  document.getElementById('desbBox').innerHTML='';mostraTrava(false);
-  document.getElementById('erroLogin').textContent='✔ Desbloqueado neste aparelho. A pessoa já pode entrar.'}
 if(ls('resetTeste')!=='5'){['aparelhoBloq','errosLogin','idsBloqueados','logBloq'].forEach(k=>ls(k,null));Object.keys(localStorage).filter(k=>k.startsWith('errosLogin_')).forEach(k=>ls(k,null));ls('resetTeste','5')} // limpa os bloqueios dos testes, uma vez
 ls('aparelhoBloq',null);   // o aparelho não fica mais travado: só o nome da pessoa
 document.getElementById('nasc').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
@@ -757,7 +752,7 @@ async function entrarPapel(){
   if(estaBloq(n))return mostraTrava(true);
   const ok=!NV.ok&&n&&s&&s===(MODO==='anciao'?PIN_ANCIAOS:PIN_SERVOS)&&(salvo||d===CODIGOS[n]);
   if(!ok){const ke='errosLogin_'+(n||'?'),t=(+ls(ke)||0)+1;ls(ke,String(t));   // erros contados por nome
-    if(t>=MAX_ERROS){registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls(ke,null);return mostraTrava(true,true)}
+    if(t>=MAX_ERROS){if(!NV.ok)registraBloq(n);bloqueiaNome(n);ls(ke,null);return mostraTrava(true,true)}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
   if(negados().includes(n)){e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
   ls('errosLogin',null);ls('adm_'+MODO,n);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
@@ -1559,10 +1554,10 @@ function terrLimitado(f){if(!(MODO==='pub'&&(NV.eu?NV.eu.bloqTerr:terrBloq().inc
       w.sv=function(v){return sv0(['vi','vm','vt'].includes(v)?'vp':v)};w.openT=function(){};try{w.sv('vp')}catch(e){}clearInterval(t)}
     if(n>120)clearInterval(t)},250)}
 function liberaNeg(n){salvaNeg(negados().filter(x=>x!==n));abrirAba('ancioes');msg('msgNovo',`✔ Acesso de ${n} liberado.`,1)}
-function desbloqID(n){salvaBloq(idsBloq().filter(x=>x!==n));ls('logBloq',JSON.stringify(logBloq().filter(x=>x.id!==n)));ls('errosLogin_'+n,null);abrirAba('ancioes')} // desbloqueou: o aviso dessa pessoa é apagado
+function desbloqID(n){if(NV.on){for(const k in BLQ)if(BLQ[k].nome===n)nvRef('bloqLogin/'+k).remove().catch(e=>alert('⚠️ Não foi possível desbloquear ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.'))}else salvaBloq(idsBloq().filter(x=>x!==n));ls('logBloq',JSON.stringify(logBloq().filter(x=>x.id!==n)));ls('errosLogin_'+n,null);abrirAba('ancioes')} // desbloqueou: o aviso dessa pessoa é apagado
 function logBloq(){try{return JSON.parse(ls('logBloq')||'[]')}catch(e){return[]}} // no site real: Firebase
 function registraBloq(n){const l=logBloq();l.unshift({id:n||null,quando:new Date().toISOString(),visto:false});ls('logBloq',JSON.stringify(l.slice(0,50)))}
-function avisosNovos(){return logBloq().filter(x=>!x.visto).length}
+function avisosNovos(){if(NV.on)return 0;return logBloq().filter(x=>!x.visto).length}
 function marcaVistos(){ls('logBloq',JSON.stringify(logBloq().map(x=>({...x,visto:true}))));abrirAba('ancioes')}
 function fmtQuando(iso){const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 let verCartoes=false;let selCart=null; // null = todos; Set = só os escolhidos
@@ -1609,9 +1604,10 @@ function telaCartoes(){const lista=[...PUBLICADORES].sort((a,b)=>a.localeCompare
 function telaAcessos(){
   if(verCartoes)return telaCartoes();
   const bl=idsBloq(),log=logBloq(),novos=log.filter(x=>!x.visto);
-  const lnBl=bl.map(n=>{const u=log.find(x=>x.id===n);return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)">🔒 <b>${esc(n)}</b> <span style="opacity:.8;font-size:13px">bloqueado${u?' em '+fmtQuando(u.quando):''}</span> <button class="btn mini" onclick="desbloqID('${esc(n)}')">Desbloquear</button></div>`}).join('');
+  const quandoDe=n=>{const b=Object.values(BLQ).find(x=>x.nome===n);return b?new Date(b.quando).toISOString():null};
+  const lnBl=bl.map(n=>{const u=NV.on?(quandoDe(n)?{quando:quandoDe(n)}:null):log.find(x=>x.id===n),fora=NV.on&&!PUBLICADORES.includes(n);return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)">🔒 <b>${esc(n)}</b> <span style="opacity:.8;font-size:13px">${fora?'(nome que não está na lista) errou 3 vezes':'bloqueado'}${u?' em '+fmtQuando(u.quando):''}</span> <button class="btn mini" onclick="desbloqID('${esc(n)}')">${fora?'Apagar aviso':'Desbloquear'}</button></div>`}).join('');
   const lnNovos=novos.filter(x=>!x.id).map(x=>`<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.12)">🔴 ${fmtQuando(x.quando)} — <i>alguém errou com um nome que não está na lista</i></div>`).join('');
-  return `${bl.length||novos.length?`<div class="alerta-sec">⚠️ <b>Atenção, anciãos:</b> ${bl.length?`${bl.length} ${bl.length===1?'nome está':'nomes estão'} com o acesso bloqueado:`:`${novos.length} ${novos.length===1?'bloqueio novo':'bloqueios novos'} por erro de senha:`}
+  return `${bl.length||novos.length?`<div class="alerta-sec">⚠️ <b>Atenção, anciãos:</b> ${bl.length?`${bl.length} ${bl.length===1?'bloqueio':'bloqueios'} por erro de senha:`:`${novos.length} ${novos.length===1?'bloqueio novo':'bloqueios novos'} por erro de senha:`}
    <div style="margin-top:8px">${lnBl}${lnNovos}</div>
    ${novos.length?`<button class="btn cinza mini" style="margin-top:8px" onclick="marcaVistos()">Marcar avisos como vistos</button>`:''}</div>`:''}
   ${quadroSupers()}
@@ -1641,10 +1637,10 @@ function telaAcessos(){
     <div class="erro" id="msgNovo"></div>
     <p style="font-size:12px;color:var(--sub);margin-top:4px">No site real, quem for acrescentado no S-21 entra aqui sozinho, já com a 2ª senha criada.</p>
    </div></div>
-  <div class="cartao"><h3>🔔 Avisos de bloqueio</h3>
+  ${NV.on?'':`<div class="cartao"><h3>🔔 Avisos de bloqueio</h3>
    ${log.length?log.map(x=>`<div style="padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;${x.visto?'opacity:.6':''}">${x.visto?'':'🔴 '}${fmtQuando(x.quando)} — ${x.id?esc(x.id):'<i>ID não encontrado</i> (alguém tentou com um nome que não está na lista)'}</div>`).join('')
      +(novos.length?`<button class="btn cinza" style="margin-top:10px" onclick="marcaVistos()">Marcar avisos como vistos</button>`:'')
-    :'<p class="vazio">Nenhum bloqueio até agora.</p>'}</div>`;
+    :'<p class="vazio">Nenhum bloqueio até agora.</p>'}</div>`}`;
 }
 function okMestre(campo,saida){if(!CHAVE_MESTRE){msg(saida,'A chave mestre ainda não foi criada (na aba Senhas).');return false}
   if(v(campo)!==CHAVE_MESTRE){msg(saida,'Chave mestre incorreta. Nada foi trocado.');return false}return true}
@@ -2021,7 +2017,7 @@ function entraAdmin(){
   if(n&&idsBloq().includes(n)){e.textContent='Aplicativo indisponível.';return}
   if(!n||!senhaOk||!numOk){
     const t=(+ls('errosAdm')||0)+1;ls('errosAdm',String(t));
-    if(t>=MAX_ERROS){ls('errosAdm',null);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}registraBloq(n);sair();mostraTrava(true,true);return}
+    if(t>=MAX_ERROS){ls('errosAdm',null);bloqueiaNome(n);sair();mostraTrava(true,true);return}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
   ls('errosAdm',null);ls('adm_'+pp,n);papel=pp;ancLiberado=true;ancSub=subsDoPapel()[0];escolhaAdm=null;abrirAba('ancioes');
 }
