@@ -862,7 +862,9 @@ th[style*="var(--gold)"],th[style*="background:var(--blue)"]{background:rgba(56,
   function caminhosDoPapel() {
     if (!adminNuvem) return ['membros', 's3', 'config'];
     var c = ['membros', 'relatorios', 's3', 's88', 'config', 's21', 'inativos', 'contatos', 'remocoes', 'visitas61'];
-    c.push(ehDono() ? 'acesso' : 'acesso/chave'); // ajudantes so leem a chave (embaralhada)
+    var noPortal = /[?&]portal=1/.test(location.search) && window.parent !== window;
+    if (ehDono()) c.push('acesso');
+    else if (!noPortal) c.push('acesso/chave'); // ajudantes so leem a chave (embaralhada); no portal quem confirma e a chave mestre
     return c;
   }
 
