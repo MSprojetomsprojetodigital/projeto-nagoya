@@ -2321,10 +2321,13 @@ function renderContatos(box) {
     '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="ctAdd" style="' + BTN_ESC + '">+ Adicionar</button>' +
     '<button id="ctPrint" style="' + BTN_ESC + ';background:var(--sage)">🖨️ Imprimir lista</button></div>' +
-    '<span id="listaSalvoInd" style="font-size:12px;font-weight:600;color:var(--sage)">Os dados são salvos automaticamente</span></div>';
+    '<span id="listaSalvoInd" style="font-size:12px;font-weight:600;color:var(--sage)">Os dados são salvos automaticamente</span></div>' +
+    '<div style="position:relative;margin-bottom:10px"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none">🔍</span>' +
+    '<input id="ctBusca" type="search" placeholder="Procurar (nome, telefone, endereço...)" aria-label="Procurar contato" value="' + esc(window._ctBusca || '') + '" style="' + EST_IN + ';width:100%;box-sizing:border-box;padding-left:38px"></div>' +
+    '<div id="ctNada" style="display:none;color:#aaa;font-size:13px;text-align:center;padding:14px">Nenhum contato encontrado.</div>';
   if (!lista.length) html += '<div style="color:#aaa;font-size:13px;text-align:center;padding:14px">Nenhum contato.</div>';
   lista.forEach(function(it) {
-    html += '<div class="card" style="padding:12px 14px;margin-bottom:10px">' +
+    html += '<div class="card ct-card" style="padding:12px 14px;margin-bottom:10px">' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px">' +
       campoLista('Nome do publicador', it, 'nome', 'text', true) +
       campoLista('CEP', it, 'cep') +
@@ -2353,6 +2356,19 @@ function renderContatos(box) {
     };
   });
   ligarEventosLista(box, 'contatos');
+  // Lupa: procura em todos os campos do contato (sem diferenca de acentos/maiusculas)
+  var semAcento = function(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+  var filtrar = function() {
+    var q = semAcento(window._ctBusca).trim(), achou = 0;
+    box.querySelectorAll('.ct-card').forEach(function(c) {
+      var txt = Array.prototype.map.call(c.querySelectorAll('input'), function(i) { return i.value; }).join(' ');
+      var ok = !q || semAcento(txt).indexOf(q) >= 0 || (q.replace(/\D/g, '') && txt.replace(/\D/g, '').indexOf(q.replace(/\D/g, '')) >= 0);
+      c.style.display = ok ? '' : 'none'; if (ok) achou++;
+    });
+    document.getElementById('ctNada').style.display = (lista.length && !achou) ? '' : 'none';
+  };
+  document.getElementById('ctBusca').oninput = function() { window._ctBusca = this.value; filtrar(); };
+  filtrar();
 }
 
 function imprimirContatos() {
