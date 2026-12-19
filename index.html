@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219q';
+const VERSAO='20261219r';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1563,7 +1563,7 @@ function avisosNovos(){if(NV.on)return 0;return logBloq().filter(x=>!x.visto).le
 function marcaVistos(){ls('logBloq',JSON.stringify(logBloq().map(x=>({...x,visto:true}))));abrirAba('ancioes')}
 function fmtQuando(iso){const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 let verCartoes=false;let selCart=null; // null = todos; Set = só os escolhidos
-function abreCartoes(so){selCart=so?new Set([so]):null;verCartoes=true;abrirAba('ancioes');window.scrollTo(0,0)}
+function abreCartoes(so){if(NV.on)nvVigiaTels();selCart=so?new Set([so]):null;verCartoes=true;abrirAba('ancioes');window.scrollTo(0,0)}
 // Cada função tem o seu link e a sua senha: publicador, servo ministerial, ancião
 function acessoDe(n){const p=PAPEL[n]||'pub',base=location.origin+location.pathname.replace(/[^/]*$/,'');
   return p==='anciao'?{papel:'Ancião',senha:PIN_ANCIAOS,link:base+'anciaos.html'}:p==='servo'?{papel:'Servo ministerial',senha:PIN_SERVOS,link:base+'servos.html'}:{papel:'Publicador',senha:SENHA_PUB,link:base}}
@@ -1586,9 +1586,22 @@ function cartaoHTML(n){const on=!selCart||selCart.has(n);return `<div class="car
   <div class="dado"><span>Número pessoal</span><b>${CODIGOS[n]}</b></div>
   <p class="aviso"><b>Não passe este número para ninguém.</b> Ele é o seu número pessoal. Se o nome, a senha ou o número pessoal não estiverem corretos, depois de 3 erros o seu acesso será bloqueado. Isso evita que outra pessoa entre no aplicativo com outro nome.</p>
   <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn mini" style="background:#25d366;color:#04210f" onclick="zapCartao('${esc(n)}')">📲 Enviar por WhatsApp</button>
-  <button class="btn cinza mini" onclick="copiaCartao(this,'${esc(n)}')">Copiar mensagem</button></div></div>`}
+  <button class="btn cinza mini" onclick="copiaCartao(this,'${esc(n)}')">Copiar mensagem</button></div>
+  <div class="no-print" style="font-size:12px;margin-top:6px;color:#475569">${telDe(n)?`📞 Vai abrir a conversa com <b>${esc(telMostra(telDe(n)))}</b>. Confira o nome antes de enviar.`:'📞 Sem número cadastrado: o WhatsApp vai pedir para escolher a pessoa. (O número vem do Vida e Ministério ou do Relatório de Serviço.)'}</div></div>`}
 // Abre o WhatsApp com a mensagem pronta (é só escolher a pessoa)
-function zapCartao(n){window.open('https://wa.me/?text='+encodeURIComponent(textoCartao(n)),'_blank','noopener')}
+function zapCartao(n){const t=telDe(n);window.open('https://wa.me/'+(t?t:'')+'?text='+encodeURIComponent(textoCartao(n)),'_blank','noopener')}
+// Números de WhatsApp: da lista de pessoas do Vida e Ministério e do telefone no Relatório de Serviço (e Contatos)
+let TELS={};
+const telZap=t=>{let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('0'))d='81'+d.slice(1);return d.length>=10?d:''}; // 090… vira 8190…
+const telMostra=d=>d.startsWith('81')?'0'+d.slice(2):'+'+d;
+function telDe(n){return TELS[semAcento(n||'')]||''}
+function nvVigiaTels(){if(nvVigiaTels.ok)return;nvVigiaTels.ok=1;const F={vm:{},rel:{},ct:{}};
+  const junta=()=>{TELS=Object.assign({},F.ct,F.rel,F.vm);if(verCartoes&&abaAtual==='ancioes')abrirAba('ancioes')};
+  const poe=(o,nome,tel)=>{const d=telZap(tel);if(nome&&d)o[semAcento(nome)]=d};
+  try{NV.db.ref('membros').on('value',s=>{let g=s.val();try{g=typeof g==='string'?JSON.parse(g):g}catch(e){g=null}F.rel={};
+    Object.values(g||{}).forEach(arr=>(Array.isArray(arr)?arr:Object.values(arr||{})).forEach(x=>{if(x)poe(F.rel,x.nome,x.tel)}));junta()},()=>{})}catch(e){}
+  try{NV.db.ref('contatos').on('value',s=>{F.ct={};Object.values(s.val()||{}).forEach(x=>{let y=x;try{y=typeof x==='string'?JSON.parse(x):x}catch(e){}if(y)poe(F.ct,y.nome,y.telefone)});junta()},()=>{})}catch(e){}
+  try{const fs=nvFs();if(fs)fs.collection('vm_privado').doc('pessoas').onSnapshot(d=>{F.vm={};((d.exists&&d.data().lista)||[]).forEach(x=>{if(x)poe(F.vm,x.nome,x.tel)});junta()},()=>{})}catch(e){}}
 function copiaCartao(b,n){try{navigator.clipboard.writeText(textoCartao(n)).then(()=>b.textContent='✔ Copiada',()=>b.textContent='Não foi possível copiar')}catch(e){b.textContent='Não foi possível copiar'}}
 function marcaCart(n,on){if(!selCart)selCart=new Set(PUBLICADORES);on?selCart.add(n):selCart.delete(n);abrirAba('ancioes')}
 function imprimeCartoes(){document.body.classList.add('print-cartoes');try{window.print()}catch(e){}setTimeout(()=>document.body.classList.remove('print-cartoes'),500)}
