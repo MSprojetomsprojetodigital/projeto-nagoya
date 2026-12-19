@@ -334,7 +334,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219k';
+const VERSAO='20261219l';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1558,7 +1558,7 @@ function terrLimitado(f){if(!(MODO==='pub'&&(NV.eu?NV.eu.bloqTerr:terrBloq().inc
       w.sv=function(v){return sv0(['vi','vm','vt'].includes(v)?'vp':v)};w.openT=function(){};try{w.sv('vp')}catch(e){}clearInterval(t)}
     if(n>120)clearInterval(t)},250)}
 function liberaNeg(n){salvaNeg(negados().filter(x=>x!==n));abrirAba('ancioes');msg('msgNovo',`✔ Acesso de ${n} liberado.`,1)}
-function desbloqID(n){salvaBloq(idsBloq().filter(x=>x!==n));abrirAba('ancioes')}
+function desbloqID(n){salvaBloq(idsBloq().filter(x=>x!==n));ls('logBloq',JSON.stringify(logBloq().filter(x=>x.id!==n)));ls('errosLogin_'+n,null);abrirAba('ancioes')} // desbloqueou: o aviso dessa pessoa é apagado
 function logBloq(){try{return JSON.parse(ls('logBloq')||'[]')}catch(e){return[]}} // no site real: Firebase
 function registraBloq(n){const l=logBloq();l.unshift({id:n||null,quando:new Date().toISOString(),visto:false});ls('logBloq',JSON.stringify(l.slice(0,50)))}
 function avisosNovos(){return logBloq().filter(x=>!x.visto).length}
@@ -1608,7 +1608,11 @@ function telaCartoes(){const lista=[...PUBLICADORES].sort((a,b)=>a.localeCompare
 function telaAcessos(){
   if(verCartoes)return telaCartoes();
   const bl=idsBloq(),log=logBloq(),novos=log.filter(x=>!x.visto);
-  return `${bl.length||novos.length?`<div class="alerta-sec">⚠️ <b>Atenção, anciãos:</b> ${bl.length?`${bl.length} ${bl.length===1?'publicador está':'publicadores estão'} com o acesso bloqueado.`:''} ${novos.length?`${novos.length} ${novos.length===1?'bloqueio novo':'bloqueios novos'} por erro de senha.`:''}</div>`:''}
+  const lnBl=bl.map(n=>{const u=log.find(x=>x.id===n);return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px solid rgba(255,255,255,.12)">🔒 <b>${esc(n)}</b> <span style="opacity:.8;font-size:13px">bloqueado${u?' em '+fmtQuando(u.quando):''}</span> <button class="btn mini" onclick="desbloqID('${esc(n)}')">Desbloquear</button></div>`}).join('');
+  const lnNovos=novos.filter(x=>!x.id).map(x=>`<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.12)">🔴 ${fmtQuando(x.quando)} — <i>alguém errou com um nome que não está na lista</i></div>`).join('');
+  return `${bl.length||novos.length?`<div class="alerta-sec">⚠️ <b>Atenção, anciãos:</b> ${bl.length?`${bl.length} ${bl.length===1?'nome está':'nomes estão'} com o acesso bloqueado:`:`${novos.length} ${novos.length===1?'bloqueio novo':'bloqueios novos'} por erro de senha:`}
+   <div style="margin-top:8px">${lnBl}${lnNovos}</div>
+   ${novos.length?`<button class="btn cinza mini" style="margin-top:8px" onclick="marcaVistos()">Marcar avisos como vistos</button>`:''}</div>`:''}
   ${quadroSupers()}
   <div class="cartao"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>👥 Lista de nomes do login</h3><button class="btn" style="padding:8px 14px;font-size:14px" onclick="verCartoes=true;abrirAba('ancioes');window.scrollTo(0,0)">🖨️ Mensagens para imprimir</button></div>
    <p style="font-size:13px;margin:4px 0 0">${nvSituacao()}</p>
