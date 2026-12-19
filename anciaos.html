@@ -328,7 +328,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219e';
+const VERSAO='20261219f';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -929,7 +929,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
    <p class="vazio" style="margin:6px 0 12px">Tudo o que o superintendente precisa ver na visita, num lugar só. Só os anciãos veem; para o superintendente, envie por Gmail ou JW Hub.</p>
    ${nuvem?`<div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:2;min-width:220px" onclick="visitaPrepara()">🔄 Preparar documentos para a visita</button>
-     <button class="btn" style="flex:1;min-width:180px;background:#3a4766;color:var(--txt)" onclick="visitaEnviar()">📤 Enviar marcados — Gmail ou JW Hub (${visitaQtd()})</button></div>
+     <button class="btn" style="flex:1;min-width:180px;background:#2563eb;color:#fff" onclick="visitaEnviar()">📤 Enviar marcados — Gmail ou JW Hub (${visitaQtd()})</button></div>
      <div style="font-size:13px;color:var(--sub);margin-top:6px">${VISITA_INFO.data?`Preparado em <b>${new Date(VISITA_INFO.data).toLocaleString('pt-BR')}</b>. Se algo mudar no S-21, toque em Preparar de novo.`:'Toque em "Preparar" para gerar as cópias do S-21, resumos, S-88 e contatos.'}</div>
      <div id="msgVisPrep" style="margin-top:6px;font-size:14px"></div>
      <div style="border-top:1px dashed var(--line);margin-top:12px;padding-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -952,7 +952,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
   ${visitaSecao('📎 6. Outros documentos',`<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px">${seta(-1,visitaAno>mi,'Ano anterior')}<b style="font-size:22px">${visitaAno}</b>${seta(1,visitaAno<ma,'Próximo ano')}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('visArq').click()">📎 Anexar documento</button>
-     <button class="btn" style="flex:1;min-width:140px;background:#3a4766;color:var(--txt)" onclick="document.getElementById('visFoto').click()">📷 Tirar foto</button></div>
+     <button class="btn" style="flex:1;min-width:140px;background:#2563eb;color:#fff" onclick="document.getElementById('visFoto').click()">📷 Tirar foto</button></div>
    <div style="border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;margin:10px 0;cursor:pointer" onclick="document.getElementById('visArq').click()"
      ondragover="event.preventDefault();this.style.borderColor='var(--ciano)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';visitaAdiciona(event.dataTransfer.files)">ou arraste os documentos para cá (PDF ou foto)</div>
    <input type="file" id="visArq" accept="application/pdf,image/*" multiple style="display:none" onchange="visitaAdiciona(this.files)">
@@ -1116,7 +1116,7 @@ function telaContas(){
    <h3 style="margin-top:12px">📂 ${MESES_CT[contasMes]} de ${contasAno}</h3>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('contasArq').click()">📎 Anexar documento</button>
-     <button class="btn" style="flex:1;min-width:140px;background:#3a4766;color:var(--txt)" onclick="document.getElementById('contasFoto').click()">📷 Tirar foto</button></div>
+     <button class="btn" style="flex:1;min-width:140px;background:#2563eb;color:#fff" onclick="document.getElementById('contasFoto').click()">📷 Tirar foto</button></div>
    <div id="contasDrop" style="border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin:10px 0 12px;cursor:pointer" onclick="document.getElementById('contasArq').click()"
      ondragover="event.preventDefault();this.style.borderColor='var(--ciano)'" ondragleave="this.style.borderColor=''" ondrop="event.preventDefault();this.style.borderColor='';contasAdiciona(event.dataTransfer.files)">
      ou arraste os documentos para cá (PDF ou foto)</div>
@@ -1279,12 +1279,12 @@ function contasCaixaEnvio(mi,ma){const L=contasSelLista(),hoje=new Date();
     <button class="btn" onclick="contasPeriodo()">Marcar período</button></div>
    <div style="margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px">
     ${L.length?`<b>${L.length} ${L.length>1?'pastas marcadas':'pasta marcada'}</b> (${nDocs} documento${nDocs===1?'':'s'}):<br>
-     <span style="line-height:1.9">${L.map(([a,m])=>`<span style="display:inline-block;background:#3a4766;border-radius:8px;padding:2px 8px;margin:2px">${MESES_CT[m].slice(0,3)}/${a} <a href="#" style="color:var(--txt);text-decoration:none" onclick="contasMarca('${a}-${m}',false);return false">✕</a></span>`).join('')}</span>`
+     <span style="line-height:1.9">${L.map(([a,m])=>`<span style="display:inline-block;background:#2563eb;color:#fff;border-radius:8px;padding:2px 8px;margin:2px">${MESES_CT[m].slice(0,3)}/${a} <a href="#" style="color:#fff;text-decoration:none" onclick="contasMarca('${a}-${m}',false);return false">✕</a></span>`).join('')}</span>`
      :'<span class="vazio">Nenhuma pasta marcada.</span>'}
    </div><div id="msgEnvio" style="margin-top:6px"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
     <button class="btn" style="flex:2;min-width:170px" ${L.length?'':'disabled'} onclick="contasEnviar()">📤 Enviar (Gmail ou JW Hub)</button>
-    <button class="btn" style="flex:1;min-width:120px;background:#3a4766;color:var(--txt)" ${L.length?'':'disabled'} onclick="CONTAS_SEL.clear();abrirAba('ancioes')">Limpar</button></div></div>`}
+    <button class="btn" style="flex:1;min-width:120px;background:#2563eb;color:#fff" ${L.length?'':'disabled'} onclick="CONTAS_SEL.clear();abrirAba('ancioes')">Limpar</button></div></div>`}
 function contasPeriodo(){const [a1,m1]=document.getElementById('ctDe').value.split('-').map(Number),[a2,m2]=document.getElementById('ctAte').value.split('-').map(Number);
   let i=a1*12+m1,f=a2*12+m2;if(i>f)[i,f]=[f,i];CONTAS_SEL.clear();for(let x=i;x<=f;x++)CONTAS_SEL.add(Math.floor(x/12)+'-'+(x%12));abrirAba('ancioes')}
 /* ZIP simples (sem compressão) feito no próprio navegador */
@@ -1323,7 +1323,7 @@ function blocoS140(){
     return `<div class="cartao"><h3>S-140 — semana de ${fmtData(k)} a ${fmtData(iso(fim))}</h3>
     <p class="vazio" style="margin:8px 0 14px">(Aqui fica o quadro S-140 da semana, como funciona hoje.)</p>
     <div style="border-top:1px dashed var(--line);padding-top:12px">
-      <button class="btn" style="background:${daSemana.length?'var(--ouro)':'#3a4766'};color:${daSemana.length?'#1a1300':'var(--txt)'};width:100%" onclick="abertos.has('${k}')?abertos.delete('${k}'):abertos.add('${k}');abrirAba('ancioes')">
+      <button class="btn" style="background:${daSemana.length?'var(--ouro)':'#2563eb'};color:${daSemana.length?'#1a1300':'#fff'};width:100%" onclick="abertos.has('${k}')?abertos.delete('${k}'):abertos.add('${k}');abrirAba('ancioes')">
         📢 Anúncios desta semana ${daSemana.length?`(${daSemana.length})`:''} ${ab?'▲':'▼'}</button>
       ${ab?(daSemana.length?daSemana.map(a=>`<div style="background:#071026;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px">
           <div class="anuncio-txt">${textoAnuncio(a)}</div>
