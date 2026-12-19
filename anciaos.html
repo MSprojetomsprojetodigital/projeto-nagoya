@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Congregação Nagoya de Língua Portuguesa</title>
+<!-- Ícone na tela do celular: cada link (publicadores, servos, anciãos) tem o seu -->
+<link rel="icon" type="image/png" href="icones/favicon-64.png">
+<meta name="theme-color" content="#050b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>(function(){var p=location.pathname,m=/servos\.html$/i.test(p)?['servo','Nagoya Servos']:/anciaos\.html$/i.test(p)?['anc','Nagoya Anciãos']:['pub','Nagoya'];
+document.write('<link rel="manifest" href="icones/'+m[0]+'.webmanifest"><link rel="apple-touch-icon" href="icones/'+m[0]+'-180.png"><meta name="apple-mobile-web-app-title" content="'+m[1]+'">')})();</script>
 <meta name="x-desc" content="Protótipo de portal da congregação com abertura de globo girando, login dos publicadores e abas de territórios, relatório de serviço, assistência, anúncios, discurso público, Vida e Ministério e reunião pelo Zoom. Área dos anciãos com PIN, anúncios do coordenador, tabela S-3 e troca de senhas. Visual escuro ou claro.">
 <style>
 :root{color-scheme:dark;--bg:#050b1a;--card:#0c1730;--line:#1e3566;--txt:#e6efff;--sub:#8fa8d6;--azul:#3b82f6;--ciano:#5ec8ff;--ouro:#d9b45a;--verde:#6fd39a}
@@ -328,7 +334,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219h';
+const VERSAO='20261219i';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
