@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219o';
+const VERSAO='20261219p';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -702,11 +702,9 @@ function preparaLogin(){
   if(id){vis(false);document.getElementById('textoLogin').textContent='Digite a senha.';
     document.getElementById('quemSalvo').style.display='';
     document.getElementById('quemSalvo').innerHTML=`Entrando como <b>${esc(id)}</b> · <a href="#" style="color:var(--sub);font-size:13px" onclick="ls('adm_${MODO}',null);if(NV.ok&&NV.user&&!NV.dono)NV.auth.signOut();preparaLogin();return false">Não é você?</a>`}
-  else if(MODO==='anciao'&&NV.dono){vis(true);const q=document.getElementById('quemSalvo');q.style.display='';
-    q.innerHTML='<button class="btn" style="width:100%;margin-bottom:8px;background:var(--ouro);color:#1a1a1a" onclick="entrarDono()">🔑 Entrar como responsável (conta do Firebase)</button>'}
   else{vis(true);document.getElementById('quemSalvo').style.display='none';
     document.getElementById('textoLogin').textContent='Primeira vez neste aparelho: digite seu ID, a senha e o seu número pessoal.'}
-  if(MODO==='anciao'&&!NV.dono){const t=document.getElementById('linkResp')||(()=>{const a=document.createElement('a');a.id='linkResp';a.href='#';a.textContent='🔑 Sou o responsável (entrar com e-mail)';a.style.cssText='display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--sub)';a.onclick=ev=>{ev.preventDefault();loginResp()};document.getElementById('btnEntrar').parentNode.appendChild(a);return a})();t.style.display=''}else{const t=document.getElementById('linkResp');if(t)t.style.display='none'}
+  if(MODO==='anciao'){const t=document.getElementById('linkResp')||(()=>{const a=document.createElement('a');a.id='linkResp';a.href='#';a.textContent='🔑 Sou o responsável (entrar com e-mail)';a.style.cssText='display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--sub)';a.onclick=ev=>{ev.preventDefault();loginResp()};document.getElementById('btnEntrar').parentNode.appendChild(a);return a})();t.style.display=''}else{const t=document.getElementById('linkResp');if(t)t.style.display='none'}
 }
 async function entrar(){
   {const nb=nomeDig();if(await bloqNuvem(nb))return mostraTrava(true)}
