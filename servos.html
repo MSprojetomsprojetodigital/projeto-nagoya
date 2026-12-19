@@ -20,6 +20,7 @@ body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg)
 .btn:hover{filter:brightness(1.15)}
 .btn.grande{margin-top:30px;padding:16px 40px;font-size:18px;background:linear-gradient(90deg,#2563eb,#38bdf8);box-shadow:0 0 25px #38bdf866}
 .btn.cinza{background:#475569}
+.btn.voltar{background:#86efac;color:#064e3b;border:1px solid #4ade80}
 /* ---------- LOGIN ---------- */
 #login{display:none;align-items:center;justify-content:center;padding:20px}
 #login.ativa{display:flex}
@@ -327,7 +328,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219c';
+const VERSAO='20261219d';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -588,7 +589,7 @@ function fechaVer(){const v=document.getElementById('verArq');if(v)v.remove();if
 async function verArquivo(area,id,titulo){fechaVer();const tipo=ARQ_TIPO[area+id]||'';
   const v=document.createElement('div');v.id='verArq';v.style.cssText='position:fixed;inset:0;z-index:80;background:var(--bg,#050b18);display:flex;flex-direction:column';
   v.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card,#0d1830)">
-     <button class="btn" onclick="history.back()" style="padding:9px 14px">← Voltar para a lista</button>
+     <button class="btn voltar" onclick="history.back()" style="padding:9px 14px">← Voltar para a lista</button>
      <b style="flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(titulo||'Documento')}</b>
      <button class="btn cinza" id="verPrint" style="padding:9px 14px" disabled>🖨️ Imprimir / PDF</button>
      <a class="btn cinza" id="verAba" target="_blank" rel="noopener" style="padding:9px 14px;text-decoration:none;pointer-events:none;opacity:.5">↗ Abrir em nova aba</a></div>
@@ -795,8 +796,8 @@ const NOME_PAPEL={anciao:'Ancião',servo:'Servo ministerial'};
 const SUBS_SERVO=['terrserv','indprog','limpprog','assist','fora','contas']; // Discursos Fora: servos e anciãos (cada um coloca o seu)
 function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
 /* Botão no alto de cada página: volta para a programação (Serviço de Campo / Território) */
-const BTN_VOLTA=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaInicio()">← Voltar para o início</button></div>`;
-const BTN_PREP=`<div style="margin:0 0 12px"><button class="btn" style="padding:9px 16px" onclick="voltaPrep()">← Voltar para a preparação</button></div>`;
+const BTN_VOLTA=`<div style="margin:0 0 12px"><button class="btn voltar" style="padding:9px 16px" onclick="voltaInicio()">← Voltar para o início</button></div>`;
+const BTN_PREP=`<div style="margin:0 0 12px"><button class="btn voltar" style="padding:9px 16px" onclick="voltaPrep()">← Voltar para a preparação</button></div>`;
 /* Recarrega do começo a página aberta na área dos Servos/Anciãos (sai de Discurso Fora etc.) */
 function voltaPrep(){abrirAba('ancioes');window.scrollTo({top:0,behavior:'smooth'});
   const f=document.querySelector('.terr-frame iframe');if(!f)return;
@@ -1111,7 +1112,7 @@ function telaContas(){
        ${anc?`<label style="position:absolute;top:6px;right:8px;display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer" title="Marcar para enviar"><input type="checkbox" style="width:20px;height:20px" ${mk?'checked':''} onchange="contasMarca('${k}',this.checked)"></label>`:''}</div>`}).join('')}</div>`;
   }
   const docs=contasDoMes(contasAno,contasMes);
-  return topo+`<div class="cartao"><button class="btn" style="background:#3a4766;color:var(--txt)" onclick="contasMes=null;abrirAba('ancioes')">← Voltar aos meses</button>
+  return topo+`<div class="cartao"><button class="btn voltar" onclick="contasMes=null;abrirAba('ancioes')">← Voltar aos meses</button>
    <h3 style="margin-top:12px">📂 ${MESES_CT[contasMes]} de ${contasAno}</h3>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('contasArq').click()">📎 Anexar documento</button>
@@ -1590,7 +1591,7 @@ function telaCartoes(){const lista=[...PUBLICADORES].sort((a,b)=>a.localeCompare
     <button class="btn" onclick="imprimeCartoes()">🖨️ Imprimir ${selCart?`selecionadas (${selCart.size})`:'todas ('+PUBLICADORES.length+')'}</button>
     <button class="btn cinza" onclick="selCart=null;abrirAba('ancioes')">Marcar todas</button>
     <button class="btn cinza" onclick="selCart=new Set();abrirAba('ancioes')">Desmarcar todas</button>
-    <button class="btn cinza" onclick="verCartoes=false;abrirAba('ancioes')">‹ Voltar à lista</button></div>
+    <button class="btn voltar" onclick="verCartoes=false;abrirAba('ancioes')">‹ Voltar à lista</button></div>
    <p style="font-size:13px;color:var(--sub);margin-top:8px">Marque só quem você quer imprimir, por exemplo quem acabou de ser acrescentado. As desmarcadas ficam apagadas e não saem na impressão.</p>
    <p style="font-size:12px;color:var(--sub);margin-top:8px">Se a impressão não abrir aqui na pré-visualização, ela funciona no site publicado.</p></div>
    <div id="cartoesPrint"><div class="cartoes">${lista.map(cartaoHTML).join('')}</div></div>`}
