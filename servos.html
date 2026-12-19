@@ -276,7 +276,7 @@ body.claro .tema-btn{background:#e4f0fd}
     <label id="lblNasc">Número pessoal</label>
     <input id="nasc" type="password" inputmode="numeric" maxlength="8" placeholder="Número pessoal (8 números)">
     <div class="erro" id="erroLogin"></div>
-    <div id="travado" style="display:none" class="travado"><span onclick="toqueTrava()">🔒 Acesso bloqueado.<br>Entre em contato com o secretário.</span><div id="desbBox"></div></div>
+    <div id="travado" style="display:none" class="travado"><span id="travadoTxt" onclick="toqueTrava()">🔒 Acesso bloqueado.<br>Entre em contato com o secretário.</span><div id="desbBox"></div></div>
     <button class="btn" id="btnEntrar" style="width:100%" onclick="entrar()">Entrar</button>
     <button class="btn" id="btnTeste" style="width:100%;margin-top:10px;background:#16a34a" onclick="entrarTeste()">⚡ Entrar direto (só no teste)</button>
     <div class="dica">Protótipo: ID <b>Irmão Teste 1</b>, senha <b>111111</b>, número pessoal <b>48213907</b>.<br>(Irmão Teste 2: 73150268 · Irmã Teste 3: 26594183)</div>
@@ -334,7 +334,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261219i';
+const VERSAO='20261219j';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -675,7 +675,9 @@ function idsBloq(){if(NV.on)return Object.values(NVP).filter(p=>p.bloqueado).map
 function salvaBloq(a){if(NV.on){Object.values(NVP).forEach(p=>p.bloqueado=a.includes(p.nome)||null);return nvSync()}ls('idsBloqueados',JSON.stringify(a))}
 function negados(){if(NV.on)return Object.values(NVP).filter(p=>p.negado).map(p=>p.nome);try{return JSON.parse(ls('idsNegados')||'[]')}catch(e){return[]}} // bloqueio feito pelos anciãos (no site real: Firebase)
 function salvaNeg(a){if(NV.on){Object.values(NVP).forEach(p=>p.negado=a.includes(p.nome)||null);return nvSync()}ls('idsNegados',JSON.stringify(a))}
-function mostraTrava(on){const L=document.getElementById('login');L.classList.toggle('bloq',on);
+// agora=true: acabou de errar pela 3ª vez → "Acesso bloqueado…"; já estava bloqueado → "Aplicativo indisponível"
+function mostraTrava(on,agora){const L=document.getElementById('login');L.classList.toggle('bloq',on);
+  const tx=document.getElementById('travadoTxt');if(tx&&on)tx.innerHTML=agora?'🔒 Acesso bloqueado.<br>Entre em contato com o secretário.':'⛔ Aplicativo indisponível.';
   document.getElementById('travado').style.display=on?'':'none';document.getElementById('erroLogin').textContent='';
   L.querySelectorAll('input').forEach(i=>i.disabled=on);document.getElementById('btnEntrar').disabled=on}
 /* ===== 3 links: index.html = publicadores · servos.html = servos ministeriais · anciaos.html = anciãos ===== */
@@ -713,7 +715,7 @@ async function entrar(){
   if(n&&idsBloq().includes(n))return mostraTrava(true);
   if(!n||SENHA_PUB!==s||d!==CODIGOS[n]){
     const t=(+ls('errosLogin')||0)+1;ls('errosLogin',String(t));
-    if(t>=MAX_ERROS){ls('aparelhoBloq','1');registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls('errosLogin',null);return mostraTrava(true)}
+    if(t>=MAX_ERROS){ls('aparelhoBloq','1');registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls('errosLogin',null);return mostraTrava(true,true)}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
   ls('errosLogin',null);
   if(negados().includes(n)){e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';document.getElementById('senha').value='';document.getElementById('nasc').value='';return}
@@ -751,7 +753,7 @@ async function entrarPapel(){
   if(n&&idsBloq().includes(n))return mostraTrava(true);
   const ok=n&&s===(MODO==='anciao'?PIN_ANCIAOS:PIN_SERVOS)&&(salvo||d===CODIGOS[n]);
   if(!ok){const t=(+ls('errosLogin')||0)+1;ls('errosLogin',String(t));
-    if(t>=MAX_ERROS){ls('aparelhoBloq','1');registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls('errosLogin',null);return mostraTrava(true)}
+    if(t>=MAX_ERROS){ls('aparelhoBloq','1');registraBloq(n);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}ls('errosLogin',null);return mostraTrava(true,true)}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
   if(negados().includes(n)){e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
   ls('errosLogin',null);ls('adm_'+MODO,n);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
@@ -2012,10 +2014,10 @@ function entraAdmin(){
   const pp=escolhaAdm,salvo=idDoAparelho(pp),e=document.getElementById('erroAdm');
   const n=salvo||acheID(v('admID')),s=v('admSenha'),senhaOk=s===(pp==='anciao'?PIN_ANCIAOS:PIN_SERVOS);
   const numOk=salvo?true:(n&&v('admNum')===CODIGOS[n]);
-  if(n&&idsBloq().includes(n)){e.textContent='Acesso bloqueado. Entre em contato com o secretário.';return}
+  if(n&&idsBloq().includes(n)){e.textContent='Aplicativo indisponível.';return}
   if(!n||!senhaOk||!numOk){
     const t=(+ls('errosAdm')||0)+1;ls('errosAdm',String(t));
-    if(t>=MAX_ERROS){ls('errosAdm',null);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}registraBloq(n);ls('aparelhoBloq','1');sair();mostraTrava(true);return}
+    if(t>=MAX_ERROS){ls('errosAdm',null);if(n){const a=idsBloq();if(!a.includes(n)){a.push(n);salvaBloq(a)}}registraBloq(n);ls('aparelhoBloq','1');sair();mostraTrava(true,true);return}
     e.textContent=`ID ou senha incorretos. ${MAX_ERROS-t===1?'Resta 1 tentativa.':'Restam '+(MAX_ERROS-t)+' tentativas.'}`;return}
   ls('errosAdm',null);ls('adm_'+pp,n);papel=pp;ancLiberado=true;ancSub=subsDoPapel()[0];escolhaAdm=null;abrirAba('ancioes');
 }
