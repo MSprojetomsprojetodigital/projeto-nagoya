@@ -57,6 +57,8 @@
   ];
   const ordenar = l => l.slice().sort((a, b) => a.localeCompare(b, "pt"));
   const nomesVazios = () => ({ som: [], palco: [], ind: [] });
+  const RESP_PADRAO = { resp: "Amarildo Teixeira", ajud: "Massumi Tanaka" };
+  const ehAnciaoPortal = () => !!(window.PORTAL && window.PORTAL.papel === "anciao");
   const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const DIAS = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 
@@ -307,6 +309,8 @@
     snap.forEach(d => { st.prog[d.id] = Object.assign(vazio(d.id, (d.data() || {}).tipo || "meio"), d.data()); });
     const salvo = (nomes.exists && nomes.data()) || {};
     st.nomes = nomesVazios(); st.edNomes = nomesVazios();
+    st.resp = typeof salvo.resp === "string" ? salvo.resp : RESP_PADRAO.resp;   // responsável e ajudante da preparação
+    st.ajud = typeof salvo.ajud === "string" ? salvo.ajud : RESP_PADRAO.ajud;
     LISTAS.forEach(([k]) => {
       const l = Array.isArray(salvo[k]) ? salvo[k] : null;
       st.nomes[k] = l ? ordenar(l.map(limpa).filter(Boolean)) : [];             // o que está salvo (vazio = ainda não salvo)
@@ -614,7 +618,11 @@
     const ABAS = [["prog", "Programação"], ["nomes", "Lista de nomes"], ["imp", "Imprimir"], ["previa", "Prévia"]];
     el.innerHTML = `<div class="ind-app ind-ed${pub ? " pub" : ""}">
       <div class="ind-topo">
-        <h2 class="ind-titulo">${pub ? "Preparação da lista" : "Indicadores e Som/Palco"}</h2>${pub ? `<div class="ind-resp" style="font-size:.92rem;opacity:.85;margin:.2rem 0 .4rem">Responsável: <b>Amarildo Teixeira</b> · Ajudante: <b>Massumi Tanaka</b></div>` : ""}
+        <h2 class="ind-titulo">${pub ? "Preparação da lista" : "Indicadores e Som/Palco"}</h2>${pub ? `<div class="ind-resp" style="font-size:.92rem;opacity:.85;margin:.2rem 0 .4rem">Responsável: <b>${esc(st.resp || "—")}</b> · Ajudante: <b>${esc(st.ajud || "—")}</b>${ehAnciaoPortal() && !st.mudaResp ? ` <button type="button" class="ind-bt sec" style="padding:.15rem .6rem;font-size:.85rem;margin-left:.4rem" data-ind="muda-resp">✏️ Mudar</button>` : ""}</div>
+        ${st.mudaResp ? `<div class="ind-cartao" style="margin:.4rem 0 .6rem;padding:.8rem 1rem"><b>Mudar o responsável e o ajudante</b>
+          <div class="ind-linha" style="margin-top:.5rem;flex-wrap:wrap;gap:.5rem"><label style="flex:1;min-width:200px">Responsável<input id="ind-resp" value="${esc(st.resp || "")}" maxlength="60" style="width:100%"></label>
+          <label style="flex:1;min-width:200px">Ajudante<input id="ind-ajud" value="${esc(st.ajud || "")}" maxlength="60" style="width:100%"></label></div>
+          <div class="ind-linha" style="margin-top:.6rem;gap:.5rem"><button type="button" class="ind-bt verde" data-ind="salva-resp">Salvar nomes</button><button type="button" class="ind-bt sec" data-ind="cancela-resp">Cancelar</button><span class="ind-estado" id="ind-resp-msg"></span></div></div>` : ""}` : ""}
         ${pub ? `<div class="ind-topo-dir">${seloHtml()}<button type="button" class="ind-bt sec" data-ind="fechar">Fechar</button><button type="button" class="ind-bt sec" data-ind="sair">Sair</button></div>` : ""}
       </div>
       <div class="ind-abas" role="tablist" aria-label="Indicadores">${ABAS.map(([k, t]) => `<button type="button" role="tab" data-indaba="${k}" aria-selected="${st.aba === k}">${t}</button>`).join("")}</div>
@@ -666,6 +674,9 @@
       if (t.dataset.celver){ const c = celDe(t.dataset.celver); if (c){ st.mes = mesDaReuniao(c.data); renderEditor(el); const b = el.querySelector(`[data-celbox="${c.ano}"]`); if (b) b.scrollIntoView({ block: "center" }); } return; }
       if (t.dataset.celmudar){ abrirCel(el, t.dataset.celmudar); return; }
       if (t.dataset.celapagar){ apagarCel(el, t.dataset.celapagar); return; }
+      if (t.dataset.ind === "muda-resp"){ st.mudaResp = true; renderEditor(el); const i = el.querySelector("#ind-resp"); if (i) i.focus(); return; }
+      if (t.dataset.ind === "cancela-resp"){ st.mudaResp = false; renderEditor(el); return; }
+      if (t.dataset.ind === "salva-resp"){ salvarResp(el); return; }
       if (t.dataset.indaba){ st.aba = t.dataset.indaba; st.estado = ""; renderEditor(el); el.querySelector(`[data-indaba="${st.aba}"]`).focus({ preventScroll: true }); return; }
       if (t.dataset.indmes){ if (t.dataset.alvo === "q") st.mesQ = t.dataset.indmes; else st.mes = t.dataset.indmes; renderEditor(el); return; }
       const k = t.closest("[data-lista]") && t.closest("[data-lista]").dataset.lista;
@@ -842,6 +853,17 @@
       box.querySelectorAll("select[data-c]").forEach(i => i.classList.toggle("dup", dup.has(`${i.dataset.c}|${i.dataset.i || 0}`)));
     });
   }
+  // Só os anciãos mudam o responsável e o ajudante (fica em ind_nomes/lista: resp, ajud)
+  async function salvarResp(el){
+    const msg = el.querySelector("#ind-resp-msg"), resp = limpa(el.querySelector("#ind-resp").value).slice(0, 60), ajud = limpa(el.querySelector("#ind-ajud").value).slice(0, 60);
+    msg.textContent = "Salvando…";
+    try {
+      await fsEscrita().collection(COL_NOMES).doc("lista").set({ resp, ajud }, { merge: true });
+      st.resp = resp; st.ajud = ajud; st.mudaResp = false; renderEditor(el);
+    } catch (e) {
+      msg.textContent = /permission/i.test((e && (e.code || e.message)) || "") ? "Sem permissão. Publique as regras novas do Firestore." : "Não foi possível salvar: " + ((e && e.message) || e);
+    }
+  }
   async function salvar(el){
     const fs = fsEscrita(), est = el.querySelector("#ind-estado");
     est.className = "ind-estado"; est.textContent = "Salvando…";
@@ -863,7 +885,7 @@
       });
       const nomes = nomesVazios();
       LISTAS.forEach(([k]) => { nomes[k] = ordenar(st.edNomes[k].map(limpa).filter(Boolean)); });
-      if (JSON.stringify(nomes) !== JSON.stringify(st.nomes)){ lote.set(fs.collection(COL_NOMES).doc("lista"), nomes); n++; }
+      if (JSON.stringify(nomes) !== JSON.stringify(st.nomes)){ lote.set(fs.collection(COL_NOMES).doc("lista"), nomes, { merge: true }); n++; }
       if (n) await lote.commit();
       Object.entries(st.ed).forEach(([id, r]) => {
         const limpo = Object.assign({ data: id, tipo: r.tipo }, Object.fromEntries(CAMPOS.map(c => [c, limpa(r[c])])), r.visita ? { visita: true } : {});

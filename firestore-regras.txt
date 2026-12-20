@@ -132,7 +132,9 @@ service cloud.firestore {
       allow read, delete: if indEditor();
       allow create, update: if indEditor()
         && doc == 'lista'
-        && request.resource.data.keys().hasOnly(['som', 'palco', 'ind'])
+        && request.resource.data.keys().hasOnly(['som', 'palco', 'ind', 'resp', 'ajud'])
+        && (!('resp' in request.resource.data) || (request.resource.data.resp is string && request.resource.data.resp.size() <= 60))
+        && (!('ajud' in request.resource.data) || (request.resource.data.ajud is string && request.resource.data.ajud.size() <= 60))
         && indLista(request.resource.data, 'som')
         && indLista(request.resource.data, 'palco')
         && indLista(request.resource.data, 'ind');
