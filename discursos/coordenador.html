@@ -2203,6 +2203,8 @@ const VM_S140_CSS = `
 body{margin:0;background:#e8e6e1;color:#111;font-family:Calibri,Carlito,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .barra{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem 1rem;background:#fff;border-bottom:1px solid #ddd;font-size:14px}
 .barra button{font:inherit;font-weight:700;padding:.5rem 1.1rem;border:0;border-radius:4px;background:#7b1528;color:#fff;cursor:pointer}
+.barra .botoes{display:flex;gap:.5rem;flex-shrink:0}
+.barra button.voltar{background:#fff;color:#7b1528;border:1px solid #7b1528}
 .folha{width:212mm;margin:20px auto;padding:11mm;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18);font-size:10.5pt}
 .conteudo{width:190mm}
 .regua{position:absolute;visibility:hidden;height:275mm;width:1px}
@@ -2295,7 +2297,7 @@ function vmAbrirImpressao(lista, soAviso = new Set()){
   }
   janela.document.open();
   janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>S-140 — ${esc(lista[0].data)} a ${esc(lista[lista.length - 1].data)}</title><style>${VM_S140_CSS}</style></head>`
-    + `<body><div class="regua"></div><div class="barra"><span>${lista.length} semanas · ${esc(lista[0].data)} a ${esc(lista[lista.length - 1].data)}</span><button type="button" onclick="window.print()">Imprimir</button></div>${folhas}<script>${VM_S140_JS}<\/script></body></html>`);
+    + `<body><div class="regua"></div><div class="barra"><span>${lista.length} semanas · ${esc(lista[0].data)} a ${esc(lista[lista.length - 1].data)}</span><div class="botoes"><button type="button" class="voltar" onclick="try{if(window.opener)window.opener.focus();}catch(e){}window.close();setTimeout(function(){history.length>1?history.back():alert(\'Feche esta aba para voltar ao site.\');},300)">&larr; Voltar</button><button type="button" onclick="window.print()">Imprimir</button></div></div>${folhas}<script>${VM_S140_JS}<\/script></body></html>`);
   janela.document.close();
 }
 function vmPreencherImpressao(){
@@ -2824,6 +2826,8 @@ const VM_S89_IMP_CSS = `
 body{margin:0;background:#e8e6e1;color:#111;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .barra{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem 1rem;background:#fff;border-bottom:1px solid #ddd;font-size:14px}
 .barra button{font:inherit;font-weight:700;padding:.5rem 1.1rem;border:0;border-radius:4px;background:#7b1528;color:#fff;cursor:pointer}
+.barra .botoes{display:flex;gap:.5rem;flex-shrink:0}
+.barra button.voltar{background:#fff;color:#7b1528;border:1px solid #7b1528}
 .barra button:disabled{opacity:.5;cursor:default}
 .erros{margin:.4rem 0 0;color:#b3261e;font-weight:600}
 .folha{position:relative;width:210mm;height:296mm;margin:20px auto;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18);overflow:hidden;zoom:var(--z,1)}
@@ -2911,7 +2915,7 @@ function vmImprimirS89(lista){
 })();`;
   janela.document.open();
   janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>S-89 — ${esc(resumo)}</title><style>${VM_S89_IMP_CSS}</style></head>`
-    + `<body><div class="barra"><div><span id="msg">Preparando ${esc(resumo)}…</span>${aviso}</div><button type="button" id="imp" onclick="window.print()" disabled>Imprimir</button></div>${folhas}<script>${script}<\/script></body></html>`);
+    + `<body><div class="barra"><div><span id="msg">Preparando ${esc(resumo)}…</span>${aviso}</div><div class="botoes"><button type="button" class="voltar" onclick="try{if(window.opener)window.opener.focus();}catch(e){}window.close();setTimeout(function(){history.length>1?history.back():alert(\'Feche esta aba para voltar ao site.\');},300)">&larr; Voltar</button><button type="button" id="imp" onclick="window.print()" disabled>Imprimir</button></div></div>${folhas}<script>${script}<\/script></body></html>`);
   janela.document.close();
   return { ok: svgs.length, falhas };
 }
