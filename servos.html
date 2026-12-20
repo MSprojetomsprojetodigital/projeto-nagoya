@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220t';
+const VERSAO='20261220u';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1178,29 +1178,43 @@ const triFim=(asv,t)=>new Date(t===1?asv-1:asv,[10,1,4,7][t-1]+1,1); // 1º: dez
 const triNome=(asv,t)=>{const [n,mi,mf]=TRI[t-1],ai=mi>=8?asv-1:asv,af=mf>=8?asv-1:asv;return n.replace(' a ',' de '+ai+' a ').replace(/$/,' de '+af).replace(' de '+ai+' a ',ai===af?' a ':' de '+ai+' a ')};
 let audAsv=null,audTri=null;
 /* Lê as datas de dentro da auditoria (texto e campos preenchidos do PDF) e descobre o trimestre */
-const MES_PT=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-async function textoPdfTudo(blob){const lib=await carregaPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='';
-  for(let i=1;i<=Math.min(pdf.numPages,10);i++){const pg=await pdf.getPage(i);t+=(await pg.getTextContent()).items.map(x=>x.str).join(' ')+'\n';
-    try{for(const a of await pg.getAnnotations())if(a.fieldValue&&typeof a.fieldValue==='string')t+=' '+a.fieldValue}catch(e){}}return t}
-function datasDoTexto(t){const out=[],tx=' '+t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')+' ',ano=y=>{y=+y;return y<100?2000+y:y},ok=d=>d.y>=2015&&d.y<=2100&&d.m>=0&&d.m<=11;
-  let r;const re1=/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/g;while(r=re1.exec(tx)){const d={d:+r[1],m:+r[2]-1,y:ano(r[3])};if(ok(d))out.push(d)}
-  const re2=/(\d{4})[\/.\-年](\d{1,2})(?:[\/.\-月](\d{1,2}))?/g;while(r=re2.exec(tx)){const d={y:+r[1],m:+r[2]-1,d:r[3]?+r[3]:0};if(ok(d))out.push(d)}
-  const re3=/\b(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-z]*\.?\b/g;while(r=re3.exec(tx)){const m=MES_PT.indexOf(r[1]),dep=tx.slice(r.index,r.index+60).match(/(20\d\d)/);
-    if(dep){const d={y:+dep[1],m,d:0};const antes=tx.slice(Math.max(0,r.index-4),r.index).match(/(\d{1,2})\s*(de)?\s*$/);if(antes)d.d=+antes[1];if(ok(d))out.push(d)}}
-  return out}
+const MES_NOMES=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const semAc=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function distTxt(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+// "dezembro", "Feevereiro" (erro de digitação), "dez.", "12" → mês 0–11
+function mesDe(w){w=semAc(w).replace(/[^a-z0-9]/g,'');if(/^\d{1,2}$/.test(w)){const n=+w;return n>=1&&n<=12?n-1:-1}
+  if(w.length<3)return -1;if(w.length<=4){const i=MES_NOMES.findIndex(m=>m.startsWith(w));if(i>=0&&(w.length===3||w===MES_NOMES[i]))return i}
+  let melhor=-1,dm=9;MES_NOMES.forEach((m,i)=>{const d=distTxt(w,m);if(d<dm){dm=d;melhor=i}});return dm<=(w.length>=7?2:1)?melhor:-1}
+// mês e ano juntos: "Dezembro / 2025", "dezembro de 2025", "12/2025", "2025/12", "2025年12月"
+function mesAnoDe(t){const x=semAc(t);let r;
+  if(r=x.match(/\b(\d{4})\s*[\/.\-年]\s*(\d{1,2})(?!\d)/)){const y=+r[1],m=+r[2]-1;if(y>=2015&&y<=2100&&m>=0&&m<=11)return {y,m}}
+  const re=/([a-z]{3,12}|\d{1,2})\.?\s*(?:\/|-|de|\s)\s*(?:de\s*)?(\d{4})(?!\d)/g;while(r=re.exec(x)){const m=mesDe(r[1]),y=+r[2];if(m>=0&&y>=2015&&y<=2100)return {y,m}}return null}
+// data completa: "02/05/2026", "2 de maio de 2026", "02/maio/2026"
+function dataDe(t){const x=semAc(t);let r;
+  if(r=x.match(/\b(\d{1,2})\s*[\/.\-]\s*(\d{1,2}|[a-z]{3,12})\s*[\/.\-]\s*(\d{4})\b/)){const m=mesDe(r[2]),y=+r[3];if(m>=0&&y>=2015&&y<=2100)return {y,m,d:+r[1]}}
+  if(r=x.match(/\b(\d{1,2})\s+de\s+([a-z]{3,12})\s+de\s+(\d{4})\b/)){const m=mesDe(r[2]),y=+r[3];if(m>=0&&y>=2015&&y<=2100)return {y,m,d:+r[1]}}return null}
+async function lePdf(blob){const lib=await carregaPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let texto='';const campos=[];
+  for(let i=1;i<=Math.min(pdf.numPages,10);i++){const pg=await pdf.getPage(i);texto+=(await pg.getTextContent()).items.map(x=>x.str).join(' ')+'\n';
+    try{for(const a of await pg.getAnnotations())if(a.fieldValue&&typeof a.fieldValue==='string'&&a.fieldValue.trim())campos.push(a.fieldValue.trim())}catch(e){}}return {texto,campos}}
 const triDe=(y,m)=>({asv:m>=8?y+1:y,tri:m>=8&&m<=10?1:(m===11||m<=1)?2:m<=4?3:4});
-function audTrimestreDoTexto(t){const ds=datasDoTexto(t);if(!ds.length)return null;
-  const cont={};for(const d of ds){const q=triDe(d.y,d.m),k=q.asv*10+q.tri;cont[k]=(cont[k]||0)+1}
-  const ks=Object.keys(cont).map(Number).sort((a,b)=>cont[b]-cont[a]||a-b);
-  if(ds.length===1){const d=ds[0],fimTri=[10,1,4,7].includes(d.m)&&(d.d===0||d.d>=25);if(!fimTri){const q=triDe(d.y,d.m);let t=q.tri-1,a=q.asv;if(t<1){t=4;a--}return {asv:a,tri:t}}}
-  const k=ks[0];return {asv:Math.floor(k/10),tri:k%10}}
-async function audDescobre(blob,nome){try{let t=nome||'';if(/pdf/.test(blob.type||'')||/\.pdf$/i.test(nome||''))t+=' '+await textoPdfTudo(blob);return audTrimestreDoTexto(t)}catch(e){return null}}
-async function audLeTodos(){const lista=contasDoMes(0,AUDF).filter(d=>!d.tri),m=document.getElementById('msgAudLe');let n=0,ach=0;
+const triAntes=(y,m)=>{const q=triDe(y,m);return q.tri>1?{asv:q.asv,tri:q.tri-1}:{asv:q.asv-1,tri:4}};
+// Descobre o trimestre: 1º o "Trimestre verificado" (de … a …); se não tiver, a data da auditoria (trimestre que terminou antes dela)
+function audTrimestre(campos,texto){
+  const per=[],datas=[];for(const c of campos){const ps=c.split(/\s+(?:a|ate|até|~|-)\s+/i);if(ps.length>=2){const ds=ps.map(x=>dataDe(x)||mesAnoDe(x)).filter(Boolean);if(ds.length>=2){per.push(...ds.map(d=>({y:d.y,m:d.m})));continue}}
+    const d=dataDe(c);if(d){datas.push(d);continue}const ma=mesAnoDe(c);if(ma)per.push(ma)}
+  if(!per.length){const x=semAc(texto),i=x.search(/trimestre verificado|periodo|meses verificados|meses auditados/);
+    if(i>=0){const tr=x.slice(i,i+160).split(/\ba\b|\bate\b/);for(const p of tr){const ma=mesAnoDe(p);if(ma)per.push(ma)}}}
+  if(per.length){const fim=per[Math.min(per.length,2)-1];return Object.assign(triDe(fim.y,fim.m),{leu:per.slice(0,2).map(p=>MES_NOMES[p.m]+'/'+p.y).join(' a ')})}
+  if(!datas.length){const d=dataDe(texto);if(d)datas.push(d)}
+  if(datas.length){const d=datas[0];return Object.assign(triAntes(d.y,d.m),{leu:'data '+d.d+'/'+(d.m+1)+'/'+d.y})}
+  return null}
+async function audDescobre(blob,nome){try{if(!(/pdf/.test(blob.type||'')||/\.pdf$/i.test(nome||'')))return null;const {texto,campos}=await lePdf(blob);return audTrimestre(campos,texto)}catch(e){return null}}
+async function audLeTodos(todas){const lista=contasDoMes(0,AUDF).filter(d=>todas?!d.triManual:!d.tri),m=document.getElementById('msgAudLe');let n=0,ach=0,mud=0;
   for(const d of lista){n++;if(m){m.style.color='var(--verde)';m.textContent=`⏳ Lendo as datas: ${n} de ${lista.length}…`}
     const b=await contasBlob(d).catch(()=>null);const q=b?await audDescobre(b,d.nome):null;
-    if(q){ach++;d.asv=q.asv;d.tri=q.tri;try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id).update({asv:q.asv,tri:q.tri});else await contasSalva(d)}catch(e){}}}
+    if(q){ach++;if(d.asv!==q.asv||d.tri!==q.tri)mud++;d.asv=q.asv;d.tri=q.tri;d.leu=q.leu;try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id).update({asv:q.asv,tri:q.tri,leu:q.leu});else await contasSalva(d)}catch(e){}}}
   abrirAba('ancioes');const m2=document.getElementById('msgAudLe');if(m2){m2.style.color=ach===lista.length?'var(--verde)':'#f59e0b';
-    m2.textContent=`✔ ${ach} de ${lista.length} colocada${ach===1?'':'s'} no trimestre pelas datas.`+(ach<lista.length?' As que sobraram não têm datas legíveis (foto ou PDF escaneado): escolha o trimestre abaixo.':'')}}
+    m2.textContent=(todas?`✔ ${lista.length} conferida${lista.length===1?'':'s'}: ${mud} mudou${mud===1?'':'aram'} de trimestre.`:`✔ ${ach} de ${lista.length} colocada${ach===1?'':'s'} no trimestre pelas datas.`)+(ach<lista.length?' As que não têm datas legíveis (foto ou PDF escaneado) ficaram como estavam.':'')}}
 function audDocs(asv,t){return contasDoMes(0,AUDF).filter(d=>d.asv===asv&&d.tri===t)}
 function telaAuditorias(){const atual=asvAtual(),min=Math.max(CONTAS_INICIO,contasFaixa()[0]);if(audAsv===null||audAsv>atual)audAsv=atual;if(audAsv<min)audAsv=min;
   const seta=(n,ok,t)=>`<button class="btn" style="min-width:52px;font-size:22px;padding:6px 14px;${ok?'':'opacity:.3;pointer-events:none'}" onclick="audAsv+=${n};audTri=null;abrirAba('ancioes')" aria-label="${t}">${n<0?'◀':'▶'}</button>`;
@@ -1218,6 +1232,7 @@ function telaAuditorias(){const atual=asvAtual(),min=Math.max(CONTAS_INICIO,cont
        ondragover="event.preventDefault();this.style.background='rgba(124,58,237,.12)'" ondragleave="this.style.background=''" ondrop="event.preventDefault();this.style.background='';contasAdiciona(event.dataTransfer.files)">
        📥 <b>Arraste a auditoria (S-25b) aqui</b> ou toque para escolher<br><span style="font-size:13px;color:var(--sub)">O site lê as datas de dentro do documento e coloca no trimestre certo.</span></div>
      <input type="file" id="contasArq" accept="application/pdf,image/*" multiple style="display:none" onchange="contasAdiciona(this.files);this.value=''">
+     <button class="btn cinza" style="width:100%;margin-top:8px" onclick="audLeTodos(true)">🤖 Conferir de novo o trimestre de todas pelas datas</button>
      <div id="msgContas"></div><div id="msgAudLe" style="font-size:14px;margin-top:4px"></div>
      ${semTri.length?`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:10px"><b>Sem trimestre (${semTri.length})</b>
        <button class="btn" style="margin:6px 0;background:#7c3aed;color:#fff" onclick="audLeTodos()">🤖 Ler as datas e escolher o trimestre sozinho</button>
@@ -1236,11 +1251,12 @@ function telaAuditorias(){const atual=asvAtual(),min=Math.max(CONTAS_INICIO,cont
    <input type="file" id="contasFoto" accept="image/*" capture="environment" style="display:none" onchange="contasAdiciona(this.files);this.value=''">
    <div id="msgContas"></div>
    ${docs.length?docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0"><span style="font-size:22px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
-     <a href="${urlDe(d,'ct-'+d.id)}" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
+     <div style="flex:1;min-width:0"><a href="${urlDe(d,'ct-'+d.id)}" style="color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>${d.leu?`<div style="font-size:12px;color:var(--sub)">Lido no documento: ${esc(d.leu)}</div>`:''}</div>
+     <select onchange="audColoca(${d.id},this.value)" style="width:auto;max-width:170px" title="Mudar de trimestre"><option value="">Mudar trimestre…</option>${audOpcoes()}</select>
      <button class="btn" style="background:#7a1f2b;color:#fff;padding:6px 10px" onclick="contasApaga(${d.id})">Apagar</button></div>`).join(''):'<p class="vazio">Nenhuma auditoria neste trimestre ainda.</p>'}</div>`}
 function audOpcoes(){const a=asvAtual(),min=Math.max(CONTAS_INICIO,contasFaixa()[0]),o=[];for(let y=a;y>=min;y--)for(let t=4;t>=1;t--)if(new Date(t<=2?y-1:y,[8,11,2,5][t-1],1)<=new Date())o.push(`<option value="${y}-${t}">${t}º trim. ${y} — ${triNome(y,t)}</option>`);return o.join('')}
-async function audColoca(id,v){if(!v)return;const [asv,tri]=v.split('-').map(Number),d=(CONTAS_DOCS||[]).find(x=>x.id===id);if(!d)return;d.asv=asv;d.tri=tri;
-  try{if(d.nv)await NV.db.ref('portal/contas/docs/'+id).update({asv,tri});else await contasSalva(d)}catch(e){}abrirAba('ancioes')}
+async function audColoca(id,v){if(!v)return;const [asv,tri]=v.split('-').map(Number),d=(CONTAS_DOCS||[]).find(x=>x.id===id);if(!d)return;d.asv=asv;d.tri=tri;d.triManual=true;
+  try{if(d.nv)await NV.db.ref('portal/contas/docs/'+id).update({asv,tri,triManual:true});else await contasSalva(d)}catch(e){}abrirAba('ancioes')}
 const audNosMeses=()=>(CONTAS_DOCS||[]).filter(d=>d.aud&&d.mes<PERM);
 async function contasMoveAud(){for(const d of audNosMeses()){d.mesAntes=d.mes;d.mes=AUDF;
     try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id).update({mes:AUDF,mesAntes:d.mesAntes});else await contasSalva(d)}catch(e){}}
@@ -1423,11 +1439,11 @@ async function contasLoteGuarda(){const l=CT_LOTE||[],m=document.getElementById(
 async function contasAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^image\//.test(f.type)||/\.pdf$/i.test(f.name));
   if(!fs.length){msg('msgContas','Só PDF ou foto.');return}
   if(nvSessao()){msg('msgContas','⏳ Guardando na nuvem…',1);let id=Date.now();
-    try{for(const f0 of fs){const f=await diminuiFoto(f0),d=Object.assign({id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER},contasMes===AUDF?(audTri?{asv:audAsv,tri:audTri}:(await audDescobre(f,f.name)||{})):{});
+    try{for(const f0 of fs){const f=await diminuiFoto(f0),d=Object.assign({id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER},contasMes===AUDF?(audTri?{asv:audAsv,tri:audTri,triManual:true}:(await audDescobre(f,f.name)||{})):{});
       await nvSobeArq('contas',d.id,f);await NV.db.ref('portal/contas/docs/'+d.id).set(d)}}
     catch(e){return msg('msgContas','Não foi possível guardar na nuvem: '+(e.message||e))}
     abrirAba('ancioes');return msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+' na nuvem.',1)}
-  let id=Date.now();for(const f of fs){const d=Object.assign({id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f,audV:AUD_VER},contasMes===AUDF&&audTri?{asv:audAsv,tri:audTri}:{});await contasSalva(d);CONTAS_DOCS.push(d)}
+  let id=Date.now();for(const f of fs){const d=Object.assign({id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f,audV:AUD_VER},contasMes===AUDF&&audTri?{asv:audAsv,tri:audTri,triManual:true}:{});await contasSalva(d);CONTAS_DOCS.push(d)}
   abrirAba('ancioes');msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
 function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar documento — '+esc(d.nome),async()=>{if(d.nv){await nvApagaArq('contas',id,'docs');return}await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
