@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220h';
+const VERSAO='20261220i';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1095,7 +1095,7 @@ function telaS147(){if(!nvSessao())return '';const [mi,ma]=s147Faixa(),h=new Dat
       return `<button class="cartao" style="cursor:pointer;text-align:center;padding:14px 8px;margin:0;width:100%;font:inherit;color:inherit" onclick="s147Abre(${m})"
         ondragover="event.preventDefault();this.style.outline='3px solid var(--ciano)'" ondragleave="this.style.outline=''" ondrop="event.preventDefault();this.style.outline='';s147Mes=${m};s147Adiciona(event.dataTransfer.files)">
        <div style="font-size:30px">${q?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">${n}</div>
-       <div class="vazio" style="font-size:13px">${q?q+' carta'+(q>1?'s':''):'vazia'}</div></button>`}).join('')}</div><div id="msgS147" style="margin-top:8px"></div></div>`;
+       <div class="vazio" style="font-size:13px">${q?q+' carta'+(q>1?'s':''):'vazia'}</div>${s147Etiquetas(s147DoMes(s147Ano,m))}</button>`}).join('')}</div><div id="msgS147" style="margin-top:8px"></div></div>`;
   const docs=s147DoMes(s147Ano,s147Mes);
   return topo+`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:12px"><button class="btn voltar" onclick="s147Mes=null;abrirAba('ancioes')">← Voltar aos meses</button>
    <h3 style="margin-top:12px">📂 S-147 — ${MESES_CT[s147Mes]} de ${s147Ano}</h3>
@@ -1110,7 +1110,8 @@ function telaS147(){if(!nvSessao())return '';const [mi,ma]=s147Faixa(),h=new Dat
    <div id="msgS147"></div>
    ${docs.length?docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0">
      <span style="font-size:22px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
-     <a href="${urlDe(d,'s147-'+d.id)}" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
+     <div style="flex:1;min-width:0"><a href="${urlDe(d,'s147-'+d.id)}" style="color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
+       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px">${S147_MARCAS.map(([k,t])=>`<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" style="width:20px;height:20px" ${d[k]?'checked':''} onchange="s147Marca(${d.id},'${k}',this.checked)"> ${t}</label>`).join('')}</div></div>
      <button class="btn cinza mini" onclick="s147Apaga(${d.id})">Apagar</button></div>`).join(''):'<p class="vazio">Nenhuma carta neste mês.</p>'}</div></div>`}
 async function s147Adiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^image\//.test(f.type)||/\.pdf$/i.test(f.name));
   if(!fs.length)return msg('msgS147','Só PDF ou foto.');if(!nvSessao())return msg('msgS147','Entre pela nuvem para guardar.');
@@ -1119,6 +1120,12 @@ async function s147Adiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^im
     await nvSobeArq('s147',d.id,f);await NV.db.ref('portal/anc/s147/docs/'+d.id).set(d)}}
   catch(e){return msg('msgS147','Não foi possível guardar: '+(e.message||e))}
   abrirAba('ancioes');msg('msgS147','✔ '+fs.length+' carta'+(fs.length>1?'s':'')+' guardada'+(fs.length>1?'s':'')+' em '+MESES_CT[s147Mes]+' de '+s147Ano+'.',1)}
+// Marcas: a carta contém a data da Celebração ou do Discurso Especial (aparecem na pasta do mês)
+const S147_MARCAS=[['cel','🕯️ Contém a data da Celebração'],['esp','🎤 Contém a data do Discurso Especial']];
+function s147Etiquetas(ds){const et=(t,c)=>`<div style="margin-top:6px;font-size:12px;font-weight:700;color:#fff;background:${c};border-radius:999px;padding:3px 8px;display:inline-block">${t}</div>`;
+  return (ds.some(d=>d.cel)?et('🕯️ Celebração','#b45309'):'')+(ds.some(d=>d.esp)?et('🎤 Discurso Especial','#0f766e'):'')}
+function s147Marca(id,k,on){const d=S147_DOCS.find(x=>x.id===id);if(d)d[k]=on||null;
+  NV.db.ref('portal/anc/s147/docs/'+id+'/'+k).set(on||null).catch(e=>msg('msgS147','Não foi possível marcar: '+(e.message||e)))}
 function s147Apaga(id){const d=S147_DOCS.find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar carta — '+esc(d.nome),async()=>{await nvApagaArq('s147',id,'docs');abrirAba('ancioes')},'Insira a chave mestre.')}
 /* ===== Contas da Congregação: pastas por ano e mês (5 anos, a partir de 2023) ===== */
