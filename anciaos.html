@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220m';
+const VERSAO='20261220n';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -570,8 +570,8 @@ function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nv
     NV.db.ref('portal/anuncios/lista').on('value',s=>{ANUNCIOS=Object.values(s.val()||{}).map(a=>Object.assign({pdfs:[]},a));re(()=>abaAtual==='ancioes'&&ancSub==='corpo')})}
   if(p==='anciao'||p==='servo'){
     NV.db.ref('portal/contas/docs').on('value',async s=>{CONTAS_DOCS=Object.values(s.val()||{});const mi=contasFaixa()[0];
-      for(const d of CONTAS_DOCS.filter(d=>d.ano<mi))await nvApagaArq('contas',d.id,'docs');   // apaga sozinho os anos que passaram do prazo
-      CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi);re(()=>abaAtual==='ancioes'&&ancSub==='contas')})}
+      for(const d of CONTAS_DOCS.filter(d=>d.ano<mi&&d.mes!==PERM))await nvApagaArq('contas',d.id,'docs');   // apaga sozinho os anos que passaram do prazo
+      CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi||d.mes===PERM);re(()=>abaAtual==='ancioes'&&ancSub==='contas')})}
 }
 /* arquivos em pedaços */
 const PEDACO=500000;
@@ -1147,12 +1147,32 @@ let contasAno=contasFaixa()[1],contasMes=null,CONTAS_DOCS=null;const CONTAS_SEL=
 function abreDBContas(){return new Promise((ok,erro)=>{const r=indexedDB.open('contasCongregacao',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})}
 async function contasCarrega(){if(nvSessao()&&(nvPapel()==='anciao'||nvPapel()==='servo'))return;try{const db=await abreDBContas();CONTAS_DOCS=await new Promise(ok=>{const q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>ok(q.result)})}catch(e){CONTAS_DOCS=[]}
-  const mi=contasFaixa()[0],velhos=CONTAS_DOCS.filter(d=>d.ano<mi); // apaga sozinho os anos que passaram do prazo
-  for(const d of velhos)await contasApagaDB(d.id);CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi);
+  const mi=contasFaixa()[0],velhos=CONTAS_DOCS.filter(d=>d.ano<mi&&d.mes!==PERM); // apaga sozinho os anos que passaram do prazo
+  for(const d of velhos)await contasApagaDB(d.id);CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi||d.mes===PERM);
   if(ancSub==='contas')abrirAba('ancioes')}
 async function contasSalva(d){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').put(d);t.oncomplete=ok})}
 async function contasApagaDB(id){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=ok})}
-function contasDoMes(a,m){return (CONTAS_DOCS||[]).filter(d=>d.ano===a&&d.mes===m).sort((x,y)=>x.id-y.id)}
+const PERM=12; // pasta "Registro Permanente": uma só, vale para todos os anos e nunca é apagada sozinha
+function contasDoMes(a,m){return (CONTAS_DOCS||[]).filter(d=>d.mes===m&&(m===PERM||d.ano===a)).sort((x,y)=>m===PERM?(y.ano-x.ano)||(x.id-y.id):x.id-y.id)}
+const nomePasta=m=>m===PERM?'📌 Registro Permanente':MESES_CT[m];
+const PERM_RE=/registro\s+permanente|permanent\s+record/i;
+// Procura o Registro Permanente nos documentos do ano (nome do arquivo e texto do PDF)
+async function contasProcuraPerm(){const ano=contasAno,st=(t,c)=>{const e=document.getElementById('msgPerm');if(e){e.style.color=c||'var(--verde)';e.innerHTML=t}};
+  const lista=(CONTAS_DOCS||[]).filter(d=>d.ano===ano&&d.mes!==PERM);if(!lista.length)return st('Nenhum documento em '+ano+'.','#f59e0b');
+  const achados=[];let semTexto=0,n=0;
+  for(const d of lista){n++;st(`⏳ Procurando em ${ano}: ${n} de ${lista.length}… (não feche a página)`);
+    let tem=PERM_RE.test(d.nome||'');
+    if(!tem&&(/pdf/.test(d.tipo||'')||/\.pdf$/i.test(d.nome||''))){try{const b=await contasBlob(d);if(b){const t=await textoPdf(b,PERM_RE);if(!t.trim())semTexto++;tem=PERM_RE.test(t)}}catch(e){semTexto++}}
+    else if(!tem)semTexto++;
+    if(tem)achados.push(d)}
+  CT_PERM_ACHADOS=achados.map(d=>d.id);
+  st((achados.length?`✔ Encontrado em ${ano}: `+achados.map(d=>`<div style="margin-top:6px">📄 <b>${esc(d.nome)}</b> — pasta <b>${MESES_CT[d.mes]}</b></div>`).join('')+
+      `<button class="btn" style="margin-top:8px" onclick="contasMovePerm()">📌 Mover para a pasta Registro Permanente</button>`
+     :`Nenhum Registro Permanente encontrado em ${ano}.`)+(semTexto?`<div style="font-size:13px;color:var(--sub);margin-top:6px">${semTexto} documento${semTexto>1?'s são':' é'} foto ou PDF escaneado (sem texto): esses não dá para ler sozinho.</div>`:''),achados.length?'':'#f59e0b')}
+let CT_PERM_ACHADOS=[];
+async function contasMovePerm(){for(const id of CT_PERM_ACHADOS){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)continue;d.mesAntes=d.mes;d.mes=PERM;
+    try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id).update({mes:PERM,mesAntes:d.mesAntes});else await contasSalva(d)}catch(e){}}
+  CT_PERM_ACHADOS=[];contasMes=PERM;abrirAba('ancioes')}
 function contasAnoMuda(n){const [mi,ma]=contasFaixa();contasAno=Math.min(ma,Math.max(mi,contasAno+n));contasMes=null;abrirAba('ancioes')}
 function telaContas(){
   if(CONTAS_DOCS===null){CONTAS_DOCS=[];contasCarrega()}
@@ -1172,10 +1192,16 @@ function telaContas(){
      <div id="msgLote" style="margin-top:6px;font-size:14px"></div>
      <button class="btn cinza" style="width:100%;margin-top:10px" onclick="contasResumo()">📊 Conferir o que já foi colocado (todos os anos)</button>
      <button class="btn cinza" style="width:100%;margin-top:10px" onclick="contasProcuraAud()">🔎 Procurar auditoria em todos os documentos</button>
+     <button class="btn cinza" style="width:100%;margin-top:10px" onclick="contasProcuraPerm()">📌 Procurar o Registro Permanente em ${contasAno}</button>
+     <div id="msgPerm" style="margin-top:6px;font-size:14px"></div>
      <div id="msgAud" style="margin-top:6px;font-size:14px"></div></div>`:''}</div>`;
   if(contasMes===null){
     const anc=papel==='anciao';
-    return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length,k=contasAno+'-'+m,mk=CONTAS_SEL.has(k);
+    const qp=contasDoMes(contasAno,PERM).length;
+    return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<button class="cartao" style="cursor:pointer;text-align:center;padding:14px 8px;margin:0 0 10px;width:100%;font:inherit;color:inherit;border:2px solid var(--ouro)" onclick="contasMes=PERM;abrirAba('ancioes')">
+       <div style="font-size:30px">${qp?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">📌 Registro Permanente</div>
+       <div class="vazio" style="font-size:13px">${qp?qp+' documento'+(qp>1?'s':''):'vazia'} · uma pasta só para todos os anos, nunca é apagada sozinha</div></button>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length,k=contasAno+'-'+m,mk=CONTAS_SEL.has(k);
       return `<div style="position:relative"><button class="cartao" style="cursor:pointer;text-align:center;padding:16px 8px;margin:0;width:100%;font:inherit;color:inherit;${mk?'outline:3px solid var(--ouro)':''}" onclick="contasMes=${m};abrirAba('ancioes')">
        <div style="font-size:34px">${q?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">${n}</div>
        <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'}</div>${contasDoMes(contasAno,m).some(d=>d.aud)?'<div style="margin-top:6px;font-size:12px;font-weight:700;color:#fff;background:#7c3aed;border-radius:999px;padding:3px 8px;display:inline-block">🔍 Contém auditoria</div>':''}</button>
@@ -1183,7 +1209,7 @@ function telaContas(){
   }
   const docs=contasDoMes(contasAno,contasMes);
   return topo+`<div class="cartao"><button class="btn voltar" onclick="contasMes=null;abrirAba('ancioes')">← Voltar aos meses</button>
-   <h3 style="margin-top:12px">📂 ${MESES_CT[contasMes]} de ${contasAno}</h3>
+   <h3 style="margin-top:12px">📂 ${contasMes===PERM?'📌 Registro Permanente (todos os anos)':MESES_CT[contasMes]+' de '+contasAno}</h3>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('contasArq').click()">📎 Anexar documento</button>
      <button class="btn" style="flex:1;min-width:140px;background:#2563eb;color:#fff" onclick="document.getElementById('contasFoto').click()">📷 Tirar foto</button></div>
@@ -1211,8 +1237,8 @@ async function contasMarcaAud(id,v){const d=(CONTAS_DOCS||[]).find(x=>x.id===id)
 let PDFJS=null;
 function carregaPdfJs(){if(PDFJS)return PDFJS;PDFJS=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
   sc.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)}catch(e){no(e)}};sc.onerror=()=>{PDFJS=null;no(new Error('não foi possível abrir o leitor de PDF'))};document.head.appendChild(sc)});return PDFJS}
-async function textoPdf(blob){const lib=await carregaPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='';
-  for(let i=1;i<=Math.min(pdf.numPages,30);i++){const c=await (await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n';if(AUD_RE.test(t))break}return t}
+async function textoPdf(blob,re){re=re||AUD_RE;const lib=await carregaPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;let t='';
+  for(let i=1;i<=Math.min(pdf.numPages,30);i++){const c=await (await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n';if(re.test(t))break}return t}
 // Confere sozinho ao colocar: nome do arquivo e o texto do PDF
 async function ehAuditoria(f,nome){if(AUD_NOME.test(f.name||'')||AUD_RE.test(nome||''))return true;
   if(!(/pdf/.test(f.type||'')||/\.pdf$/i.test(f.name||'')))return false;try{return AUD_RE.test(await textoPdf(f))}catch(e){return false}}
