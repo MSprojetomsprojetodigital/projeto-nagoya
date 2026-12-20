@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220k';
+const VERSAO='20261220l';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -594,6 +594,16 @@ document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.clos
 /* Visualizador dentro do portal, com "Voltar para a lista" */
 let VER_URL=null;
 function fechaVer(){const v=document.getElementById('verArq');if(v)v.remove();if(VER_URL){URL.revokeObjectURL(VER_URL);VER_URL=null}document.body.style.overflow=''}
+const ehCelular=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+// Desenha cada página do PDF (pdf.js) numa lista que rola; devolve false se não conseguir (aí usa o jeito normal)
+async function pdfNoCelular(c,bl){try{c.innerHTML='<p style="padding:20px;color:#333;font-family:sans-serif">Abrindo o documento…</p>';
+    const lib=await carregaPdfJs(),pdf=await lib.getDocument({data:new Uint8Array(await bl.arrayBuffer())}).promise;
+    const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#525659;padding:8px 0';
+    c.innerHTML='';c.appendChild(box);const larg=Math.max(280,c.clientWidth-16),dpr=Math.min(2.5,window.devicePixelRatio||1);
+    for(let i=1;i<=pdf.numPages;i++){if(!document.getElementById('verArq'))return true;const pg=await pdf.getPage(i),v1=pg.getViewport({scale:1}),esc_=larg/v1.width,vp=pg.getViewport({scale:esc_*dpr});
+      const cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);cv.style.cssText=`display:block;width:${larg}px;height:${Math.round(vp.height/dpr)}px;margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px #0006`;
+      box.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}
+    return true}catch(e){console.warn('pdf no celular',e);return false}}
 async function verArquivo(area,id,titulo){fechaVer();const tipo=ARQ_TIPO[area+id]||'';
   const v=document.createElement('div');v.id='verArq';v.style.cssText='position:fixed;inset:0;z-index:80;background:var(--bg,#050b18);display:flex;flex-direction:column';
   v.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card,#0d1830)">
@@ -606,6 +616,7 @@ async function verArquivo(area,id,titulo){fechaVer();const tipo=ARQ_TIPO[area+id
   try{const bl=await nvBaixaArq(area,id,tipo);if(!document.getElementById('verArq'))return;VER_URL=URL.createObjectURL(bl);
     const c=document.getElementById('verCorpo');
     if(/^image\//.test(bl.type))c.innerHTML=`<div style="height:100%;overflow:auto;text-align:center;background:#222"><img src="${VER_URL}" style="max-width:100%"></div>`;
+    else if(ehCelular()&&await pdfNoCelular(c,bl)){}   // celular: o navegador não mostra PDF dentro da página, então desenha as páginas
     else c.innerHTML=`<iframe id="verFrame" src="${VER_URL}" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff"></iframe>`;
     const ab=document.getElementById('verAba');ab.href=VER_URL;ab.style.pointerEvents='';ab.style.opacity='';
     const pr=document.getElementById('verPrint');pr.disabled=false;pr.onclick=()=>{const f=document.getElementById('verFrame');
