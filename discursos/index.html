@@ -2285,6 +2285,8 @@ const VM_S140_CSS = `
 body{margin:0;background:#e8e6e1;color:#111;font-family:Calibri,Carlito,"Helvetica Neue",Helvetica,Arial,sans-serif}
 .barra{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem 1rem;background:#fff;border-bottom:1px solid #ddd;font-size:14px}
 .barra button{font:inherit;font-weight:700;padding:.5rem 1.1rem;border:0;border-radius:4px;background:#7b1528;color:#fff;cursor:pointer}
+.barra .botoes{display:flex;gap:.5rem;flex-shrink:0}
+.barra button.voltar{background:#fff;color:#7b1528;border:1px solid #7b1528}
 .folha{width:212mm;margin:20px auto;padding:11mm;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18);font-size:10.5pt}
 .conteudo{width:190mm}
 .regua{position:absolute;visibility:hidden;height:275mm;width:1px}
@@ -2377,7 +2379,7 @@ function vmAbrirImpressao(lista, soAviso = new Set()){
   }
   janela.document.open();
   janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>S-140 — ${esc(lista[0].data)} a ${esc(lista[lista.length - 1].data)}</title><style>${VM_S140_CSS}</style></head>`
-    + `<body><div class="regua"></div><div class="barra"><span>${lista.length} semanas · ${esc(lista[0].data)} a ${esc(lista[lista.length - 1].data)}</span><button type="button" onclick="window.print()">Imprimir</button></div>${folhas}<script>${VM_S140_JS}<\/script></body></html>`);
+    + `<body><div class="regua"></div><div class="barra"><span>${lista.length} semanas · ${esc(lista[0].data)} a ${esc(lista[lista.length - 1].data)}</span><div class="botoes"><button type="button" class="voltar" onclick="try{if(window.opener)window.opener.focus();}catch(e){}window.close();setTimeout(function(){history.length>1?history.back():alert(\'Feche esta aba para voltar ao site.\');},300)">&larr; Voltar</button><button type="button" onclick="window.print()">Imprimir</button></div></div>${folhas}<script>${VM_S140_JS}<\/script></body></html>`);
   janela.document.close();
 }
 function vmPreencherImpressao(){
@@ -2639,7 +2641,7 @@ async function vmSalvarSemanaAtual(){
 function vmTrocarSemana(i){
   if (i < 0 || i >= S.vmAp.length) return;
   if (S.vmSujo && !confirm("Esta semana tem mudanças ainda não salvas. Sair sem salvar?")){ renderVmPrep(); return; }
-  S.vmIdx = i; S.vmEd = null; S.vmImpSem = null; renderVmPrep();   // a impressão do S-89 volta a seguir a semana aberta
+  S.vmIdx = i; S.vmEd = null; S.vmImpSem = null; S.vmImpAte = null; renderVmPrep();   // a impressão do S-89 volta a seguir a semana aberta
 }
 
 // ---- Lista de nomes ----
@@ -2794,6 +2796,8 @@ const VM_S89_IMP_CSS = `
 body{margin:0;background:#e8e6e1;color:#111;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 .barra{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.6rem 1rem;background:#fff;border-bottom:1px solid #ddd;font-size:14px}
 .barra button{font:inherit;font-weight:700;padding:.5rem 1.1rem;border:0;border-radius:4px;background:#7b1528;color:#fff;cursor:pointer}
+.barra .botoes{display:flex;gap:.5rem;flex-shrink:0}
+.barra button.voltar{background:#fff;color:#7b1528;border:1px solid #7b1528}
 .barra button:disabled{opacity:.5;cursor:default}
 .erros{margin:.4rem 0 0;color:#b3261e;font-weight:600}
 .folha{position:relative;width:210mm;height:296mm;margin:20px auto;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.18);overflow:hidden;zoom:var(--z,1)}
@@ -2881,7 +2885,7 @@ function vmImprimirS89(lista){
 })();`;
   janela.document.open();
   janela.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>S-89 — ${esc(resumo)}</title><style>${VM_S89_IMP_CSS}</style></head>`
-    + `<body><div class="barra"><div><span id="msg">Preparando ${esc(resumo)}…</span>${aviso}</div><button type="button" id="imp" onclick="window.print()" disabled>Imprimir</button></div>${folhas}<script>${script}<\/script></body></html>`);
+    + `<body><div class="barra"><div><span id="msg">Preparando ${esc(resumo)}…</span>${aviso}</div><div class="botoes"><button type="button" class="voltar" onclick="try{if(window.opener)window.opener.focus();}catch(e){}window.close();setTimeout(function(){history.length>1?history.back():alert(\'Feche esta aba para voltar ao site.\');},300)">&larr; Voltar</button><button type="button" id="imp" onclick="window.print()" disabled>Imprimir</button></div></div>${folhas}<script>${script}<\/script></body></html>`);
   janela.document.close();
   return { ok: svgs.length, falhas };
 }
@@ -2911,6 +2915,10 @@ function renderVmEnviar(){
   const abertaPrep = vmSemanaAberta();
   const abertaId = [S.vmImpSem, abertaPrep && abertaPrep.id].find(id => id && semanasLista.includes(id)) || semanasLista[0] || null;
   const aberta = S.vmAp.find(s => s.id === abertaId) || null;
+  // "até": última semana da faixa (se não escolhida ou antes do início, é a mesma semana do início)
+  const iIni = semanasLista.indexOf(abertaId), iFim0 = semanasLista.indexOf(S.vmImpAte);
+  const ateId = abertaId && iFim0 >= iIni ? S.vmImpAte : abertaId;
+  const naFaixa = new Set(abertaId ? semanasLista.slice(iIni, semanasLista.indexOf(ateId) + 1) : []);
   itens.forEach((it, i) => {
     const env = vmUltimoEnvio(it.id); if (!env) faltam++;
     if (soFaltam && env) return;
@@ -2922,20 +2930,21 @@ function renderVmEnviar(){
       : `<button type="button" class="btn sec" data-semnum="${i}">Sem número — cadastrar</button>`;
     const comp = podeCompartilhar ? `<button type="button" class="btn sec" data-comp="${i}">Compartilhar S-89</button>` : "";
     const outro = it.papel === "estudante" ? (it.ajudante ? ` · ajudante: ${esc(it.ajudante)}` : "") : ` · estudante: ${esc(it.estudante)}`;
-    html += `<div class="vm-env${env ? " enviada" : ""}"><div><div class="quem"><label>${it.segunda === abertaId ? `<input type="checkbox" data-imp="${i}"${fora.has(it.id) ? "" : " checked"} aria-label="Imprimir o S-89 de ${esc(it.nome)}">` : ""}${esc(it.nome)}</label><span class="papel">${it.papel}</span></div>
+    html += `<div class="vm-env${env ? " enviada" : ""}"><div><div class="quem"><label>${naFaixa.has(it.segunda) ? `<input type="checkbox" data-imp="${i}"${fora.has(it.id) ? "" : " checked"} aria-label="Imprimir o S-89 de ${esc(it.nome)}">` : ""}${esc(it.nome)}</label><span class="papel">${it.papel}</span></div>
       <div class="oque">${esc(it.parte)}${it.detalhe ? ` — ${esc(it.detalhe)}` : ""}${outro}</div>${it.instrucao ? `<div class="oque" style="color:var(--alerta);font-weight:600">Atenção: ${esc(it.instrucao)}</div>` : ""}</div>
-      <div class="acoes">${zap}${comp}<button type="button" class="btn sec" data-baixar="${i}">Baixar S-89</button></div>
+      <div class="acoes">${zap}${comp}</div>
       <div class="est${env ? " ok" : ""}">${env ? `Enviada em ${esc(env.quando)} (${esc(env.como)})<button type="button" class="link" data-desfazer="${i}">desfazer</button>` : `Ainda não enviada<button type="button" class="link" data-marcar="${i}">marcar como enviada</button>`}</div></div>`;
   });
   if (semAtual !== null) html += "</div>";
   const semLinkAgora = itens.filter(it => !vmLinkDe(it.id)).length;
-  const daAberta = vis.filter(i => itens[i].segunda === abertaId);   // as que podem ir para a impressão
+  const daAberta = vis.filter(i => naFaixa.has(itens[i].segunda));   // as que podem ir para a impressão
   const nomeSem = id => { const s = S.vmAp.find(x => x.id === id); return `${s ? s.data : id} (reunião: ${vmDataReuniaoCurta(id)})`; };
-  const selSem = `<label class="vm-imp89-sem">Semana <select id="vm-imp89-sem">${semanasLista.map(id => `<option value="${esc(id)}"${id === abertaId ? " selected" : ""}>${esc(nomeSem(id))}</option>`).join("")}</select></label>`;
+  const opcoes = sel => semanasLista.map(id => `<option value="${esc(id)}"${id === sel ? " selected" : ""}>${esc(nomeSem(id))}</option>`).join("");
+  const selSem = `<label class="vm-imp89-sem">Da semana <select id="vm-imp89-sem">${opcoes(abertaId)}</select></label><label class="vm-imp89-sem">até <select id="vm-imp89-ate">${opcoes(ateId)}</select></label>`;
   const barraImp = !abertaId ? "" : daAberta.length
     ? `<div class="vm-imp89">${selSem}<button type="button" class="btn" id="vm-imp89-btn">Imprimir S-89 (4 por folha)</button><button type="button" class="btn sec" id="vm-imp89-todos">Marcar todos</button><button type="button" class="btn sec" id="vm-imp89-nenhum">Desmarcar todos</button><span class="conta" id="vm-imp89-conta" aria-live="polite"></span></div>`
-      + `<p class="vm-nota" style="margin-top:-.3rem">Imprime só as designações marcadas da semana escolhida (as caixinhas aparecem só nela).</p>`
-    : `<div class="vm-imp89">${selSem}<span class="conta">Nenhuma designação desta semana na lista${soFaltam ? " (desmarque “Mostrar só as que faltam enviar”)" : ""}.</span></div>`;
+      + `<p class="vm-nota" style="margin-top:-.3rem">Imprime as designações marcadas das semanas escolhidas (as caixinhas aparecem só nelas). Para uma semana só, deixe “até” na mesma semana.</p>`
+    : `<div class="vm-imp89">${selSem}<span class="conta">Nenhuma designação dessas semanas na lista${soFaltam ? " (desmarque “Mostrar só as que faltam enviar”)" : ""}.</span></div>`;
   corpo.innerHTML = `<p class="vm-nota">${itens.length} designações, <b>${faltam}</b> ainda não enviadas.</p>`
     + (semLinkAgora ? `<p class="vm-nota erro">${semLinkAgora === 1 ? "1 designação está" : `${semLinkAgora} designações estão`} sem o link do S-89${S.vmLinksErro ? ` (${esc(S.vmLinksErro)})` : ""}: a mensagem vai sem o link. Salve a semana de novo na Preparação para tentar outra vez.</p>` : "")
     + barraImp + html;
@@ -2946,7 +2955,17 @@ function renderVmEnviar(){
   const marcarTodos = sim => { daAberta.forEach(i => sim ? fora.delete(itens[i].id) : fora.add(itens[i].id)); corpo.querySelectorAll("[data-imp]").forEach(c => c.checked = sim); conta(); };
   corpo.querySelectorAll("[data-imp]").forEach(c => c.addEventListener("change", () => { const id = it(c.dataset.imp).id; c.checked ? fora.delete(id) : fora.add(id); conta(); }));
   const selImp = corpo.querySelector("#vm-imp89-sem");
-  if (selImp) selImp.addEventListener("change", () => { S.vmImpSem = selImp.value; renderVmEnviar(); });
+  if (selImp) selImp.addEventListener("change", () => {   // mudar o início: o "até" acompanha se ficar antes dele
+    const ate = corpo.querySelector("#vm-imp89-ate").value;
+    S.vmImpSem = selImp.value; S.vmImpAte = semanasLista.indexOf(ate) < semanasLista.indexOf(selImp.value) ? selImp.value : ate;
+    renderVmEnviar();
+  });
+  const selAte = corpo.querySelector("#vm-imp89-ate");
+  if (selAte) selAte.addEventListener("change", () => {   // "até" antes do início: o início volta para ela
+    S.vmImpSem = selImp.value; S.vmImpAte = selAte.value;
+    if (semanasLista.indexOf(selAte.value) < semanasLista.indexOf(selImp.value)) S.vmImpSem = selAte.value;
+    renderVmEnviar();
+  });
   if (daAberta.length){
     corpo.querySelector("#vm-imp89-todos").addEventListener("click", () => marcarTodos(true));
     corpo.querySelector("#vm-imp89-nenhum").addEventListener("click", () => marcarTodos(false));
@@ -2958,11 +2977,7 @@ function renderVmEnviar(){
   }
   corpo.querySelectorAll("[data-zap]").forEach(a => a.addEventListener("click", () => { vmRegistrarEnvio(it(a.dataset.zap), "WhatsApp").then(() => setTimeout(renderVmEnviar, 300)); }));
   corpo.querySelectorAll("[data-semnum]").forEach(b => b.addEventListener("click", () => { S.vmSub = "pessoas"; $("#vm-busca-pessoa").value = it(b.dataset.semnum).nome; renderVm(); }));
-  corpo.querySelectorAll("[data-baixar]").forEach(b => b.addEventListener("click", async () => {
-    const x = it(b.dataset.baixar); b.disabled = true;
-    try { vmBaixarPdf(await vmPdfS89([x.folha]), `S-89 ${x.segunda} parte ${x.parte.split(".")[0]} ${x.estudante}.pdf`); }
-    catch (e){ alert("Não foi possível gerar: " + e.message); } b.disabled = false;
-  }));
+
   corpo.querySelectorAll("[data-comp]").forEach(b => b.addEventListener("click", async () => {
     const x = it(b.dataset.comp); b.disabled = true;
     try {
