@@ -1245,7 +1245,7 @@ window.MODO="ver";
    setTimeout(function(){var b3=document.querySelector(".fimbar");if(b3)b3.remove();if(window.finalBar){var vt=document.getElementById("vt");}render();},1800);}});
  // ---------- botão Instalar ícone ----------
  window.__bip=null;addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__bip=e;});
- window.instalar=function(){var br=document.querySelector(".barra");if(!br||document.getElementById("instbt"))return;
+ window.instalar=function(){if(window.top!==window)return; /* dentro do portal: o portal oferece o ícone dele */var br=document.querySelector(".barra");if(!br||document.getElementById("instbt"))return;
   var standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;if(standalone)return;
   var b=document.createElement("button");b.id="instbt";b.type="button";b.className="pill inst";b.textContent="📲 Instalar ícone";
   var lg=document.getElementById("lgbt");if(lg)br.insertBefore(b,lg);else br.appendChild(b);

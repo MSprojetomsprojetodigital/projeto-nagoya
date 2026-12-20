@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220l';
+const VERSAO='20261220m';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -2183,6 +2183,33 @@ function telaLimpezaPub(){const L=LIMP(),hoje=iso(inicioSemana(new Date())),sem=
       <div class="limp-lin"><span class="limp-qd">Fim de semana</span><span>${fmtDia(s.fim)}</span><b>${esc(s.gFim)||'—'}</b></div></div>`).join('')}</div>`:'<p class="vazio" style="margin-top:8px">A lista ainda não foi preparada.</p>'}
    <p style="margin-top:12px;font-size:14px">Responsável: <b>${esc(L.resp)}</b></p>
    ${sem.length?`<button class="btn" style="margin-top:12px" onclick="imprimeLimpeza()">🖨️ Imprimir (A4)</button>`:''}</div>${folhaLimpeza(L,sem)}`}
+</script>
+<script>
+/* ===== Ícone do portal na tela do celular: aparece ao abrir o link; depois de instalado não aparece mais ===== */
+(function(){let bip=null;
+  const instalado=()=>{try{return (matchMedia('(display-mode: standalone)').matches)||navigator.standalone||localStorage.getItem('ptInstalado')==='1'}catch(e){return false}};
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
+  addEventListener('appinstalled',()=>{try{localStorage.setItem('ptInstalado','1')}catch(e){}const o=document.getElementById('ptInst');if(o)o.remove()});
+  try{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)localStorage.setItem('ptInstalado','1')}catch(e){}
+  function mostra(){if(instalado()||document.getElementById('ptInst'))return;
+    const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+    if(!ios&&!and)return;try{if(sessionStorage.getItem('ptInstVis'))return;sessionStorage.setItem('ptInstVis','1')}catch(e){}
+    const k=MODO==='servo'?'servo':MODO==='anciao'?'anc':'pub',nome=k==='servo'?'Nagoya Servos':k==='anc'?'Nagoya Anciãos':'Nagoya';
+    const passos=ios?['Se abriu pelo LINE ou WhatsApp, toque em <b>⋯</b> e escolha <b>Abrir no Safari</b>.','Toque no botão <b>Compartilhar</b> (o quadrado com a seta para cima ⬆️).','Escolha <b>Adicionar à Tela de Início</b> e toque em <b>Adicionar</b>.']
+      :bip?[]:['Toque nos <b>⋮</b> (três pontinhos), em cima à direita.','Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.','Confirme em <b>Instalar</b>.'];
+    const o=document.createElement('div');o.id='ptInst';o.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:95;padding:20px';
+    o.innerHTML=`<div class="caixa" style="text-align:center;max-width:360px"><img src="icones/${k}-192.png" alt="" style="width:88px;height:88px;border-radius:20px;margin:0 auto 8px;display:block">
+      <h2 style="margin:4px 0 6px">Instale o ícone “${nome}”</h2><p style="font-size:14px;margin:0 0 10px">Assim o portal abre direto da tela do celular, como um aplicativo.</p>
+      ${passos.length?`<ol style="text-align:left;font-size:14px;line-height:1.5;padding-left:20px;margin:0 0 12px">${passos.map(x=>'<li>'+x+'</li>').join('')}</ol>`:''}
+      ${bip?'<button class="btn" id="ptInstJa" style="width:100%;margin-bottom:8px">📲 Instalar agora</button>':''}
+      <button class="btn cinza" id="ptInstDepois" style="width:100%;margin-bottom:6px">Agora não</button>
+      <button class="btn cinza" id="ptInstJaTenho" style="width:100%;font-size:13px">Já instalei — não mostrar mais</button></div>`;
+    document.body.appendChild(o);
+    o.querySelector('#ptInstDepois').onclick=()=>o.remove();
+    o.querySelector('#ptInstJaTenho').onclick=()=>{try{localStorage.setItem('ptInstalado','1')}catch(e){}o.remove()};
+    const j=o.querySelector('#ptInstJa');if(j)j.onclick=()=>{bip.prompt();bip.userChoice.then(r=>{bip=null;if(r&&r.outcome==='accepted'){try{localStorage.setItem('ptInstalado','1')}catch(e){}}o.remove()})}}
+  window.portalInstalar=mostra;
+  addEventListener('load',()=>setTimeout(mostra,2500))})();
 </script>
 </body>
 </html>
