@@ -2958,7 +2958,7 @@ function renderVmEnviar(){
     const outro = it.papel === "estudante" ? (it.ajudante ? ` · ajudante: ${esc(it.ajudante)}` : "") : ` · estudante: ${esc(it.estudante)}`;
     html += `<div class="vm-env${env ? " enviada" : ""}"><div><div class="quem"><label>${it.segunda === abertaId ? `<input type="checkbox" data-imp="${i}"${fora.has(it.id) ? "" : " checked"} aria-label="Imprimir o S-89 de ${esc(it.nome)}">` : ""}${esc(it.nome)}</label><span class="papel">${it.papel}</span></div>
       <div class="oque">${esc(it.parte)}${it.detalhe ? ` — ${esc(it.detalhe)}` : ""}${outro}</div>${it.instrucao ? `<div class="oque" style="color:var(--alerta);font-weight:600">Atenção: ${esc(it.instrucao)}</div>` : ""}</div>
-      <div class="acoes">${zap}${comp}<button type="button" class="btn sec" data-baixar="${i}">Baixar S-89</button></div>
+      <div class="acoes">${zap}${comp}</div>
       <div class="est${env ? " ok" : ""}">${env ? `Enviada em ${esc(env.quando)} (${esc(env.como)})<button type="button" class="link" data-desfazer="${i}">desfazer</button>` : `Ainda não enviada<button type="button" class="link" data-marcar="${i}">marcar como enviada</button>`}</div></div>`;
   });
   if (semAtual !== null) html += "</div>";
@@ -2992,11 +2992,6 @@ function renderVmEnviar(){
   }
   corpo.querySelectorAll("[data-zap]").forEach(a => a.addEventListener("click", () => { vmRegistrarEnvio(it(a.dataset.zap), "WhatsApp").then(() => setTimeout(renderVmEnviar, 300)); }));
   corpo.querySelectorAll("[data-semnum]").forEach(b => b.addEventListener("click", () => { S.vmSub = "pessoas"; $("#vm-busca-pessoa").value = it(b.dataset.semnum).nome; renderVm(); }));
-  corpo.querySelectorAll("[data-baixar]").forEach(b => b.addEventListener("click", async () => {
-    const x = it(b.dataset.baixar); b.disabled = true;
-    try { vmBaixarPdf(await vmPdfS89([x.folha]), `S-89 ${x.segunda} parte ${x.parte.split(".")[0]} ${x.estudante}.pdf`); }
-    catch (e){ alert("Não foi possível gerar: " + e.message); } b.disabled = false;
-  }));
   corpo.querySelectorAll("[data-comp]").forEach(b => b.addEventListener("click", async () => {
     const x = it(b.dataset.comp); b.disabled = true;
     try {
