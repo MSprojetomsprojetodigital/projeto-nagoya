@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220o';
+const VERSAO='20261220p';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -570,8 +570,8 @@ function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nv
     NV.db.ref('portal/anuncios/lista').on('value',s=>{ANUNCIOS=Object.values(s.val()||{}).map(a=>Object.assign({pdfs:[]},a));re(()=>abaAtual==='ancioes'&&ancSub==='corpo')})}
   if(p==='anciao'||p==='servo'){
     NV.db.ref('portal/contas/docs').on('value',async s=>{CONTAS_DOCS=Object.values(s.val()||{});const mi=contasFaixa()[0];
-      for(const d of CONTAS_DOCS.filter(d=>d.ano<mi&&d.mes!==PERM))await nvApagaArq('contas',d.id,'docs');   // apaga sozinho os anos que passaram do prazo
-      CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi||d.mes===PERM);re(()=>abaAtual==='ancioes'&&ancSub==='contas')})}
+      for(const d of CONTAS_DOCS.filter(d=>d.ano<mi&&!(d.mes>=PERM)))await nvApagaArq('contas',d.id,'docs');   // apaga sozinho os anos que passaram do prazo
+      CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi||d.mes>=PERM);re(()=>abaAtual==='ancioes'&&ancSub==='contas')})}
 }
 /* arquivos em pedaços */
 const PEDACO=500000;
@@ -965,13 +965,15 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
      :'<p class="vazio" style="margin-top:8px">Escolha os meses (normalmente os 6 últimos) e toque em "Copiar para a visita".</p>'}`,meses.map(([a,m])=>'m:'+a+'-'+m))}
   ${(()=>{const rp=contasDoMes(0,PERM);return visitaSecao('📌 2. Registro Permanente',rp.length?rp.map(d=>`<div style="padding:6px 0;border-top:1px solid var(--line)">${vck('p:'+d.id)}<a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a> <span style="font-size:13px;color:var(--sub)">(${d.ano})</span></div>`).join('')
      :'<p class="vazio">A pasta Registro Permanente (aba Contas) está vazia.</p>',rp.map(d=>'p:'+d.id))})()}
-  ${visitaSecao('📋 3. S-21 — cartões por grupo',grupos.length?grupos.map(g=>{const ds=por('s21').filter(d=>d.grupo===g),ab=visitaAbertos[g];
+  ${(()=>{const au=contasDoMes(0,AUDF);return visitaSecao('🔍 3. Auditorias',au.length?au.map(d=>`<div style="padding:6px 0;border-top:1px solid var(--line)">${vck('a:'+d.id)}<a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a> <span style="font-size:13px;color:var(--sub)">(${d.ano})</span></div>`).join('')
+     :'<p class="vazio">A pasta Auditorias (aba Contas) está vazia.</p>',au.map(d=>'a:'+d.id))})()}
+  ${visitaSecao('📋 4. S-21 — cartões por grupo',grupos.length?grupos.map(g=>{const ds=por('s21').filter(d=>d.grupo===g),ab=visitaAbertos[g];
      return `<div style="border-top:1px solid var(--line);padding:6px 0">${vck('g:'+g)}<a href="#" style="color:var(--txt);font-weight:700;text-decoration:none" onclick="visitaAbertos['${esc(g)}']=!visitaAbertos['${esc(g)}'];abrirAba('ancioes');return false">${ab?'📂':'📁'} ${esc(g)} <span style="font-weight:400;color:var(--sub)">(${ds.length} ${ds.length===1?'cartão':'cartões'})</span></a>
        ${ab?ds.map(d=>`<div style="padding:4px 0 4px 46px"><a href="${lnk(d)}" style="color:var(--ciano)">📄 ${esc(d.titulo)}</a></div>`).join(''):''}</div>`}).join(''):'<p class="vazio">Ainda não preparado.</p>',grupos.map(g=>'g:'+g))}
-  ${visitaSecao('🟤🟢🔵 4. Resumos por categoria',por('cat').length?por('cat').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('cat').map(d=>'d:'+d.id))}
-  ${visitaSecao('📊 5. S-88',por('s88').length?por('s88').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('s88').map(d=>'d:'+d.id))}
-  ${visitaSecao('🚨 6. Contatos de Emergência',por('contatos').length?por('contatos').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('contatos').map(d=>'d:'+d.id))}
-  ${visitaSecao('📎 7. Outros documentos',`<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px">${seta(-1,visitaAno>mi,'Ano anterior')}<b style="font-size:22px">${visitaAno}</b>${seta(1,visitaAno<ma,'Próximo ano')}</div>
+  ${visitaSecao('🟤🟢🔵 5. Resumos por categoria',por('cat').length?por('cat').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('cat').map(d=>'d:'+d.id))}
+  ${visitaSecao('📊 6. S-88',por('s88').length?por('s88').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('s88').map(d=>'d:'+d.id))}
+  ${visitaSecao('🚨 7. Contatos de Emergência',por('contatos').length?por('contatos').map(d=>visitaLink(d)).join(''):'<p class="vazio">Ainda não preparado.</p>',por('contatos').map(d=>'d:'+d.id))}
+  ${visitaSecao('📎 8. Outros documentos',`<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:10px">${seta(-1,visitaAno>mi,'Ano anterior')}<b style="font-size:22px">${visitaAno}</b>${seta(1,visitaAno<ma,'Próximo ano')}</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('visArq').click()">📎 Anexar documento</button>
      <button class="btn" style="flex:1;min-width:140px;background:#2563eb;color:#fff" onclick="document.getElementById('visFoto').click()">📷 Tirar foto</button></div>
@@ -989,6 +991,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
 function visitaQtd(){let n=0;for(const k of VISITA_MESES){if(!VIS_OFF.has('m:'+k)){const [a,m]=k.split('-').map(Number);n+=contasDoMes(a,m).length}}
   for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))n++;
   for(const d of contasDoMes(0,PERM))if(!VIS_OFF.has('p:'+d.id))n++;
+  for(const d of contasDoMes(0,AUDF))if(!VIS_OFF.has('a:'+d.id))n++;
   for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))n++;return n}
 function visitaCopiaContas(tirar){if(!nvSessao())return;
   if(tirar)return NV.db.ref('portal/visita/contasMeses').remove();
@@ -1084,9 +1087,10 @@ async function visitaEnviar(){const st=t=>{const m=document.getElementById('msgV
   st('⏳ Juntando os documentos…');
   try{for(const k of VISITA_MESES){if(VIS_OFF.has('m:'+k))continue;const [a,m]=k.split('-').map(Number);for(const d of contasDoMes(a,m))arqs.push({nome:`1 Contas/${a}-${String(m+1).padStart(2,'0')} ${MESES_CT[m]}/${nomeOk(d.nome)}`,d,area:'contas'})}
     for(const d of contasDoMes(0,PERM))if(!VIS_OFF.has('p:'+d.id))arqs.push({nome:`2 Registro Permanente/${nomeOk(d.nome)}`,d,area:'contas'});
-    const pasta={s21:'3 S-21',cat:'4 Resumos',s88:'5 S-88',contatos:'6 Contatos de Emergência'};
+    for(const d of contasDoMes(0,AUDF))if(!VIS_OFF.has('a:'+d.id))arqs.push({nome:`3 Auditorias/${d.ano}/${nomeOk(d.nome)}`,d,area:'contas'});
+    const pasta={s21:'4 S-21',cat:'5 Resumos',s88:'6 S-88',contatos:'7 Contatos de Emergência'};
     for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))arqs.push({nome:`${pasta[d.secao]||'Outros'}/${d.grupo?nomeOk(d.grupo)+'/':''}${nomeOk(d.titulo)}.html`,d,area:'visita'});
-    for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))arqs.push({nome:`7 Outros/${d.ano}/${nomeOk(d.nome)}`,d,area:'visita'});
+    for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))arqs.push({nome:`8 Outros/${d.ano}/${nomeOk(d.nome)}`,d,area:'visita'});
     if(!arqs.length)return st('Nada marcado para enviar. Marque os quadradinhos ☑ ou toque em "Preparar documentos para a visita".');
     let n=0;for(const x of arqs){x.blob=x.d.blob||await nvBaixaArq(x.area,x.d.id,x.d.tipo);n++;if(n%10===0)st(`⏳ Baixando: ${n} de ${arqs.length}…`)}
     const nomeZip='Documentos para a visita do Superintendente - '+new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')+'.zip',zip=new File([await fazZip(arqs)],nomeZip,{type:'application/zip'});
@@ -1151,18 +1155,24 @@ let contasAno=contasFaixa()[1],contasMes=null,CONTAS_DOCS=null;const CONTAS_SEL=
 function abreDBContas(){return new Promise((ok,erro)=>{const r=indexedDB.open('contasCongregacao',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})}
 async function contasCarrega(){if(nvSessao()&&(nvPapel()==='anciao'||nvPapel()==='servo'))return;try{const db=await abreDBContas();CONTAS_DOCS=await new Promise(ok=>{const q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>ok(q.result)})}catch(e){CONTAS_DOCS=[]}
-  const mi=contasFaixa()[0],velhos=CONTAS_DOCS.filter(d=>d.ano<mi&&d.mes!==PERM); // apaga sozinho os anos que passaram do prazo
-  for(const d of velhos)await contasApagaDB(d.id);CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi||d.mes===PERM);
+  const mi=contasFaixa()[0],velhos=CONTAS_DOCS.filter(d=>d.ano<mi&&!(d.mes>=PERM)); // apaga sozinho os anos que passaram do prazo
+  for(const d of velhos)await contasApagaDB(d.id);CONTAS_DOCS=CONTAS_DOCS.filter(d=>d.ano>=mi||d.mes>=PERM);
   if(ancSub==='contas')abrirAba('ancioes')}
 async function contasSalva(d){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').put(d);t.oncomplete=ok})}
 async function contasApagaDB(id){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=ok})}
-const PERM=12; // pasta "Registro Permanente": uma só, vale para todos os anos e nunca é apagada sozinha
-function contasDoMes(a,m){return (CONTAS_DOCS||[]).filter(d=>d.mes===m&&(m===PERM||d.ano===a)).sort((x,y)=>m===PERM?(y.ano-x.ano)||(x.id-y.id):x.id-y.id)}
-const nomePasta=m=>m===PERM?'📌 Registro Permanente':MESES_CT[m];
+const PERM=12,AUDF=13; // pastas "Registro Permanente" e "Auditorias": uma só cada, valem para todos os anos e nunca são apagadas sozinhas
+const pastaEspecial=m=>m===PERM||m===AUDF;
+function contasDoMes(a,m){return (CONTAS_DOCS||[]).filter(d=>d.mes===m&&(pastaEspecial(m)||d.ano===a)).sort((x,y)=>pastaEspecial(m)?(y.ano-x.ano)||(x.id-y.id):x.id-y.id)}
+const nomePasta=m=>m===PERM?'📌 Registro Permanente':m===AUDF?'🔍 Auditorias':MESES_CT[m];
+// Os documentos que antes estavam marcados como auditoria dentro dos meses vão para a pasta Auditorias
+const audNosMeses=()=>(CONTAS_DOCS||[]).filter(d=>d.aud&&d.mes<PERM);
+async function contasMoveAud(){for(const d of audNosMeses()){d.mesAntes=d.mes;d.mes=AUDF;
+    try{if(d.nv)await NV.db.ref('portal/contas/docs/'+d.id).update({mes:AUDF,mesAntes:d.mesAntes});else await contasSalva(d)}catch(e){}}
+  contasMes=AUDF;abrirAba('ancioes')}
 const PERM_RE=/registro\s+permanente|permanent\s+record/i;
 // Procura o Registro Permanente nos documentos do ano (nome do arquivo e texto do PDF)
 async function contasProcuraPerm(){const ano=contasAno,st=(t,c)=>{const e=document.getElementById('msgPerm');if(e){e.style.color=c||'var(--verde)';e.innerHTML=t}};
-  const lista=(CONTAS_DOCS||[]).filter(d=>d.ano===ano&&d.mes!==PERM);if(!lista.length)return st('Nenhum documento em '+ano+'.','#f59e0b');
+  const lista=(CONTAS_DOCS||[]).filter(d=>d.ano===ano&&d.mes<PERM);if(!lista.length)return st('Nenhum documento em '+ano+'.','#f59e0b');
   const achados=[];let semTexto=0,n=0;
   for(const d of lista){n++;st(`⏳ Procurando em ${ano}: ${n} de ${lista.length}… (não feche a página)`);
     let tem=PERM_RE.test(d.nome||'');
@@ -1195,25 +1205,28 @@ function telaContas(){
      <input type="file" id="contasPasta" webkitdirectory multiple style="display:none" onchange="contasLote(this.files);this.value=''">
      <div id="msgLote" style="margin-top:6px;font-size:14px"></div>
      <button class="btn cinza" style="width:100%;margin-top:10px" onclick="contasResumo()">📊 Conferir o que já foi colocado (todos os anos)</button>
-     <button class="btn cinza" style="width:100%;margin-top:10px" onclick="contasProcuraAud()">🔎 Procurar auditoria em todos os documentos</button>
      <button class="btn cinza" style="width:100%;margin-top:10px" onclick="contasProcuraPerm()">📌 Procurar o Registro Permanente em ${contasAno}</button>
      <div id="msgPerm" style="margin-top:6px;font-size:14px"></div>
-     <div id="msgAud" style="margin-top:6px;font-size:14px"></div></div>`:''}</div>`;
+</div>`:''}</div>`;
   if(contasMes===null){
     const anc=papel==='anciao';
     const qp=contasDoMes(contasAno,PERM).length;
-    return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<button class="cartao" style="cursor:pointer;text-align:center;padding:14px 8px;margin:0 0 10px;width:100%;font:inherit;color:inherit;border:2px solid var(--ouro)" onclick="contasMes=PERM;abrirAba('ancioes')">
-       <div style="font-size:30px">${qp?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">📌 Registro Permanente</div>
-       <div class="vazio" style="font-size:13px">${qp?qp+' documento'+(qp>1?'s':''):'vazia'} · uma pasta só para todos os anos, nunca é apagada sozinha</div></button>
+    const cartaoEsp=(m,txt)=>{const q=contasDoMes(contasAno,m).length;return `<button class="cartao" style="cursor:pointer;text-align:center;padding:14px 8px;margin:0;width:100%;font:inherit;color:inherit;border:2px solid ${m===PERM?'var(--ouro)':'#7c3aed'}" onclick="contasMes=${m};abrirAba('ancioes')">
+       <div style="font-size:30px">${q?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">${nomePasta(m)}</div>
+       <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'} · ${txt}</div></button>`};
+    const velhas=audNosMeses().length;
+    return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 10px">${cartaoEsp(PERM,'todos os anos, nunca é apagada sozinha')}${cartaoEsp(AUDF,'todos os anos, separada dos meses')}</div>
+      ${velhas?`<div class="cartao" style="border:2px dashed #7c3aed;padding:12px 14px">${velhas} documento${velhas>1?'s':''} que estava${velhas>1?'m':''} marcado${velhas>1?'s':''} como auditoria ainda ${velhas>1?'estão':'está'} dentro dos meses.
+        <button class="btn" style="margin-top:8px;background:#7c3aed;color:#fff" onclick="contasMoveAud()">🔍 Mover para a pasta Auditorias</button></div>`:''}
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length,k=contasAno+'-'+m,mk=CONTAS_SEL.has(k);
       return `<div style="position:relative"><button class="cartao" style="cursor:pointer;text-align:center;padding:16px 8px;margin:0;width:100%;font:inherit;color:inherit;${mk?'outline:3px solid var(--ouro)':''}" onclick="contasMes=${m};abrirAba('ancioes')">
        <div style="font-size:34px">${q?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">${n}</div>
-       <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'}</div>${contasDoMes(contasAno,m).some(d=>d.aud)?'<div style="margin-top:6px;font-size:12px;font-weight:700;color:#fff;background:#7c3aed;border-radius:999px;padding:3px 8px;display:inline-block">🔍 Contém auditoria</div>':''}</button>
+       <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'}</div></button>
        ${anc?`<label style="position:absolute;top:6px;right:8px;display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer" title="Marcar para enviar"><input type="checkbox" style="width:20px;height:20px" ${mk?'checked':''} onchange="contasMarca('${k}',this.checked)"></label>`:''}</div>`}).join('')}</div>`;
   }
   const docs=contasDoMes(contasAno,contasMes);
   return topo+`<div class="cartao"><button class="btn voltar" onclick="contasMes=null;abrirAba('ancioes')">← Voltar aos meses</button>
-   <h3 style="margin-top:12px">📂 ${contasMes===PERM?'📌 Registro Permanente (todos os anos)':MESES_CT[contasMes]+' de '+contasAno}</h3>
+   <h3 style="margin-top:12px">📂 ${pastaEspecial(contasMes)?nomePasta(contasMes)+' (todos os anos)':MESES_CT[contasMes]+' de '+contasAno}</h3>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
      <button class="btn" style="flex:1;min-width:140px" onclick="document.getElementById('contasArq').click()">📎 Anexar documento</button>
      <button class="btn" style="flex:1;min-width:140px;background:#2563eb;color:#fff" onclick="document.getElementById('contasFoto').click()">📷 Tirar foto</button></div>
@@ -1226,7 +1239,6 @@ function telaContas(){
    ${docs.length?docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0">
      <span style="font-size:22px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
      <a href="${urlDe(d,'ct-'+d.id)}" target="_blank" rel="noopener" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
-     <label style="display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;cursor:pointer;${d.aud?'color:#a78bfa;font-weight:700':''}" title="Este documento é da auditoria"><input type="checkbox" style="width:18px;height:18px" ${d.aud?'checked':''} onchange="contasMarcaAud(${d.id},this.checked)">🔍 Auditoria</label>
      <button class="btn" style="background:#7a1f2b;color:#fff;padding:6px 10px" onclick="contasApaga(${d.id})">Apagar</button></div>`).join('')
      :'<p class="vazio">Nenhum documento nesta pasta ainda.</p>'}</div>`;
 }
@@ -1279,10 +1291,10 @@ function contasResumo(){const [mi,ma]=contasFaixa(),anos=[];for(let a=Math.max(m
   const linhas=anos.map(a=>`<tr><th style="text-align:left;padding:6px 8px">${a}</th>${MESES_CT.map((n,m)=>{const q=contasDoMes(a,m).length;total+=q;
     if(!q&&passou(a,m))vazios.push(n+' de '+a);
     const cor=q?'background:rgba(22,163,74,.25)':(passou(a,m)?'background:rgba(245,158,11,.25)':'opacity:.4');
-    return `<td style="text-align:center;padding:6px 4px;border-radius:6px;${cor};cursor:pointer" title="${n} de ${a}" onclick="document.getElementById('modalResumo').remove();contasAno=${a};contasMes=${m};abrirAba('ancioes')">${q||'—'}${contasDoMes(a,m).some(d=>d.aud)?' 🔍':''}</td>`}).join('')}<td style="text-align:center;font-weight:700">${MESES_CT.reduce((t,_,m)=>t+contasDoMes(a,m).length,0)}</td></tr>`).join('');
+    return `<td style="text-align:center;padding:6px 4px;border-radius:6px;${cor};cursor:pointer" title="${n} de ${a}" onclick="document.getElementById('modalResumo').remove();contasAno=${a};contasMes=${m};abrirAba('ancioes')">${q||'—'}</td>`}).join('')}<td style="text-align:center;font-weight:700">${MESES_CT.reduce((t,_,m)=>t+contasDoMes(a,m).length,0)}</td></tr>`).join('');
   const m=document.createElement('div');m.id='modalResumo';m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:90;padding:14px';
   m.innerHTML=`<div class="caixa" style="max-width:860px;width:100%;max-height:92vh;overflow:auto"><h2>📊 Contas guardadas</h2>
-   <p style="font-size:14px;color:var(--sub)">Número de documentos em cada mês. Verde: tem documento. Amarelo: mês que já passou e está vazio. 🔍: tem auditoria. Toque num mês para abrir.</p>
+   <p style="font-size:14px;color:var(--sub)">Número de documentos em cada mês. Verde: tem documento. Amarelo: mês que já passou e está vazio. Toque num mês para abrir.</p>
    <div style="overflow-x:auto"><table style="border-collapse:separate;border-spacing:3px;font-size:14px;width:100%"><thead><tr><th></th>${MESES_CT.map(n=>`<th style="font-size:12px">${n.slice(0,3)}</th>`).join('')}<th style="font-size:12px">Total</th></tr></thead><tbody>${linhas}</tbody></table></div>
    <p style="font-size:15px;margin-top:10px">Total: <b>${total}</b> documento${total===1?'':'s'}.</p>
    ${vazios.length?`<p style="font-size:14px;color:#f59e0b">⚠️ ${vazios.length} ${vazios.length===1?'mês vazio':'meses vazios'}${vazios.length<=12?': '+vazios.join(', '):' (os amarelos no quadro)'}.</p>`:'<p style="font-size:14px;color:var(--verde)">✔ Todos os meses que já passaram têm documento.</p>'}
@@ -1327,18 +1339,18 @@ async function contasLoteGuarda(){const l=CT_LOTE||[],m=document.getElementById(
   if(!nvSessao())return st('Entre pela nuvem (Responsável ou o seu login) para guardar.','#ef4444');
   let id=Date.now(),n=0,erro=0;
   for(const x of l){st(`⏳ Guardando ${n+1} de ${l.length}… (não feche a página)`);
-    try{const f=await diminuiFoto(x.f),d={id:id++,ano:x.ano,mes:x.mes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER};if(await ehAuditoria(f,x.cam))d.aud=true;
+    try{const f=await diminuiFoto(x.f),d={id:id++,ano:x.ano,mes:x.mes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER};
       await nvSobeArq('contas',d.id,f);await NV.db.ref('portal/contas/docs/'+d.id).set(d);n++}catch(e){erro++}}
   CT_LOTE=null;abrirAba('ancioes');
   st(`✔ ${n} documento${n===1?'':'s'} guardado${n===1?'':'s'} na nuvem.`+(erro?` ${erro} deram erro — tente de novo (os que já entraram não repetem).`:''),erro?'#f59e0b':'')}
 async function contasAdiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^image\//.test(f.type)||/\.pdf$/i.test(f.name));
   if(!fs.length){msg('msgContas','Só PDF ou foto.');return}
   if(nvSessao()){msg('msgContas','⏳ Guardando na nuvem…',1);let id=Date.now();
-    try{for(const f0 of fs){const f=await diminuiFoto(f0),d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER};if(await ehAuditoria(f))d.aud=true;
+    try{for(const f0 of fs){const f=await diminuiFoto(f0),d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type||'application/pdf',nv:true,audV:AUD_VER};
       await nvSobeArq('contas',d.id,f);await NV.db.ref('portal/contas/docs/'+d.id).set(d)}}
     catch(e){return msg('msgContas','Não foi possível guardar na nuvem: '+(e.message||e))}
     abrirAba('ancioes');return msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+' na nuvem.',1)}
-  let id=Date.now();for(const f of fs){const d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f,audV:AUD_VER};if(await ehAuditoria(f))d.aud=true;await contasSalva(d);CONTAS_DOCS.push(d)}
+  let id=Date.now();for(const f of fs){const d={id:id++,ano:contasAno,mes:contasMes,nome:f.name,tipo:f.type,blob:f,audV:AUD_VER};await contasSalva(d);CONTAS_DOCS.push(d)}
   abrirAba('ancioes');msg('msgContas','✔ '+fs.length+' documento'+(fs.length>1?'s':'')+' guardado'+(fs.length>1?'s':'')+'.',1)}
 function contasApaga(id){const d=CONTAS_DOCS.find(x=>x.id===id);if(!d)return;
   pedeMestre('Apagar documento — '+esc(d.nome),async()=>{if(d.nv){await nvApagaArq('contas',id,'docs');return}await contasApagaDB(id);CONTAS_DOCS=CONTAS_DOCS.filter(x=>x.id!==id);abrirAba('ancioes')})}
