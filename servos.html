@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220q';
+const VERSAO='20261220r';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -921,7 +921,12 @@ function telaAnciaos(){
    1 Contas (meses escolhidos da pasta Contas) · 2 S-21 por grupo · 3 Resumos P. Regular/P. Auxiliar/Publicador
    4 S-88 · 5 Contatos de Emergência · 6 Outros documentos (anexados à mão)
    As cópias 2 a 5 são geradas pelo próprio Relatório (aberto escondido) e guardadas como páginas prontas para imprimir/PDF. */
-const VIS_OFF=new Set();   // itens desmarcados para o envio por Gmail (começa tudo marcado)
+const VIS_OFF=new Set();
+// Auditorias na visita: já vêm marcadas só as 2 últimas (os 2 trimestres mais recentes que têm auditoria); as outras ficam desmarcadas
+const VIS_AUD_VISTAS=new Set();
+function audOrdem(){return contasDoMes(0,AUDF).slice().sort((x,y)=>((y.asv||0)*10+(y.tri||0))-((x.asv||0)*10+(x.tri||0))||y.id-x.id)}
+function audUltimas(){const tris=[...new Set(audOrdem().filter(d=>d.tri).map(d=>d.asv*10+d.tri))].slice(0,2);return audOrdem().filter(d=>d.tri&&tris.includes(d.asv*10+d.tri))}
+function visAudPadrao(){const ult=new Set(audUltimas().map(d=>d.id));for(const d of contasDoMes(0,AUDF)){if(VIS_AUD_VISTAS.has(d.id))continue;VIS_AUD_VISTAS.add(d.id);if(!ult.has(d.id))VIS_OFF.add('a:'+d.id)}}   // itens desmarcados para o envio por Gmail (começa tudo marcado)
 function vck(k){return `<input type="checkbox" title="Enviar" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;cursor:pointer" ${VIS_OFF.has(k)?'':'checked'} onclick="event.stopPropagation()" onchange="this.checked?VIS_OFF.delete('${k.replace(/'/g,"\\'")}'):VIS_OFF.add('${k.replace(/'/g,"\\'")}');abrirAba('ancioes')">`}
 function vckSec(ks){const on=ks.length&&ks.every(k=>!VIS_OFF.has(k));return ks.length?`<input type="checkbox" title="Marcar ou desmarcar a parte inteira" style="width:20px;height:20px;vertical-align:middle;margin-right:8px;cursor:pointer" ${on?'checked':''} onchange="${JSON.stringify(ks).replace(/"/g,'&quot;')}.forEach(k=>this.checked?VIS_OFF.delete(k):VIS_OFF.add(k));abrirAba('ancioes')">`:''}
 let visitaAno=new Date().getFullYear(),VISITA_DOCS=null,visitaLocal=[],VISITA_GER=[],VISITA_MESES=[],VISITA_INFO={},visitaAbertos={};
@@ -965,7 +970,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
      :'<p class="vazio" style="margin-top:8px">Escolha os meses (normalmente os 6 últimos) e toque em "Copiar para a visita".</p>'}`,meses.map(([a,m])=>'m:'+a+'-'+m))}
   ${(()=>{const rp=contasDoMes(0,PERM);return visitaSecao('📌 2. Registro Permanente',rp.length?rp.map(d=>`<div style="padding:6px 0;border-top:1px solid var(--line)">${vck('p:'+d.id)}<a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a> <span style="font-size:13px;color:var(--sub)">(${d.ano})</span></div>`).join('')
      :'<p class="vazio">A pasta Registro Permanente (aba Contas) está vazia.</p>',rp.map(d=>'p:'+d.id))})()}
-  ${(()=>{const au=contasDoMes(0,AUDF);return visitaSecao('🔍 3. Auditorias',au.length?au.map(d=>`<div style="padding:6px 0;border-top:1px solid var(--line)">${vck('a:'+d.id)}<a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a> <span style="font-size:13px;color:var(--sub)">(${d.tri?d.tri+'º trim. — '+triNome(d.asv,d.tri):'sem trimestre'})</span></div>`).join('')
+  ${(()=>{visAudPadrao();const au=audOrdem();return visitaSecao('🔍 3. Auditorias',au.length?'<p style="font-size:13px;color:var(--sub);margin:0 0 6px">Já vêm marcadas as 2 últimas auditorias. Para mandar outra, marque ☑.</p>'+au.map(d=>`<div style="padding:6px 0;border-top:1px solid var(--line)">${vck('a:'+d.id)}<a href="${lnkC(d)}" style="color:var(--ciano)">📄 ${esc(d.nome)}</a> <span style="font-size:13px;color:var(--sub)">(${d.tri?d.tri+'º trim. — '+triNome(d.asv,d.tri):'sem trimestre'})</span></div>`).join('')
      :'<p class="vazio">A pasta Auditorias (aba Contas) está vazia.</p>',au.map(d=>'a:'+d.id))})()}
   ${visitaSecao('📋 4. S-21 — cartões por grupo',grupos.length?grupos.map(g=>{const ds=por('s21').filter(d=>d.grupo===g),ab=visitaAbertos[g];
      return `<div style="border-top:1px solid var(--line);padding:6px 0">${vck('g:'+g)}<a href="#" style="color:var(--txt);font-weight:700;text-decoration:none" onclick="visitaAbertos['${esc(g)}']=!visitaAbertos['${esc(g)}'];abrirAba('ancioes');return false">${ab?'📂':'📁'} ${esc(g)} <span style="font-weight:400;color:var(--sub)">(${ds.length} ${ds.length===1?'cartão':'cartões'})</span></a>
@@ -991,7 +996,7 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
 function visitaQtd(){let n=0;for(const k of VISITA_MESES){if(!VIS_OFF.has('m:'+k)){const [a,m]=k.split('-').map(Number);n+=contasDoMes(a,m).length}}
   for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))n++;
   for(const d of contasDoMes(0,PERM))if(!VIS_OFF.has('p:'+d.id))n++;
-  for(const d of contasDoMes(0,AUDF))if(!VIS_OFF.has('a:'+d.id))n++;
+  visAudPadrao();for(const d of contasDoMes(0,AUDF))if(!VIS_OFF.has('a:'+d.id))n++;
   for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))n++;return n}
 function visitaCopiaContas(tirar){if(!nvSessao())return;
   if(tirar)return NV.db.ref('portal/visita/contasMeses').remove();
@@ -1023,7 +1028,7 @@ function visitaTermino(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
     const limpa=async()=>{const upd={contasMeses:null,'info/data':null,'info/qtd':null,'info/ultima':Date.now()};
       VISITA_GER.forEach(d=>{upd['gerados/'+d.id]=null;upd['arq/'+d.id]=null});
       if(outros)(VISITA_DOCS||[]).forEach(d=>{upd['docs/'+d.id]=null;upd['arq/'+d.id]=null});
-      try{await NV.db.ref('portal/visita').update(upd);VIS_OFF.clear();visitaAbertos={};abrirAba('ancioes');
+      try{await NV.db.ref('portal/visita').update(upd);VIS_OFF.clear();VIS_AUD_VISTAS.clear();visitaAbertos={};abrirAba('ancioes');
         const x=document.getElementById('msgVisPrep');if(x){x.style.color='var(--verde)';x.textContent='✔ Pasta limpa para a próxima visita. Os originais continuam guardados.'}}
       catch(e){alert('Não foi possível limpar: '+(e.message||e))}};
     if(outros)pedeMestre('Apagar também os "Outros documentos" da visita',limpa);else limpa()}}
@@ -1087,7 +1092,7 @@ async function visitaEnviar(){const st=t=>{const m=document.getElementById('msgV
   st('⏳ Juntando os documentos…');
   try{for(const k of VISITA_MESES){if(VIS_OFF.has('m:'+k))continue;const [a,m]=k.split('-').map(Number);for(const d of contasDoMes(a,m))arqs.push({nome:`1 Contas/${a}-${String(m+1).padStart(2,'0')} ${MESES_CT[m]}/${nomeOk(d.nome)}`,d,area:'contas'})}
     for(const d of contasDoMes(0,PERM))if(!VIS_OFF.has('p:'+d.id))arqs.push({nome:`2 Registro Permanente/${nomeOk(d.nome)}`,d,area:'contas'});
-    for(const d of contasDoMes(0,AUDF))if(!VIS_OFF.has('a:'+d.id))arqs.push({nome:`3 Auditorias/${d.tri?'Ano de serviço '+d.asv+'/'+d.tri+'º trimestre ('+triNome(d.asv,d.tri)+')':'Sem trimestre'}/${nomeOk(d.nome)}`,d,area:'contas'});
+    visAudPadrao();for(const d of contasDoMes(0,AUDF))if(!VIS_OFF.has('a:'+d.id))arqs.push({nome:`3 Auditorias/${d.tri?'Ano de serviço '+d.asv+'/'+d.tri+'º trimestre ('+triNome(d.asv,d.tri)+')':'Sem trimestre'}/${nomeOk(d.nome)}`,d,area:'contas'});
     const pasta={s21:'4 S-21',cat:'5 Resumos',s88:'6 S-88',contatos:'7 Contatos de Emergência'};
     for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))arqs.push({nome:`${pasta[d.secao]||'Outros'}/${d.grupo?nomeOk(d.grupo)+'/':''}${nomeOk(d.titulo)}.html`,d,area:'visita'});
     for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))arqs.push({nome:`8 Outros/${d.ano}/${nomeOk(d.nome)}`,d,area:'visita'});
