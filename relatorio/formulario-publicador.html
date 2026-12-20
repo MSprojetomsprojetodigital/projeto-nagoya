@@ -173,7 +173,9 @@ a{color:#7DD3FC}
   function caminhosDoPapel() {
     if (!adminNuvem) return ['membros', 's3', 'config'];
     var c = ['membros', 'relatorios', 's3', 's88', 'config', 's21', 'inativos', 'contatos', 'remocoes', 'visitas61'];
-    c.push(ehDono() ? 'acesso' : 'acesso/chave'); // ajudantes so leem a chave (embaralhada)
+    var noPortal = window.parent !== window && (function () { try { return !!window.parent.pedeMestre; } catch (e) { return false; } })(); // aberto dentro do portal
+    if (ehDono()) c.push('acesso');
+    else if (!noPortal) c.push('acesso/chave'); // ajudantes so leem a chave (embaralhada); no portal quem confirma e a chave mestre
     return c;
   }
 
