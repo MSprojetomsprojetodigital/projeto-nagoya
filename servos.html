@@ -332,7 +332,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261220v';
+const VERSAO='20261220w';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1584,14 +1584,16 @@ let editorLiberado=false;
 /* Link dos Documentos JW (Coordenador e Secretário) — salvos no aparelho por enquanto */
 const LINKS_CORPO=[{k:'linkDocsJw',t:'Documentos JW',ic:'📑',ph:'https://...'}]; // JW Hub tirado a pedido
 const LINKV={},editLink={};LINKS_CORPO.forEach(o=>{try{LINKV[o.k]=localStorage.getItem(o.k)||''}catch(e){LINKV[o.k]=''}});
+const BTN_HUB=`<a class="btn" href="https://hub.jw.org/" target="_blank" rel="noopener" style="flex:2;min-width:180px;text-align:center;text-decoration:none;background:#4f46e5;color:#fff">🌐 Abrir JW Hub</a>`;
 function blocoLink(o){const L=LINKV[o.k],tem=L&&!editLink[o.k];
-  return `<div class="cartao" style="padding:14px 16px"><h3 style="margin-bottom:8px">${o.ic} ${o.t}</h3>
+  return `<div class="cartao" style="padding:14px 16px"><h3 style="margin-bottom:8px">${o.ic} ${o.t}${o.k==='linkDocsJw'?' · 🌐 JW Hub':''}</h3>
    ${tem?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
      <a class="btn" href="${esc(L)}" target="_blank" rel="noopener" style="flex:2;min-width:180px;text-align:center;text-decoration:none">${o.ic} Abrir ${o.t}</a>
+     ${o.k==='linkDocsJw'?BTN_HUB:''}
      <button class="btn cinza" style="flex:1;min-width:110px" onclick="editLink['${o.k}']=true;abrirAba('ancioes')">Trocar link</button>
      <button class="btn" style="flex:1;min-width:110px;background:#b91c1c" onclick="limpaLink('${o.k}',this)">Limpar</button></div>
      <div style="font-size:12px;color:var(--sub);margin-top:6px;word-break:break-all">${esc(L)}</div>`
-   :`<div style="display:flex;gap:10px;flex-wrap:wrap"><input id="in_${o.k}" style="flex:3;min-width:200px;margin:0" placeholder="Cole aqui o link do ${o.t} (${o.ph})" value="${esc(L)}">
+   :`${o.k==='linkDocsJw'?`<div style="display:flex;margin-bottom:8px">${BTN_HUB}</div>`:''}<div style="display:flex;gap:10px;flex-wrap:wrap"><input id="in_${o.k}" style="flex:3;min-width:200px;margin:0" placeholder="Cole aqui o link do ${o.t} (${o.ph})" value="${esc(L)}">
      <button class="btn" style="flex:1;min-width:110px" onclick="salvaLink('${o.k}')">Salvar link</button>
      ${L?`<button class="btn cinza" onclick="editLink['${o.k}']=false;abrirAba('ancioes')">Cancelar</button>`:''}</div>`}
    <div class="erro" id="msg_${o.k}" style="min-height:0;margin:4px 0 0"></div></div>`}
