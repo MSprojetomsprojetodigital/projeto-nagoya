@@ -1396,6 +1396,7 @@ const EXEMPLO = [
 /* =========================================================
    3. ARMAZENAMENTO (Firebase ou modo de teste)
    ========================================================= */
+function abertoPeloIcone(){ try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch { return false; } }
 const DB = {
   modo: CONFIG.firebase.apiKey ? "firebase" : "teste",
   fs: null, auth: null, temasExistem: false,
@@ -1404,6 +1405,9 @@ const DB = {
     if (this.modo !== "firebase") return;
     firebase.initializeApp(CONFIG.firebase);
     this.fs = firebase.firestore();
+    // Aberto pelo ícone na tela: usa a conexão simples (long polling) desde o começo.
+    // Em alguns celulares a conexão normal trava muito tempo antes de mudar sozinha.
+    if (abertoPeloIcone()) try { this.fs.settings({ experimentalForceLongPolling: true, merge: true }); } catch (e) { console.warn("Firestore settings:", e); }
     this.auth = firebase.auth();
   },
 
@@ -5234,8 +5238,10 @@ if (PAGINA === "publico"){
       previa: AG_PREVIA, esperarLogin: agEsperarLogin, abrirAba: k => abrirQuadroAba(k) });
     // Serviço de Campo: outra conexão, só de leitura; atualiza sozinho e não atrasa o resto do quadro
     if (window.CAMPO && PAGINA === "publico" && DB.modo === "firebase") CAMPO.iniciar({ el: $("#sc-quadro"), firebase, previa: AG_PREVIA, aoMudar: renderQuadroAbas });
-    await Promise.all([carregarVm(), carregarAg(), window.IND && PAGINA === "publico" ? IND.carregar() : null]);
-    render(); return;
+    // Mostra logo o que já chegou (discursos); Vida e Ministério, Anúncios e Indicadores aparecem cada um quando terminar
+    render();
+    await Promise.all([carregarVm().then(render), carregarAg().then(render), window.IND && PAGINA === "publico" ? IND.carregar().then(render) : null]);
+    return;
   }
   S.aba = "prog";
   DB.aoMudarLogin(async v => {
