@@ -493,6 +493,18 @@ function mq(jp,en){var q=un(jp||en).trim();if(jp&&q&&!/[県市]/.test(q)&&/区/.
 function pin(x){var L=un(x[11]||"").trim();if(/^https?:\/\//.test(L))return esc(L);return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq(x[6],x[4]));}
 function dmy(t){var d=new Date(t);return("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear();}
 function save(tid){PUBD=true;var s=S[tid],v=JSON.stringify({g:s.g,h:s.h,vh:s.vh,ar:s.ar,u:s.u||[]});LAST[tid]=v;try{if(DB)DB.doc("territorios/t"+tid).set({data:v}).catch(function(e){alert("Não foi possível salvar ("+(e.code||e)+"). Avise o responsável.");});else localStorage.setItem("t"+tid,v);}catch(e){}}
+// Data ou condição de UMA porta: lê a versão mais nova da nuvem e muda só essa porta (transação).
+// Assim, duas pessoas no mesmo território ao mesmo tempo não apagam a data uma da outra.
+function savePorta(tid,k,ci,val){PUBD=true;if(!DB||!DB.runTransaction||!k){save(tid);return;}
+ var ref=DB.doc("territorios/t"+tid),novo=null;
+ DB.runTransaction(function(tr){return tr.get(ref).then(function(sn){
+   var o=null;try{o=sn.exists?JSON.parse(sn.data().data||"null"):null;}catch(e){o=null;}
+   var x=null;if(o&&!Array.isArray(o)&&o.g)o.g.forEach(function(g){(g.r||[]).forEach(function(r){if(r[10]===k)x=r;});});
+   if(!x){var s=S[tid];novo=JSON.stringify({g:s.g,h:s.h,vh:s.vh,ar:s.ar,u:s.u||[]});tr.set(ref,{data:novo});return;}  // porta ainda não está na nuvem: grava o território todo, como antes
+   x[ci]=val;o.vh=o.vh||{};(o.vh[k]=o.vh[k]||[]).push({t:Date.now(),d:x[0],c:x[1]});
+   novo=JSON.stringify(o);tr.set(ref,{data:novo});});})
+ .then(function(){if(novo&&novo!==LAST[tid]){LAST[tid]=novo;load(tid,novo);if(tid===CUR||ADM)render();}})
+ .catch(function(e){alert("Não foi possível salvar ("+(e.code||e)+"). Confira a internet e tente de novo.");});}
 function saveGen(){var v=JSON.stringify({rs:RS,area:AREA,dl:DL,le:LE,tg:window.TG||{},gx:window.GX||[],zid:window.ZID||"860 418 5501",rsn:window.RSN||[],pc:window.PC||{},mc2:window.MC||{},gn:window.GN||{},rk:window.RK||[]});LAST.gen=v;try{if(gen)gen.set({data:v});else localStorage.setItem("tgeral",v);}catch(e){}}
 function saveCfg(){try{if(cfg){cfg.set({pin:PH,master:MK});if(window.FB_DB)FB_DB.doc("territorios/pin").set({pin:PH||null});}else{localStorage.setItem("t7pin",PH||"");localStorage.setItem("t7mk",MK||"");}}catch(e){}}
 function load(tid,v){var o=JSON.parse(v),s=S[tid];
@@ -587,7 +599,7 @@ T.onchange=function(e){var t=e.target;
  var k=t.dataset.k;if(!k)return;
  var p=k.split("_"),x=S[CUR].g[p[0]].r[p[1]];
  if(t.type==="date")x[0]=t.value;else x[1]=t.value;
- logV(CUR,x);save(CUR);render();
+ logV(CUR,x);render();savePorta(CUR,x[10],t.type==="date"?0:1,t.value);
 };
 // ---------- área e endereços ----------
 var AREA0="稲沢市 = Inazawa\n清須市 = Kiyosu\nあま市 = Ama\n大治町 = Oharu\n津島市 = Tsushima\n愛西市 = Aisai\n蟹江町 = Kanie\n弥富市 = Yatomi\n飛島村 = Tobishima\n中川区 = Nakagawa\n中村区 = Nakamura\n港区 = Minato\n南区 = Minami\n熱田区 = Atsuta\n中区 = Naka";
