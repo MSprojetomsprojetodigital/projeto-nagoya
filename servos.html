@@ -379,7 +379,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223t';
+const VERSAO='20261223u';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1418,7 +1418,8 @@ function enqCampo(q,r,dis){const v=r[q.k]||'',id='enq_'+q.k,lab=q.t==='vol'?'':`
   if(q.t==='area')return `<div class="enq-c">${lab}<textarea rows="3" maxlength="800" ${dis} oninput="enqMuda('${q.k}',this.value)">${esc(v)}</textarea></div>`;
   if(q.t==='vol'){const l=(r.vol&&r.vol.length)?r.vol:[{n:'',d:''}];return `<div class="enq-c">${l.map((x,i)=>`<div class="enq-vol"><b>Serviço Voluntário ${'①②③④⑤⑥'[i]}</b>
      <div class="enq-q">${i+1}) Nome do publicador(a) <span class="enq-req">*</span><div class="enq-jp">奉仕者の名前を書いてください。</div></div><input value="${esc(x.n)}" maxlength="60" ${dis} oninput="enqVol(${i},'n',this.value)">
-     <div class="enq-q">Nome do departamento <span class="enq-req">*</span><div class="enq-jp">部門の名前を書いてください。</div></div><input value="${esc(x.d)}" maxlength="60" ${dis} oninput="enqVol(${i},'d',this.value)">
+     <div class="enq-q">Nome do departamento <span class="enq-req">*</span><div class="enq-jp">部門の名前を書いてください。</div></div>${(()=>{const outro=x.o||(x.d&&!DEPTOS.includes(x.d));return `<select ${dis} onchange="enqVolDep(${i},this.value)"><option value="">Escolher</option>${DEPTOS.map(d=>`<option ${!outro&&x.d===d?'selected':''}>${esc(d)}</option>`).join('')}<option value="__outro" ${outro?'selected':''}>Outro (escrever)</option></select>
+       ${outro?`<input value="${esc(x.d)}" maxlength="60" placeholder="Nome do departamento" ${dis} oninput="enqVol(${i},'d',this.value)">`:''}`})()}
      ${l.length>1&&!dis?`<button type="button" class="btn cinza mini" onclick="enqVolTira(${i})">Tirar</button>`:''}</div>`).join('')}
      ${l.length<6&&!dis?`<button type="button" class="btn cinza mini" onclick="enqVolMais()">+ Há mais publicador que vai servir em algum departamento? 同行者の中に他にも…</button>`:''}</div>`}
   return `<div class="enq-c">${lab}<input value="${esc(v)}" maxlength="100" ${dis} oninput="enqMuda('${q.k}',this.value)"></div>`}
@@ -1428,6 +1429,8 @@ function enqForm(c,r,previa){const dis=previa?'disabled':'';let h='';
     <div id="enqCampos">${h}</div>${previa?'':`<div class="enq-fim"><div>Muito obrigado pela sua colaboração! Clique “Enviar” para encerrar sua resposta.</div><div class="enq-jp">皆さんのご協力に感謝いたします。回答の「送信」ボタンを押してください。</div>
     <button class="btn" style="width:100%;margin-top:10px;background:#16a34a;color:#fff" onclick="enqEnvia()">📨 ${enqEditando?'Salvar a alteração':'Enviar'}</button>${enqEditando?`<button class="btn cinza" style="width:100%;margin-top:6px" onclick="enqEditando=null;ENQ_F={};abrirAba('enquete')">Cancelar</button>`:''}<div id="msgEnq" style="margin-top:8px"></div></div>`}</div>`}
 function enqMuda(k,v,redes){ENQ_F[k]=v;if(redes){const y=window.scrollY,c=document.getElementById('enqCampos');if(c){const t=document.createElement('div');t.innerHTML=enqForm(ENQ,ENQ_F,false);c.replaceWith(t.querySelector('#enqCampos'));window.scrollTo(0,y)}}}
+const DEPTOS=['Estacionamento','Indicador','Som','Palco','Achados e perdidos','Contas','Limpeza','Superintendente do congresso','Superintendente da assembleia'];
+function enqVolDep(i,v){ENQ_F.vol=(ENQ_F.vol&&ENQ_F.vol.length)?ENQ_F.vol:[{n:'',d:''}];const x=ENQ_F.vol[i];if(v==='__outro'){x.o=true;x.d=''}else{x.o=false;x.d=v}enqMuda('vol',ENQ_F.vol,1)}
 function enqVol(i,f,v){ENQ_F.vol=(ENQ_F.vol&&ENQ_F.vol.length)?ENQ_F.vol:[{n:'',d:''}];ENQ_F.vol[i][f]=v}
 function enqVolMais(){ENQ_F.vol=(ENQ_F.vol&&ENQ_F.vol.length)?ENQ_F.vol:[{n:'',d:''}];ENQ_F.vol.push({n:'',d:''});enqMuda('vol',ENQ_F.vol,1)}
 function enqVolTira(i){ENQ_F.vol.splice(i,1);enqMuda('vol',ENQ_F.vol,1)}
