@@ -353,7 +353,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223e';
+const VERSAO='20261223f';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1204,8 +1204,13 @@ async function pesqSalva(publicar){const c=pesqLe(),o={tipo:c.tipo,dias:c.dias,a
 // Guarda a pesquisa e quem aceitou ser voluntário (portal/anc/pesqHist, só anciãos)
 async function pesqArquiva(){if(!PESQ||!nvSessao())return;const o=Object.assign({},PESQ,{resp:pesqLista().map(r=>({nome:r.nome,dias:r.dias||{},quando:r.quando})),guardado:Date.now()});
   try{await NV.db.ref('portal/anc/pesqHist/'+PESQ.id).set(o)}catch(e){console.warn('histórico da pesquisa',e)}}
-function pesqNova(){pedeMestre('Começar uma nova pesquisa',async()=>{await pesqArquiva();try{await NV.db.ref('portal/geral/pesquisaResp').remove();await NV.db.ref('portal/geral/pesquisa').remove()}catch(e){}
+function pesqNova(){pedeMestre('Guardar no histórico e começar nova',async()=>{await pesqArquiva();try{await NV.db.ref('portal/geral/pesquisaResp').remove();await NV.db.ref('portal/geral/pesquisa').remove()}catch(e){}
   pesqEd=pesqModelo('assembleia');pesqEd.linhas=20;pesqEd.notas='';abrirAba('ancioes')},'A pesquisa atual vai para o histórico, com os nomes. Insira a chave mestre.')}
+function pesqApaga(){pedeMestre('Apagar a pesquisa',async()=>{try{await NV.db.ref('portal/geral/pesquisaResp').remove();await NV.db.ref('portal/geral/pesquisa').remove()}
+  catch(e){return alert('Não foi possível apagar ('+(e.code||e.message||e)+').')}pesqEd=Object.assign(pesqModelo('assembleia'),{linhas:20,notas:'',notasHtml:''});abrirAba('ancioes')},
+  'A pesquisa e todos os nomes serão apagados, sem ir para o histórico. Insira a chave mestre.')}
+function pesqApagaHist(id){const h=PESQ_HIST[id];if(!h)return;pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/pesqHist/'+id).remove()}
+  catch(e){return alert('Não foi possível apagar ('+(e.code||e.message||e)+').')}abrirAba('ancioes')},'“'+esc(pesqTitulo(h))+'” e a lista de voluntários serão apagados do histórico. Insira a chave mestre.')}
 function pesqImprime(hid){const h=hid&&PESQ_HIST[hid],c=h||pesqLe(),lista=h?(h.resp||[]):pesqLista(),n=h?Math.max(lista.length,1):Math.max(c.linhas||20,lista.length);
   const ln=[];for(let i=0;i<n;i++){const r=lista[i];ln.push(`<tr><td class="n">${i+1}</td><td>${r?esc(r.nome):''}</td>${c.dias.length>1?`<td class="d">${r?c.dias.map((d,j)=>r.dias&&r.dias[j]?esc(d.nome.slice(0,3)):'').filter(Boolean).join(', '):''}</td>`:''}</tr>`)}
   const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
@@ -1243,7 +1248,9 @@ function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!
     <button class="btn" onclick="pesqSalva()">💾 Salvar</button>
     ${PESQ&&PESQ.publicado?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="pesqSalva(false)">🚫 Tirar do quadro de anúncios</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="pesqSalva(true)">📢 Publicar no quadro de anúncios</button>`}
     <button class="btn cinza" onclick="pesqImprime()">🖨️ Imprimir</button>
-    <button class="btn cinza" onclick="pesqNova()">🗑️ Começar nova pesquisa</button></div><div id="msgPesqC" style="margin-top:8px"></div></div>
+    <button class="btn cinza" onclick="pesqNova()">📚 Guardar no histórico e começar nova</button></div><div id="msgPesqC" style="margin-top:8px"></div>
+   ${PESQ?`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:10px"><button class="btn" style="background:#7a1f2b;color:#fff" onclick="pesqApaga()">🗑️ Apagar a pesquisa</button>
+     <span class="vazio" style="font-size:13px;margin-left:8px">Apaga a pesquisa e os nomes (não vai para o histórico).</span></div>`:''}</div>
    <h3 style="margin:14px 0 6px">Como os irmãos veem</h3>${folhaPesquisa(true)}${histPesquisas()}`}
 function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-a.id);
   return `<div class="cartao" style="margin-top:14px"><h3>📚 Histórico das pesquisas — quem aceitou ser voluntário</h3>
@@ -1252,7 +1259,8 @@ function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-
       <div style="margin:8px 0 0 10px">${(h.dias||[]).map(d=>`<div style="font-size:13px">📅 ${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${d.local?' · 📍 '+esc(d.local):''}${vario?` — <b>${r.filter(x=>x.dias&&x.dias[(h.dias||[]).indexOf(d)]).length}</b> nesse dia`:''}</div>`).join('')}
        <ol style="margin:8px 0">${r.length?r.map(x=>`<li>${esc(x.nome)}${vario?` <span style="font-size:12px;color:var(--sub)">(${(h.dias||[]).map((d,j)=>x.dias&&x.dias[j]?esc(d.nome.slice(0,3)):'').filter(Boolean).join(', ')})</span>`:''}</li>`).join(''):'<li class="vazio">Ninguém se inscreveu.</li>'}</ol>
        ${h.notas||h.notasHtml?`<div class="pq-notas" style="background:#fffdf5;color:#1e293b;padding:8px;border-radius:6px">${pqNotasHtml(h)}</div>`:''}
-       <button class="btn cinza mini" style="margin-top:6px" onclick="pesqImprime(${h.id})">🖨️ Imprimir a lista</button></div></details>`}).join('')
+       <button class="btn cinza mini" style="margin-top:6px" onclick="pesqImprime(${h.id})">🖨️ Imprimir a lista</button>
+       <button class="btn mini" style="margin-top:6px;background:#7a1f2b;color:#fff" onclick="pesqApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join('')
    :'<p class="vazio">Ainda não há pesquisas guardadas. Quando o prazo de uma pesquisa passa, ou quando você começa uma nova, ela vem para cá com a lista dos voluntários.</p>'}</div>`}
 /* ===== Cartas: S-147, agradecimento dos donativos e donativos online — uma pasta por ano, com os 12 meses em sequência
    (a partir de 2026; em dezembro já aparece o ano seguinte) ===== */
