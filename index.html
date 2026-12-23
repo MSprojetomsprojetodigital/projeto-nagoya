@@ -134,6 +134,19 @@ body.claro .travado{background:#fee2e2;color:#991b1b;border-color:#dc2626}body.c
 #login.bloq input,#login.bloq #btnEntrar{opacity:.35;pointer-events:none}
 .alerta-sec{background:#4a0d16;border:2px solid #ef4444;color:#fecaca;border-radius:12px;padding:14px;margin-bottom:12px;font-size:15px;line-height:1.5}
 body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
+.pq-alerta{background:#fde68a;color:#1a1a1a;border:2px solid #f59e0b;border-radius:12px;padding:12px 14px;margin:0 0 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:16px}
+.pq-alerta .btn{margin-left:auto;background:#b45309;color:#fff}
+.pq-fechada{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pq-folha{background:#fffdf5;color:#1e293b;border-radius:10px;padding:14px 16px 18px;margin-top:8px;box-shadow:0 2px 8px #0003;max-width:760px}
+.pq-cab{background:#f5d3b3;text-align:center;font-weight:800;letter-spacing:.15em;padding:6px;border-radius:6px}
+.pq-tit{text-align:center;font-weight:700;font-size:18px;margin:8px 0 4px}.pq-dias-info{font-size:14px;margin:4px 0 10px;color:#334155}
+.pq-form{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;padding:10px;background:#eef6ff;border-radius:8px}
+.pq-form input[type=text],.pq-form #pqNome{width:100%;color:#111;background:#fff}.pq-cks{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}.pq-cks label{color:#1e293b;display:flex;align-items:center;gap:6px;font-weight:600}.pq-cks input{width:20px;height:20px}
+.pq-l{display:flex;align-items:flex-end;gap:10px;min-height:34px;border-bottom:1px solid #9cc0ea;padding:0 4px 3px 0;font-size:16px}
+.pq-n{width:30px;text-align:right;color:#b91c1c;font-size:12px;border-right:2px solid #f3a5a5;padding-right:6px;align-self:stretch;display:flex;align-items:flex-end;padding-bottom:3px}
+.pq-nome{flex:1;font-family:"Segoe Print","Bradley Hand",cursive,sans-serif}.pq-dias{font-size:12px;color:#475569}
+.pq-x{border:0;background:none;color:#b91c1c;font-size:16px;cursor:pointer;padding:0 4px}
+.pq-notas{margin-top:12px;font-size:13px;color:#334155;border-top:1px dashed #cbd5e1;padding-top:8px}
 .badge{display:inline-block;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}
 .linha-bloq td{background:#4a0d1655!important}body.claro .linha-bloq td{background:#fee2e2!important}
 .codigo{font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:2px;font-weight:700}
@@ -292,6 +305,7 @@ body.claro .tema-btn{background:#e4f0fd}
     <button data-aba="territorios">Serviço de Campo / Território</button>
     <button data-aba="relatorio">Relatório de Serviço</button>
     <button data-aba="anuncios">Anúncios Gerais</button>
+    <button data-aba="pesquisa" style="display:none">📝 Pesquisa</button>
     <button data-aba="discurso">Discurso Público</button>
     <button data-aba="vida">Vida e Ministério</button>
     <button data-aba="limpeza">Limpeza do Salão</button>
@@ -332,7 +346,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261221a';
+const VERSAO='20261223c';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -561,10 +575,13 @@ const nvSessao=()=>NV.ok&&!!NV.eu;
 const nvPapel=()=>NV.eu?NV.eu.papel:null;
 let LIMP_NV=null;
 function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nvPapel(),re=t=>{try{if(document.getElementById('site').classList.contains('ativa')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&t())abrirAba(abaAtual,false)}catch(e){}};
+  NV.db.ref('portal/geral/pesquisa').on('value',s=>{PESQ=s.val();if(PESQ&&!pesqEd)pesqEd=null;pesqBadge();re(()=>['pesquisa','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa'))});
+  NV.db.ref('portal/geral/pesquisaResp').on('value',s=>{PESQ_RESP=s.val()||{};re(()=>['pesquisa','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa'))});
   NV.db.ref('portal/geral/zoom').on('value',s=>{ZOOM=Object.assign({link:'',id:'',senha:''},s.val()||{});re(()=>abaAtual==='zoom'||(abaAtual==='ancioes'&&ancSub==='zoom'))});
   NV.db.ref('portal/geral/limpeza').on('value',s=>{LIMP_NV=s.val()||{resp:'Choji Machida',grupos:[],semanas:[]};LIMP_NV.grupos=LIMP_NV.grupos||[];LIMP_NV.semanas=LIMP_NV.semanas||[];
     re(()=>abaAtual==='limpeza'||(abaAtual==='ancioes'&&ancSub==='limpprog'))});
   if(p==='anciao'){
+    NV.db.ref('portal/anc/pesqHist').on('value',s=>{PESQ_HIST=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa')});
     NV.db.ref('portal/anc/s147/docs').on('value',s=>{S147_DOCS=Object.values(s.val()||{});re(()=>abaAtual==='ancioes'&&ancSub==='secretario')});
     NV.db.ref('portal/anc/docsJw').on('value',s=>{LINKV.linkDocsJw=s.val()||'';re(()=>abaAtual==='ancioes'&&(ancSub==='corpo'||ancSub==='secretario'))});
     NV.db.ref('portal/anuncios/lista').on('value',s=>{ANUNCIOS=Object.values(s.val()||{}).map(a=>Object.assign({pdfs:[]},a));re(()=>abaAtual==='ancioes'&&ancSub==='corpo')})}
@@ -805,10 +822,11 @@ const ABAS={
   fora:()=>telaFora(),
   zoom:()=>telaZoomPub(),
   assistencia:()=>telaAssistencia(),
-  anuncios:()=>frameDisc('index.html#aba=ag','Anúncios Gerais'),
-  discurso:()=>frameDisc('index.html#aba=quadro','Discurso Público'),
-  vida:()=>frameDisc('index.html#aba=vm','Vida e Ministério'),
-  indicadores:()=>frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
+  anuncios:()=>alertaPesquisa()+frameDisc('index.html#aba=ag','Anúncios Gerais'),
+  pesquisa:()=>telaPesquisaPub(),
+  discurso:()=>alertaPesquisa()+frameDisc('index.html#aba=quadro','Discurso Público'),
+  vida:()=>alertaPesquisa()+frameDisc('index.html#aba=vm','Vida e Ministério'),
+  indicadores:()=>alertaPesquisa()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
   limpeza:()=>telaLimpezaPub(),
 };
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
@@ -838,6 +856,7 @@ let abaAtual='territorios';
 function abrirAba(aba,aberta){abaAtual=aba;
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
+  pesqBadge();
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
   if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
@@ -900,8 +919,8 @@ function telaAnciaos(){
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora')return frameDisc('discurso-fora.html','Discursos Fora — cada orador coloca o discurso quando é convidado (aparece no quadro do Discurso Público)');
   if(ancSub==='corpo'){const bt=(k,t)=>`<button class="btn ${corpoVista===k?'':'cinza'}" style="flex:1;min-width:200px" onclick="corpoVista='${k}';abrirAba('ancioes')">${t}</button>`;
-    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}</div>`+
-      (corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
+    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}</div>`+
+      (corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login'){if(!loginAberto)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Lista do login</h2>
@@ -1102,6 +1121,101 @@ async function visitaEnviar(){const st=t=>{const m=document.getElementById('msgV
     const assunto='Documentos para a visita do Superintendente de Circuito',texto='Segue em anexo os documentos para a visita do superintendente de circuito.';
     st('✔ Documentos prontos.');entregaZip(zip,assunto,texto)}
   catch(e){const m=document.getElementById('msgVisPrep');if(m){m.style.color='#ef4444';m.textContent='Não foi possível juntar os documentos: '+(e.message||e)}}}
+
+/* ===== Pesquisa: voluntários para a limpeza na Assembleia de Circuito / Congresso Regional =====
+   portal/geral/pesquisa (anciãos preparam e publicam) · portal/geral/pesquisaResp (cada irmão põe e tira o próprio nome) */
+let PESQ=null,PESQ_RESP={},PESQ_HIST={},pesqEd=null,pesqAberta=false,pesqGuardada=null;
+const PESQ_DIAS=['Sexta-feira','Sábado','Domingo'];
+const pesqTitulo=c=>'Voluntários para a limpeza '+((c&&c.tipo)==='congresso'?'no Congresso Regional':'na Assembleia de Circuito');
+const pesqVista=()=>!!PESQ&&ls('pesqVista_'+PESQ.id)==='1';
+// Aparece no quadro até a data marcada (se não tiver, até o último dia do evento); depois some sozinha
+const pesqAte=c=>(c&&(c.ate||(c.dias||[]).map(d=>d.data).filter(Boolean).sort().pop()))||'';
+const pesqNoAr=()=>{if(!PESQ||!PESQ.publicado)return false;const a=pesqAte(PESQ);return !a||new Date().toISOString().slice(0,10)<=a};
+const pesqAlerta=()=>pesqNoAr()&&!pesqVista();
+function pesqModelo(tipo){return {tipo,dias:tipo==='congresso'?PESQ_DIAS.map(d=>({nome:d,data:'',de:'',ate:''})):[{nome:'Sábado',data:'',de:'',ate:''}]}}
+const pesqLista=()=>Object.entries(PESQ_RESP||{}).map(([k,v])=>Object.assign({rid:k},v)).filter(r=>PESQ&&r.pid===PESQ.id).sort((a,b)=>a.quando-b.quando);
+const pesqData=d=>{if(!d)return '';const [a,m,di]=d.split('-');return di+'/'+m+'/'+a};
+const pesqHora=d=>(d.de||d.ate)?' — das '+(d.de||'…')+' às '+(d.ate||'…'):'';
+function pesqBadge(){const b=document.querySelector('#abas button[data-aba="pesquisa"]');if(!b)return;b.style.display=pesqNoAr()?'':'none';b.innerHTML='📝 Pesquisa'+(pesqAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+  if(abaAtual==='pesquisa'&&!pesqNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
+function pesqAbre(){if(!PESQ)return;ls('pesqVista_'+PESQ.id,'1');pesqBadge();abrirAba('pesquisa')}
+// Folha com linhas de caderno (a mesma para o publicador e para o coordenador)
+function folhaPesquisa(coord){if(!PESQ&&!coord)return '';const c=coord?(pesqEd||PESQ||pesqModelo('assembleia')):PESQ,lista=pesqLista(),uid=NV.user&&NV.user.uid,
+    varios=(c.dias||[]).length>1,n=Math.max(+c.linhas||20,lista.length+2),eu=quemLogado(),jaTenho=lista.some(r=>r.uid===uid&&semAcento(r.nome)===semAcento(eu));
+  const linhas=[];for(let i=0;i<n;i++){const r=lista[i];
+    linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&varios?`<span class="pq-dias">${(c.dias||[]).map((d,j)=>r.dias&&r.dias[j]?`<b>${esc(d.nome.slice(0,3))}</b>`:'').join(' ')}</span>`:''}${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="pesqTira('${r.rid}')">✕</button>`:''}</div>`)}
+  return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(pesqTitulo(c))}</div>
+   <div class="pq-dias-info">${(c.dias||[]).map(d=>`<div>📅 <b>${esc(d.nome)}</b>${d.data?', '+pesqData(d.data):''}${pesqHora(d)}</div>`).join('')}</div>
+   ${!coord&&pesqNoAr()?`<div class="pq-form"><input id="pqNome" maxlength="60" placeholder="Digite o seu nome" value="${jaTenho?'':esc(eu)}">
+     ${varios?`<div class="pq-cks">${(c.dias||[]).map((d,j)=>`<label><input type="checkbox" id="pqDia${j}" checked> ${esc(d.nome)}</label>`).join('')}</div>`:''}
+     <button class="btn" onclick="pesqAssina()">✍️ Colocar o nome na lista</button><div id="msgPesq"></div></div>`:''}
+   <div class="pq-linhas">${linhas.join('')}</div>
+   ${c.notas?`<div class="pq-notas">${esc(c.notas).replace(/\n/g,'<br>')}</div>`:''}</div>`}
+function alertaPesquisa(){if(!pesqAlerta())return '';return `<div class="pq-alerta">📝 <b>Responda a pesquisa:</b> ${esc(pesqTitulo(PESQ))}<button class="btn" onclick="pesqAbre()">Abrir a pesquisa</button></div>`}
+function telaPesquisaPub(){if(!pesqNoAr())return '<p class="vazio">Nenhuma pesquisa no momento.</p>';if(!pesqVista()){ls('pesqVista_'+PESQ.id,'1');setTimeout(pesqBadge,0)}
+  const a=pesqAte(PESQ);return folhaPesquisa(false)+(a?`<p class="vazio" style="font-size:13px;margin-top:8px">Aparece no quadro até ${pesqData(a)}.</p>`:'')}
+async function pesqAssina(){const m=t=>{const e=document.getElementById('msgPesq');if(e)e.textContent=t};
+  if(!pesqNoAr())return m('A pesquisa não está mais aberta.');if(!nvSessao()||!NV.user)return m('Entre no site pela nuvem para responder.');
+  const nome=(document.getElementById('pqNome').value||'').trim().replace(/\s+/g,' ').slice(0,60);if(!nome)return m('Digite o nome.');
+  if(pesqLista().some(r=>semAcento(r.nome)===semAcento(nome)))return m('Esse nome já está na lista.');
+  const dias={};(PESQ.dias||[]).forEach((d,j)=>{const ck=document.getElementById('pqDia'+j);if(!ck||ck.checked)dias[j]=true});
+  if((PESQ.dias||[]).length>1&&!Object.keys(dias).length)return m('Marque pelo menos um dia.');
+  try{await NV.db.ref('portal/geral/pesquisaResp').push({nome,uid:NV.user.uid,quando:Date.now(),pid:PESQ.id,dias})}catch(e){return m('Não foi possível colocar o nome ('+(e.code||e.message||e)+').')}}
+async function pesqTira(rid){if(!confirm('Tirar este nome da lista?'))return;try{await NV.db.ref('portal/geral/pesquisaResp/'+rid).remove()}catch(e){alert('Não foi possível tirar ('+(e.code||e.message||e)+').')}}
+// Coordenador do corpo: prepara, publica no quadro de anúncios, imprime
+function pesqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};const c=pesqEd;
+  c.dias=(c.dias||[]).map((d,j)=>({nome:v('pqdN'+j).trim()||d.nome,data:v('pqdD'+j),de:v('pqdDe'+j),ate:v('pqdAte'+j)}));
+  c.ate=v('pqAte');c.linhas=Math.min(80,Math.max(5,parseInt(v('pqLinhas'))||20));c.notas=v('pqNotas').slice(0,2000);return c}
+function pesqTipo(t){pesqLe();const notas=pesqEd.notas,linhas=pesqEd.linhas,ate=pesqEd.ate;pesqEd=Object.assign({},pesqEd,pesqModelo(t),{notas,linhas,ate});abrirAba('ancioes')}
+function pesqDia(mais){pesqLe();if(mais)pesqEd.dias.push({nome:'Dia',data:'',de:'',ate:''});else pesqEd.dias.pop();abrirAba('ancioes')}
+async function pesqSalva(publicar){const c=pesqLe(),o={tipo:c.tipo,dias:c.dias,ate:c.ate||'',linhas:c.linhas,notas:c.notas,id:(PESQ&&PESQ.id)||Date.now(),
+    publicado:publicar===undefined?!!(PESQ&&PESQ.publicado):publicar};
+  try{await NV.db.ref('portal/geral/pesquisa').set(o);pesqEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');
+    msg('msgPesqC',publicar===true?'✔ Publicada no quadro de anúncios (aba 📝 Pesquisa). Os irmãos vão ver o aviso amarelo.':publicar===false?'✔ Tirada do quadro de anúncios.':'✔ Salvo.',1)}
+  catch(e){msg('msgPesqC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
+// Guarda a pesquisa e quem aceitou ser voluntário (portal/anc/pesqHist, só anciãos)
+async function pesqArquiva(){if(!PESQ||!nvSessao())return;const o=Object.assign({},PESQ,{resp:pesqLista().map(r=>({nome:r.nome,dias:r.dias||{},quando:r.quando})),guardado:Date.now()});
+  try{await NV.db.ref('portal/anc/pesqHist/'+PESQ.id).set(o)}catch(e){console.warn('histórico da pesquisa',e)}}
+function pesqNova(){pedeMestre('Começar uma nova pesquisa',async()=>{await pesqArquiva();try{await NV.db.ref('portal/geral/pesquisaResp').remove();await NV.db.ref('portal/geral/pesquisa').remove()}catch(e){}
+  pesqEd=pesqModelo('assembleia');pesqEd.linhas=20;pesqEd.notas='';abrirAba('ancioes')},'A pesquisa atual vai para o histórico, com os nomes. Insira a chave mestre.')}
+function pesqImprime(hid){const h=hid&&PESQ_HIST[hid],c=h||pesqLe(),lista=h?(h.resp||[]):pesqLista(),n=h?Math.max(lista.length,1):Math.max(c.linhas||20,lista.length);
+  const ln=[];for(let i=0;i<n;i++){const r=lista[i];ln.push(`<tr><td class="n">${i+1}</td><td>${r?esc(r.nome):''}</td>${c.dias.length>1?`<td class="d">${r?c.dias.map((d,j)=>r.dias&&r.dias[j]?esc(d.nome.slice(0,3)):'').filter(Boolean).join(', '):''}</td>`:''}</tr>`)}
+  const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(pesqTitulo(c))}</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}
+   .cab{background:#f5d3b3;text-align:center;font-weight:700;padding:6px;border:1px solid #333}.tit{text-align:center;font-weight:700;margin:6px 0 4px}
+   .dias{font-size:13px;margin:6px 0 10px}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7aa7e0;height:26px;font-size:14px;padding:0 6px}
+   td.n{width:28px;color:#b91c1c;border-right:2px solid #f3a5a5;text-align:right}td.d{width:120px;font-size:12px}.notas{margin-top:12px;font-size:12px;white-space:pre-wrap}</style></head><body>
+   <div class="cab">PESQUISA</div><div class="tit">${esc(pesqTitulo(c))}</div><div class="dias">${c.dias.map(d=>`<div>${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}</div>`).join('')}</div>
+   <table>${ln.join('')}</table>${c.notas?`<div class="notas">${esc(c.notas)}</div>`:''}<script>onload=()=>print()<\/script></body></html>`);w.document.close()}
+function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!==PESQ.id){pesqGuardada=PESQ.id;pesqArquiva()}
+  if(!pesqEd)pesqEd=PESQ?JSON.parse(JSON.stringify(PESQ)):Object.assign(pesqModelo('assembleia'),{linhas:20,notas:''});const c=pesqEd,q=pesqLista().length;
+  return `<div class="cartao"><h3>📝 Pesquisa — voluntários para a limpeza</h3>
+   <p class="vazio" style="margin:4px 0 10px">${pesqNoAr()?'🟢 No quadro de anúncios'+(pesqAte(PESQ)?' até '+pesqData(pesqAte(PESQ)):''):PESQ&&PESQ.publicado?'⏱️ Publicada, mas o prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${q} nome${q===1?'':'s'} na lista</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['assembleia','🏛️ Assembleia de Circuito'],['congresso','🏟️ Congresso Regional']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="pesqTipo('${k}')">${t}</button>`).join('')}</div>
+   <b>Dias e horário</b>
+   ${c.dias.map((d,j)=>`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
+      <input id="pqdN${j}" value="${esc(d.nome)}" style="width:130px"><input id="pqdD${j}" type="date" value="${esc(d.data)}" style="width:auto">
+      das <input id="pqdDe${j}" type="time" value="${esc(d.de)}" style="width:auto"> às <input id="pqdAte${j}" type="time" value="${esc(d.ate)}" style="width:auto"></div>`).join('')}
+   <div style="display:flex;gap:8px;margin-top:6px"><button class="btn cinza mini" onclick="pesqDia(1)">+ dia</button>${c.dias.length>1?'<button class="btn cinza mini" onclick="pesqDia(0)">− dia</button>':''}</div>
+   <label style="display:block;margin-top:10px">Aparece no quadro até <input id="pqAte" type="date" value="${esc(c.ate||'')}" style="width:auto"> <span class="vazio" style="font-size:13px">(vazio = até o último dia do evento${pesqAte(Object.assign({},c,{ate:''}))?': '+pesqData(pesqAte(Object.assign({},c,{ate:''}))):''})</span></label>
+   <label style="display:block;margin-top:10px">Linhas para os nomes <input id="pqLinhas" type="number" min="5" max="80" value="${c.linhas||20}" style="width:90px"></label>
+   <label style="display:block;margin-top:10px">Anotações do coordenador (aparecem embaixo da lista)
+    <textarea id="pqNotas" rows="4" style="width:100%" placeholder="Ex.: Horário do serviço de limpeza… Para servirem sem acompanhante, os voluntários batizados devem ter pelo menos 18 anos…">${esc(c.notas||'')}</textarea></label>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" onclick="pesqSalva()">💾 Salvar</button>
+    ${PESQ&&PESQ.publicado?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="pesqSalva(false)">🚫 Tirar do quadro de anúncios</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="pesqSalva(true)">📢 Publicar no quadro de anúncios</button>`}
+    <button class="btn cinza" onclick="pesqImprime()">🖨️ Imprimir</button>
+    <button class="btn cinza" onclick="pesqNova()">🗑️ Começar nova pesquisa</button></div><div id="msgPesqC" style="margin-top:8px"></div></div>
+   <h3 style="margin:14px 0 6px">Como os irmãos veem</h3>${folhaPesquisa(true)}${histPesquisas()}`}
+function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-a.id);
+  return `<div class="cartao" style="margin-top:14px"><h3>📚 Histórico das pesquisas — quem aceitou ser voluntário</h3>
+   ${hs.length?hs.map(h=>{const r=h.resp||[],dt=(h.dias||[]).map(d=>d.data).filter(Boolean),vario=(h.dias||[]).length>1;
+     return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(pesqTitulo(h))}</b> — ${dt.length?dt.map(pesqData).join(', '):'sem data'} · <b>${r.length}</b> voluntário${r.length===1?'':'s'}</summary>
+      <div style="margin:8px 0 0 10px">${(h.dias||[]).map(d=>`<div style="font-size:13px">📅 ${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${vario?` — <b>${r.filter(x=>x.dias&&x.dias[(h.dias||[]).indexOf(d)]).length}</b> nesse dia`:''}</div>`).join('')}
+       <ol style="margin:8px 0">${r.length?r.map(x=>`<li>${esc(x.nome)}${vario?` <span style="font-size:12px;color:var(--sub)">(${(h.dias||[]).map((d,j)=>x.dias&&x.dias[j]?esc(d.nome.slice(0,3)):'').filter(Boolean).join(', ')})</span>`:''}</li>`).join(''):'<li class="vazio">Ninguém se inscreveu.</li>'}</ol>
+       ${h.notas?`<div style="font-size:12px;color:var(--sub);white-space:pre-wrap">${esc(h.notas)}</div>`:''}
+       <button class="btn cinza mini" style="margin-top:6px" onclick="pesqImprime(${h.id})">🖨️ Imprimir a lista</button></div></details>`}).join('')
+   :'<p class="vazio">Ainda não há pesquisas guardadas. Quando o prazo de uma pesquisa passa, ou quando você começa uma nova, ela vem para cá com a lista dos voluntários.</p>'}</div>`}
 /* ===== Cartas: S-147, agradecimento dos donativos e donativos online — uma pasta por ano, com os 12 meses em sequência
    (a partir de 2026; em dezembro já aparece o ano seguinte) ===== */
 const S147_INICIO=2026;let S147_DOCS=[],s147Ano=null,s147Mes=null,s147Cat=null;
