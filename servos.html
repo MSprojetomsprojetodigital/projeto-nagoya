@@ -170,7 +170,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .enq-intro{font-size:14px;line-height:1.5;margin:8px 0}.enq-intro p{margin:0 0 8px}.enq-prazo{background:#fde68a;padding:0 4px;border-radius:4px}
 .enq-bus-ed{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px}.enq-bus-ed label{display:block}
 .enq-bus-in{display:inline-block;color:#111!important;background:#fde68a!important;border:2px solid #f59e0b!important;border-radius:6px;padding:2px 6px!important;font-weight:700;margin:2px 0}
-.enq-busres{margin:6px 0 12px}.enq-det{margin:6px 0 12px}.enq-det-l{border-top:1px solid var(--line);padding:5px 0;font-size:14px}.bus-h{display:grid;grid-template-columns:minmax(80px,auto) 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.bus-linhas{display:flex;flex-direction:column;gap:4px}.bus-l{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:14px}
+.enq-busres{margin:6px 0 12px}.enq-bus-lin{margin:4px 0 4px 8px}.enq-bus-dia{border-top:1px dashed var(--line);padding-top:6px}.enq-folha .enq-bus-in{background:#fde68a!important;border:2px solid #f59e0b!important}.enq-det{margin:6px 0 12px}.enq-det-l{border-top:1px solid var(--line);padding:5px 0;font-size:14px}.bus-h{display:grid;grid-template-columns:minmax(80px,auto) 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.bus-linhas{display:flex;flex-direction:column;gap:4px}.bus-l{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:14px}
 .enq-prazo-in{display:inline-block;width:auto!important;color:#111!important;background:#fde68a!important;border:2px solid #f59e0b!important;border-radius:6px;padding:2px 6px!important;font-weight:700;font-size:15px}
 .enq-jp{font-size:13px;color:#475569;margin-top:2px}.enq-sec{background:#5d514c;color:#fff;border-radius:8px 8px 0 0;padding:8px 12px;font-weight:600;margin-top:16px}.enq-sec-jp{font-size:13px;font-weight:400;opacity:.9}
 .enq-desc{font-size:13px;background:#f8fafc;padding:8px 12px;border:1px solid #e2e8f0}.enq-c{border:1px solid #e2e8f0;border-top:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -379,7 +379,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223v';
+const VERSAO='20261224a';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1373,32 +1373,34 @@ function enqBadge(){const b=document.querySelector('#abas button[data-aba="enque
 function alertaEnquete(){if(!enqAlerta())return '';return `<div class="pq-alerta">🚗 <b>Responda a enquete:</b> ${esc(enqTitulo(ENQ))} — até ${pesqData(ENQ.prazo)||'o prazo'}<button class="btn" onclick="ls('enqVista_'+ENQ.id,'1');abrirAba('enquete')">Abrir a enquete</button></div>`}
 // formulário (o mesmo para o publicador; o coordenador vê a prévia)
 
-/* Ônibus: o coordenador digita estação, destino, dias e horários (mudam todo ano) */
-const BUS_DIAS=[['sex','na sexta-feira','金曜日','Sex'],['sab','no sábado','土曜日','Sáb'],['dom','no domingo','日曜日','Dom']];
+/* Ônibus: o coordenador digita estação, destino, dias e os horários de cada dia (mudam todo ano) */
+const BUS_DIAS=[['sex','na sexta-feira','金曜日','Sex','Sexta-feira'],['sab','no sábado','土曜日','Sáb','Sábado'],['dom','no domingo','日曜日','Dom','Domingo']];
 const busPadrao=t=>({de:'estação Futagawa (JR)',deJp:'JR二川駅',para:'Salão de Assembleias de Tokai',dias:t==='assembleia'?{sab:true}:{sex:true,sab:true,dom:true},hs:['8:30','8:55']});
-const busCfg=c=>Object.assign(busPadrao(c&&c.tipo),(c&&c.bus)||{});
+const busCfg=c=>{const b=Object.assign(busPadrao(c&&c.tipo),(c&&c.bus)||{});if(!b.hsDia){b.hsDia={};BUS_DIAS.forEach(d=>b.hsDia[d[0]]=(b.hs||[]).slice())}
+  BUS_DIAS.forEach(d=>{if(!Array.isArray(b.hsDia[d[0]])||!b.hsDia[d[0]].length)b.hsDia[d[0]]=['']});return b};
 const busDias=c=>{const b=busCfg(c);return BUS_DIAS.filter(d=>b.dias&&b.dias[d[0]])};
-const busHs=c=>(busCfg(c).hs||[]).map(x=>String(x||'').trim()).filter(Boolean);
+const busHs=(c,d)=>(busCfg(c).hsDia[d]||[]).map(x=>String(x||'').trim()).filter(Boolean);
 const onibusSim=r=>/^Ônibus/.test(r.transp||'');
 const hPt=h=>h.replace(':','h'),hJp=h=>h.replace(':','：');
 function busEdCampo(k,v,ph,w){return `<input class="enq-bus-in" data-bk="${k}" value="${esc(v||'')}" placeholder="${ph}" style="width:${w||'auto'}" oninput="busEdMuda('${k}',this.value)">`}
-function busEdMuda(k,v){if(!enqEd)return;enqEd.bus=busCfg(enqEd);if(k.startsWith('h'))enqEd.bus.hs[+k.slice(1)]=v;else enqEd.bus[k]=v;
+function busEdGarante(){enqEd.bus=busCfg(enqEd);BUS_DIAS.forEach(d=>enqEd.bus.hsDia[d[0]]=enqEd.bus.hsDia[d[0]].slice());enqEd.bus.hsDia=Object.assign({},enqEd.bus.hsDia)}
+function busEdMuda(k,v){if(!enqEd)return;busEdGarante();const m=k.match(/^(sex|sab|dom)_h(\d)$/);if(m)enqEd.bus.hsDia[m[1]][+m[2]]=v;else enqEd.bus[k]=v;
   document.querySelectorAll('.enq-bus-in[data-bk="'+k+'"]').forEach(e=>{if(e.value!==v)e.value=v})}
-function busEdHs(acao,i){enqLe();enqEd.bus=busCfg(enqEd);const l=enqEd.bus.hs=enqEd.bus.hs.slice();if(acao==='+'){if(l.length<5)l.push('')}else l.splice(i,1);abrirAba('ancioes')}
-function busEdDia(d,on){enqLe();enqEd.bus=busCfg(enqEd);enqEd.bus.dias=Object.assign({},enqEd.bus.dias,{[d]:on});if(!on)delete enqEd.bus.dias[d];abrirAba('ancioes')}
-function busEditor(c){const b=busCfg(c);return `<div class="enq-bus-ed"><b>🚌 Ônibus (mude todo ano conforme o circuito)</b>
-  <label>Partida ${busEdCampo('de',b.de,'estação Futagawa (JR)','220px')}</label><label>Em japonês ${busEdCampo('deJp',b.deJp,'JR二川駅','140px')}</label><label>Destino ${busEdCampo('para',b.para,'Salão de Assembleias de Tokai','240px')}</label>
+function busEdHs(acao,d,i){enqLe();busEdGarante();const l=enqEd.bus.hsDia[d];if(acao==='+'){if(l.length<5)l.push('')}else if(acao==='c'){enqEd.bus.hsDia[d]=busCfg(enqEd).hsDia[i].slice()}else l.splice(i,1);abrirAba('ancioes')}
+function busEdDia(d,on){enqLe();busEdGarante();enqEd.bus.dias=Object.assign({},enqEd.bus.dias,{[d]:on});if(!on)delete enqEd.bus.dias[d];abrirAba('ancioes')}
+function busHsEd(c,d,ed){const l=busCfg(c).hsDia[d];return l.map((h,i)=>`<span style="white-space:nowrap">(${i+1}) ${busEdCampo(d+'_h'+i,h,'8:30','74px')}${ed==='cfg'&&l.length>1?`<button type="button" class="btn cinza mini" onclick="busEdHs('-','${d}',${i})">✕</button>`:''}</span>`).join(' ')+(l.length<5?` <button type="button" class="btn cinza mini" onclick="busEdHs('+','${d}')">+ horário</button>`:'')}
+function busEditor(c){const b=busCfg(c),ds=busDias(c);return `<div class="enq-bus-ed"><b>🚌 Ônibus (mude todo ano conforme o circuito)</b>
+  <label>Partida ${busEdCampo('de',b.de,'estação Futagawa (JR)','220px')}</label><label>Em japonês ${busEdCampo('deJp',b.deJp,'JR二川駅','140px')}</label><label>Destino ${busEdCampo('para',b.para,'Salão de Assembleias de Tokai','260px')}</label>
   <div>Dias: ${BUS_DIAS.map(d=>`<label class="enq-op" style="display:inline-flex!important;margin-right:12px!important;color:inherit!important"><input type="checkbox" ${b.dias&&b.dias[d[0]]?'checked':''} onchange="busEdDia('${d[0]}',this.checked)"> ${d[3]}</label>`).join('')}</div>
-  <div>Horários: ${b.hs.map((h,i)=>`<span style="white-space:nowrap">(${i+1}) ${busEdCampo('h'+i,h,'8:30','70px')}${b.hs.length>1?`<button type="button" class="btn cinza mini" onclick="busEdHs('-',${i})">✕</button>`:''}</span> `).join('')}
-  ${b.hs.length<5?`<button type="button" class="btn cinza mini" onclick="busEdHs('+')">+ horário</button>`:''}</div></div>`}
-function busDesc(c,ed){const b=busCfg(c),hs=busHs(c);const f=(k,v,ph,w)=>ed?busEdCampo(k,v,ph,w):esc(v);
-  const lista=ed?b.hs.map((h,i)=>`(${i+1}) ${busEdCampo('h'+i,h,'8:30','70px')}`).join(', '):hs.map((h,i)=>`(${i+1}) ${hPt(h)}`).join(', ');
-  const listaJp=hs.map((h,i)=>`（${i+1}）${hJp(h)}発`).join('，');
-  return `<div class="enq-desc">De manhã, a linha especial de ônibus para o ${f('para',b.para,'Salão de Assembleias de Tokai','230px')} partirá da ${f('de',b.de,'estação Futagawa (JR)','200px')} nos seguintes horários: ${lista}. Quantas pessoas utilizarão a linha de ônibus?
-    <div class="enq-jp">${ed?busEdCampo('deJp',b.deJp,'JR二川駅','110px'):esc(b.deJp)}発のシャトルバスは，${listaJp}の${hs.length}便です。何人がシャトルバスを利用しますか？</div></div>`}
+  ${ds.map(([k,,,,nome],n)=>`<div class="enq-bus-dia"><b>${nome}</b> — horários: ${busHsEd(c,k,'cfg')}${n?` <button type="button" class="btn cinza mini" onclick="busEdHs('c','${k}','${ds[0][0]}')">Copiar de ${ds[0][4]}</button>`:''}</div>`).join('')||'<div class="vazio">Marque pelo menos um dia.</div>'}</div>`}
+function busDesc(c,ed){const b=busCfg(c),ds=busDias(c);const f=(k,v,ph)=>ed?busEdCampo(k,v,ph,Math.max(8,(v||ph).length+2)+'ch'):esc(v);
+  const lin=ds.map(([k,,jp,,nome])=>{const hs=busHs(c,k);return {nome,jp,pt:ed?busHsEd(c,k,'prev'):(hs.map((h,i)=>`(${i+1}) ${hPt(h)}`).join(', ')||'—'),ja:hs.map((h,i)=>`（${i+1}）${hJp(h)}発`).join('，')}});
+  return `<div class="enq-desc">De manhã, a linha especial de ônibus para o ${f('para',b.para,'Salão de Assembleias de Tokai')} partirá da ${f('de',b.de,'estação Futagawa (JR)')} nos seguintes horários:
+    ${lin.map(l=>`<div class="enq-bus-lin">📅 <b>${l.nome}:</b> ${l.pt}</div>`).join('')}Quantas pessoas utilizarão a linha de ônibus?
+    <div class="enq-jp">${ed?busEdCampo('deJp',b.deJp,'JR二川駅','110px'):esc(b.deJp)}発のシャトルバスの時刻：${lin.map(l=>`<div>${l.jp}：${l.ja||'—'}</div>`).join('')}何人がシャトルバスを利用しますか？</div></div>`}
 const NUMS=n=>Array.from({length:n},(_,i)=>String(i));
-function busCampo(c,r,dis,ed){const b=busCfg(c),hs=busHs(c),v=r.bus||{};let h=busDesc(c,ed);
-  for(const [k,pt,jp] of busDias(c)){const x=v[k]||{},sel=(nm,val,ops,fn)=>`<select ${dis} onchange="${fn}">${'<option value="">Escolher</option>'+ops.map(o=>`<option value="${esc(o[0])}" ${val===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+function busCampo(c,r,dis,ed){const b=busCfg(c),v=r.bus||{};let h=busDesc(c,ed);
+  for(const [k,pt,jp] of busDias(c)){const hs=busHs(c,k),x=v[k]||{},sel=(nm,val,ops,fn)=>`<select ${dis} onchange="${fn}">${'<option value="">Escolher</option>'+ops.map(o=>`<option value="${esc(o[0])}" ${val===o[0]?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
     h+=`<div class="enq-c"><div class="enq-q">Qual ônibus você pretende usar para ir até o ${esc(b.para)} <u>${pt}</u>? <span class="enq-req">*</span><div class="enq-jp">${jp}に何時のシャトルバスを利用しますか。</div></div>
       ${sel('h',x.h,hs.map(t=>[t,t]).concat([['nao','Não vou usar o ônibus neste dia']]),`enqBus('${k}','h',this.value,1)`)}
       ${x.h&&x.h!=='nao'?`<div class="enq-q" style="margin-top:6px">Quantos adultos utilizarão este ônibus? <span class="enq-req">*</span><div class="enq-jp">何人がそのシャトルバスを利用しますか。</div></div>${sel('a',x.a,NUMS(16).slice(1).map(n=>[n,n]),`enqBus('${k}','a',this.value)`)}
@@ -1406,8 +1408,8 @@ function busCampo(c,r,dis,ed){const b=busCfg(c),hs=busHs(c),v=r.bus||{};let h=bu
   return h}
 function enqBus(d,f,v,redes){ENQ_F.bus=ENQ_F.bus||{};ENQ_F.bus[d]=Object.assign({},ENQ_F.bus[d],{[f]:v});enqMuda('bus',ENQ_F.bus,redes)}
 const busTxt=(c,r)=>!r.bus?'':busDias(c).map(([k,,,ab])=>{const x=r.bus[k];if(!x||!x.h)return '';return x.h==='nao'?ab+': não usa':`${ab} ${x.h} (${x.a} adulto${x.a==='1'?'':'s'}, ${x.c||0} criança${x.c==='1'?'':'s'})`}).filter(Boolean).join('; ');
-function busResumo(c,lista,imp){const ds=busDias(c),hs=busHs(c);if(!ds.length||!hs.length)return '';
-  const linhas=ds.map(([k,,,ab])=>{const por=hs.map(h=>{const q=lista.filter(r=>r.bus&&r.bus[k]&&r.bus[k].h===h);const a=q.reduce((s,r)=>s+(+r.bus[k].a||0),0),cr=q.reduce((s,r)=>s+(+r.bus[k].c||0),0);const nm=(r,f)=>{const n=+r.bus[k][f]||0;return n?r.nome+(n>1?' ('+n+')':''):''};return {h,a,cr,nomes:q.map(r=>r.nome),qa:q.map(r=>nm(r,'a')).filter(Boolean),qc:q.map(r=>nm(r,'c')).filter(Boolean)}});return {ab,por}});
+function busResumo(c,lista,imp){const ds=busDias(c);if(!ds.length)return '';
+  const linhas=ds.map(([k,,,ab])=>{const por=busHs(c,k).map(h=>{const q=lista.filter(r=>r.bus&&r.bus[k]&&r.bus[k].h===h);const a=q.reduce((s,r)=>s+(+r.bus[k].a||0),0),cr=q.reduce((s,r)=>s+(+r.bus[k].c||0),0);const nm=(r,f)=>{const n=+r.bus[k][f]||0;return n?r.nome+(n>1?' ('+n+')':''):''};return {h,a,cr,nomes:q.map(r=>r.nome),qa:q.map(r=>nm(r,'a')).filter(Boolean),qc:q.map(r=>nm(r,'c')).filter(Boolean)}});return {ab,por}});
   if(imp)return `<div style="margin:8px 0"><b>🚌 Ônibus</b>${linhas.map(l=>`<div style="margin-top:4px"><b>${l.ab}</b>${l.por.map(p=>`<div style="margin-left:12px">${p.h}<div style="margin-left:16px">Adultos: <b>${p.a}</b>${p.qa.length?' — '+p.qa.map(esc).join(', '):''}</div><div style="margin-left:16px">Crianças: <b>${p.cr}</b>${p.qc.length?' — '+p.qc.map(esc).join(', '):''}</div></div>`).join('')}</div>`).join('')}</div>`;
   return `<div class="enq-busres"><b>🚌 Ônibus por dia e horário</b>${linhas.map(l=>`<div class="pq-res-dia"><div class="pq-res-tit">📅 ${l.ab}</div>${l.por.map(p=>`<div class="bus-h"><div class="pq-res-hora">🕘 ${esc(p.h)}</div><div class="bus-linhas">
    <div class="bus-l"><div class="pq-res-n ${p.a?'':'zero'}">${p.a}</div><div>👤 Adulto${p.a===1?'':'s'}${p.qa.length?' — '+p.qa.map(esc).join(', '):''}</div></div>
@@ -1481,7 +1483,7 @@ function enqImprime(c,lista){ENQ_VC=c;const w=window.open('','_blank');if(!w)ret
    <table><tr><th>#</th>${ENQ_COLS.map(x=>`<th>${x[1]}</th>`).join('')}</tr>${lista.map((r,i)=>`<tr><td>${i+1}</td>${ENQ_COLS.map(x=>`<td>${esc(enqVal(r,x[0]))}</td>`).join('')}</tr>`).join('')}</table><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
 function enqPrazoMuda(v){if(!enqEd)return;enqEd.prazo=v;document.querySelectorAll('#enqPrazo,.enq-prazo-in').forEach(e=>{if(e.value!==v)e.value=v});document.querySelectorAll('.enq-jpdata').forEach(e=>e.textContent=enqDataJp(v))}
 function enqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};enqEd.prazo=v('enqPrazo');return enqEd}
-async function enqSalva(publicar){const c=enqLe(),o={tipo:c.tipo,prazo:c.prazo||'',bus:Object.assign(busCfg(c),{hs:busHs(c)}),id:(ENQ&&ENQ.id)||Date.now(),publicado:publicar===undefined?!!(ENQ&&ENQ.publicado):publicar};
+async function enqSalva(publicar){const c=enqLe(),o={tipo:c.tipo,prazo:c.prazo||'',bus:(()=>{const b=busCfg(c),hd={};BUS_DIAS.forEach(d=>hd[d[0]]=busHs(c,d[0]));return Object.assign({},b,{hsDia:hd,hs:null})})(),id:(ENQ&&ENQ.id)||Date.now(),publicado:publicar===undefined?!!(ENQ&&ENQ.publicado):publicar};
   if(publicar&&!o.prazo)return msg('msgEnqC','Coloque a data do prazo antes de publicar.');
   try{await NV.db.ref('portal/geral/enquete').set(o);enqEd=Object.assign({},o);abrirAba('ancioes');msg('msgEnqC',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 🚗 Enquete e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
   catch(e){msg('msgEnqC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
@@ -1495,7 +1497,7 @@ function telaEnqueteCoord(){if(ENQ&&ENQ.publicado&&!enqNoAr()&&enqVista2!=='arq'
   const hs=Object.values(ENQ_HIST||{}).sort((a,b)=>b.id-a.id);
   return `<div class="cartao"><h3>🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia</h3>
    <p class="vazio" style="margin:4px 0 10px">${enqNoAr()?'🟢 No quadro (aba 🚗 Enquete) até '+pesqData(ENQ.prazo):ENQ&&ENQ.publicado?'⏱️ O prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${lista.length} resposta${lista.length===1?'':'s'}</p>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['congresso','🏟️ Congresso Regional'],['assembleia','🏛️ Assembleia de Circuito']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="enqLe();if(enqEd.tipo!=='${k}'&&enqEd.bus)enqEd.bus.dias=busPadrao('${k}').dias;enqEd.tipo='${k}';abrirAba('ancioes')">${t}</button>`).join('')}</div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['congresso','🏟️ Congresso Regional'],['assembleia','🏛️ Assembleia de Circuito']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="enqLe();if(enqEd.tipo!=='${k}'){busEdGarante();enqEd.bus.dias=busPadrao('${k}').dias}enqEd.tipo='${k}';abrirAba('ancioes')">${t}</button>`).join('')}</div>
    <label style="display:block">Prazo para responder (a enquete some do quadro depois dessa data) <input id="enqPrazo" type="date" value="${esc(c.prazo||'')}" style="width:auto" oninput="enqPrazoMuda(this.value)" onchange="enqPrazoMuda(this.value)"></label>${busEditor(c)}
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn" onclick="enqSalva()">💾 Salvar</button>
