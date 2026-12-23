@@ -142,6 +142,8 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .pq-local{margin:2px 0 4px 22px;font-size:14px;color:#0f766e;font-weight:600}
 .pq-bloco{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}.pq-hora{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px}
 .pq-opc-dia{width:100%;font-weight:700;margin-top:6px;color:#1e293b}
+.pq-opc-linha{display:flex;gap:6px;width:100%}.pq-opc-linha .pq-opc{flex:1 1 0;min-width:0;width:auto;padding:8px 4px;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.pq-opc-linha .pq-opc input{margin:0}.pq-opc-linha .pq-opc b{white-space:nowrap;font-size:14px}.pq-opc-linha .pq-opc-local{font-size:12px}
 .pq-tit{text-align:center;font-weight:700;font-size:18px;margin:8px 0 4px}.pq-dias-info{font-size:14px;margin:4px 0 10px;color:#334155}
 .pq-form{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;padding:10px;background:#eef6ff;border-radius:8px}
 .pq-form input[type=text],.pq-form #pqNome{width:100%;color:#111;background:#fff}.pq-cks{display:flex;gap:8px;flex-wrap:wrap;font-size:15px}.pq-cks label{color:#1e293b;display:flex;align-items:flex-start;gap:8px;font-weight:400}
@@ -357,7 +359,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223h';
+const VERSAO='20261223i';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1158,9 +1160,9 @@ function folhaPesquisa(coord){if(!PESQ&&!coord)return '';const c=coord?(pesqEd||
   const linhas=[];for(let i=0;i<n;i++){const r=lista[i];
     linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&varios?`<span class="pq-dias">${(c.dias||[]).map((d,j)=>r.dias&&r.dias[j]?`<b>${pesqCurto(d)}</b>`:'').filter(Boolean).join(' · ')}</span>`:''}${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="pesqTira('${r.rid}')">✕</button>`:''}</div>`)}
   return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(pesqTitulo(c))}</div>
-   <div class="pq-dias-info">${pesqBlocos(c.dias).map(bl=>`<div>📅 <b>${esc(bl.nome)}</b>${bl.data?', '+pesqData(bl.data):''}${bl.hs.map(h=>`<div class="pq-local">🕘 ${(h.de||h.ate)?'das '+(h.de||'…')+' às '+(h.ate||'…'):'horário a confirmar'}${h.local?' · 📍 '+esc(h.local):''}</div>`).join('')}</div>`).join('')}</div>
+   <div class="pq-dias-info">${pesqBlocos(c.dias).map(bl=>`<div>📅 <b>${esc(bl.nome)}</b>${bl.data?', '+pesqData(bl.data):''}<div class="pq-local">🕘 ${bl.hs.map(h=>((h.de||h.ate)?(h.de||'…')+'–'+(h.ate||'…'):'a confirmar')+(h.local?' 📍 '+esc(h.local):'')).join(' &nbsp;·&nbsp; ')}</div></div>`).join('')}</div>
    ${!coord&&pesqNoAr()?`<div class="pq-form"><input id="pqNome" maxlength="60" placeholder="Digite o seu nome" value="${jaTenho?'':esc(eu)}">
-     ${(c.dias||[]).length?`<div class="pq-cks"><div style="font-weight:700;width:100%">Escolha o dia e o horário em que pode ajudar:</div>${(()=>{let j=0;return pesqBlocos(c.dias).map(bl=>`<div class="pq-opc-dia">📅 ${esc(bl.nome)}${bl.data?', '+pesqData(bl.data):''}</div>`+bl.hs.map(h=>{const i=j++;return `<label class="pq-opc"><input type="checkbox" id="pqDia${i}" ${varios?'':'checked'}><span>${(h.de||h.ate)?'<b>das '+(h.de||'…')+' às '+(h.ate||'…')+'</b>':'<b>Horário a confirmar</b>'}${h.local?`<span class="pq-opc-local">📍 ${esc(h.local)}</span>`:''}</span></label>`}).join('')).join('')})()}</div>`:''}
+     ${(c.dias||[]).length?`<div class="pq-cks"><div style="font-weight:700;width:100%">Escolha o dia e o horário em que pode ajudar:</div>${(()=>{let j=0;return pesqBlocos(c.dias).map(bl=>`<div class="pq-opc-dia">📅 ${esc(bl.nome)}${bl.data?', '+pesqData(bl.data):''}</div>`+'<div class="pq-opc-linha">'+bl.hs.map(h=>{const i=j++;return `<label class="pq-opc"><input type="checkbox" id="pqDia${i}" ${varios?'':'checked'}><span>${(h.de||h.ate)?'<b>'+(h.de||'…')+'–'+(h.ate||'…')+'</b>':'<b>a confirmar</b>'}${h.local?`<span class="pq-opc-local">📍 ${esc(h.local)}</span>`:''}</span></label>`}).join('')+'</div>').join('')})()}</div>`:''}
      <button class="btn" onclick="pesqAssina()">✍️ Colocar o nome na lista</button><div id="msgPesq"></div></div>`:''}
    <div class="pq-linhas">${linhas.join('')}</div>
    ${c.notas||c.notasHtml?`<div class="pq-notas">${pqNotasHtml(c)}</div>`:''}</div>`}
