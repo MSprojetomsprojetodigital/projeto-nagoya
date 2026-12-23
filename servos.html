@@ -170,7 +170,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .enq-intro{font-size:14px;line-height:1.5;margin:8px 0}.enq-intro p{margin:0 0 8px}.enq-prazo{background:#fde68a;padding:0 4px;border-radius:4px}
 .enq-bus-ed{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px}.enq-bus-ed label{display:block}
 .enq-bus-in{display:inline-block;color:#111!important;background:#fde68a!important;border:2px solid #f59e0b!important;border-radius:6px;padding:2px 6px!important;font-weight:700;margin:2px 0}
-.enq-busres{margin:6px 0 12px}
+.enq-busres{margin:6px 0 12px}.bus-h{display:grid;grid-template-columns:minmax(80px,auto) 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.bus-linhas{display:flex;flex-direction:column;gap:4px}.bus-l{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:14px}
 .enq-prazo-in{display:inline-block;width:auto!important;color:#111!important;background:#fde68a!important;border:2px solid #f59e0b!important;border-radius:6px;padding:2px 6px!important;font-weight:700;font-size:15px}
 .enq-jp{font-size:13px;color:#475569;margin-top:2px}.enq-sec{background:#5d514c;color:#fff;border-radius:8px 8px 0 0;padding:8px 12px;font-weight:600;margin-top:16px}.enq-sec-jp{font-size:13px;font-weight:400;opacity:.9}
 .enq-desc{font-size:13px;background:#f8fafc;padding:8px 12px;border:1px solid #e2e8f0}.enq-c{border:1px solid #e2e8f0;border-top:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -379,7 +379,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223q';
+const VERSAO='20261223r';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1407,9 +1407,11 @@ function busCampo(c,r,dis,ed){const b=busCfg(c),hs=busHs(c),v=r.bus||{};let h=bu
 function enqBus(d,f,v,redes){ENQ_F.bus=ENQ_F.bus||{};ENQ_F.bus[d]=Object.assign({},ENQ_F.bus[d],{[f]:v});enqMuda('bus',ENQ_F.bus,redes)}
 const busTxt=(c,r)=>!r.bus?'':busDias(c).map(([k,,,ab])=>{const x=r.bus[k];if(!x||!x.h)return '';return x.h==='nao'?ab+': não usa':`${ab} ${x.h} (${x.a} adulto${x.a==='1'?'':'s'}, ${x.c||0} criança${x.c==='1'?'':'s'})`}).filter(Boolean).join('; ');
 function busResumo(c,lista,imp){const ds=busDias(c),hs=busHs(c);if(!ds.length||!hs.length)return '';
-  const linhas=ds.map(([k,,,ab])=>{const por=hs.map(h=>{const q=lista.filter(r=>r.bus&&r.bus[k]&&r.bus[k].h===h);const a=q.reduce((s,r)=>s+(+r.bus[k].a||0),0),cr=q.reduce((s,r)=>s+(+r.bus[k].c||0),0);return {h,a,cr,nomes:q.map(r=>r.nome)}});return {ab,por}});
-  if(imp)return `<div style="margin:8px 0"><b>🚌 Ônibus</b>${linhas.map(l=>`<div><b>${l.ab}:</b> ${l.por.map(p=>`${p.h} — ${p.a} adultos, ${p.cr} crianças (total ${p.a+p.cr})`).join(' · ')}</div>`).join('')}</div>`;
-  return `<div class="enq-busres"><b>🚌 Ônibus por dia e horário</b>${linhas.map(l=>`<div class="pq-res-dia"><div class="pq-res-tit">📅 ${l.ab}</div>${l.por.map(p=>`<div class="pq-res-h"><div class="pq-res-hora">🕘 ${esc(p.h)}</div><div class="pq-res-n ${p.a+p.cr?'':'zero'}">${p.a+p.cr}</div><div class="pq-res-nomes">${p.a} adulto${p.a===1?'':'s'}, ${p.cr} criança${p.cr===1?'':'s'}${p.nomes.length?' — '+p.nomes.map(esc).join(', '):''}</div></div>`).join('')}</div>`).join('')}</div>`}
+  const linhas=ds.map(([k,,,ab])=>{const por=hs.map(h=>{const q=lista.filter(r=>r.bus&&r.bus[k]&&r.bus[k].h===h);const a=q.reduce((s,r)=>s+(+r.bus[k].a||0),0),cr=q.reduce((s,r)=>s+(+r.bus[k].c||0),0);const nm=(r,f)=>{const n=+r.bus[k][f]||0;return n?r.nome+(n>1?' ('+n+')':''):''};return {h,a,cr,nomes:q.map(r=>r.nome),qa:q.map(r=>nm(r,'a')).filter(Boolean),qc:q.map(r=>nm(r,'c')).filter(Boolean)}});return {ab,por}});
+  if(imp)return `<div style="margin:8px 0"><b>🚌 Ônibus</b>${linhas.map(l=>`<div style="margin-top:4px"><b>${l.ab}</b>${l.por.map(p=>`<div style="margin-left:12px">${p.h}<div style="margin-left:16px">Adultos: <b>${p.a}</b>${p.qa.length?' — '+p.qa.map(esc).join(', '):''}</div><div style="margin-left:16px">Crianças: <b>${p.cr}</b>${p.qc.length?' — '+p.qc.map(esc).join(', '):''}</div></div>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="enq-busres"><b>🚌 Ônibus por dia e horário</b>${linhas.map(l=>`<div class="pq-res-dia"><div class="pq-res-tit">📅 ${l.ab}</div>${l.por.map(p=>`<div class="bus-h"><div class="pq-res-hora">🕘 ${esc(p.h)}</div><div class="bus-linhas">
+   <div class="bus-l"><div class="pq-res-n ${p.a?'':'zero'}">${p.a}</div><div>👤 Adulto${p.a===1?'':'s'}${p.qa.length?' — '+p.qa.map(esc).join(', '):''}</div></div>
+   <div class="bus-l"><div class="pq-res-n ${p.cr?'':'zero'}">${p.cr}</div><div>🧒 Criança${p.cr===1?'':'s'}${p.qc.length?' — '+p.qc.map(esc).join(', '):''}</div></div></div></div>`).join('')}</div>`).join('')}</div>`}
 function enqCampo(q,r,dis){const v=r[q.k]||'',id='enq_'+q.k,lab=q.t==='vol'?'':`<div class="enq-q">${esc(q.pt)}${q.req?' <span class="enq-req">*</span>':''}<div class="enq-jp">${esc(q.jp)}</div></div>`;
   if(q.t==='radio')return `<div class="enq-c">${lab}${q.op.map(o=>`<label class="enq-op"><input type="radio" name="${id}" ${v===o?'checked':''} ${dis} onchange="enqMuda('${q.k}',${JSON.stringify(o).replace(/"/g,'&quot;')},1)"> ${esc(o)}</label>`).join('')}</div>`;
   if(q.t==='select')return `<div class="enq-c">${lab}<select ${dis} onchange="enqMuda('${q.k}',this.value,1)"><option value="">Escolher</option>${q.op.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
