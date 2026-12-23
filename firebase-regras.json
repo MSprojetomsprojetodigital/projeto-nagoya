@@ -117,6 +117,9 @@
               ".validate": "false"
             }
           }
+        },
+        "enquete": {
+          ".write": "auth != null && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || (root.child('portal/uids/' + auth.uid + '/papel').val() == 'anciao' && root.child('portal/uids/' + auth.uid + '/negado').val() != true))"
         }
       },
       "anc": {
@@ -149,6 +152,17 @@
           },
           "$outro": {
             ".validate": "false"
+          }
+        }
+      },
+      "enqResp": {
+        ".read": "auth != null && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || (root.child('portal/uids/' + auth.uid + '/papel').val() == 'anciao' && root.child('portal/uids/' + auth.uid + '/negado').val() != true))",
+        ".write": "auth != null && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || (root.child('portal/uids/' + auth.uid + '/papel').val() == 'anciao' && root.child('portal/uids/' + auth.uid + '/negado').val() != true))",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "(auth != null && (auth.uid == 'rJRNiyD2GEfghLdMPo0j7Cl1rDn2' || (root.child('portal/uids/' + auth.uid).exists() && root.child('portal/uids/' + auth.uid + '/negado').val() != true))) && auth.uid == $uid",
+          "$rid": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['eid','quando']) && newData.child('eid').val() == root.child('portal/geral/enquete/id').val())"
           }
         }
       }

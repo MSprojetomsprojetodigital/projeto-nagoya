@@ -166,6 +166,15 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .pq-cor-livre{position:relative;overflow:hidden}.pq-cor-livre input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .pq-editor{min-height:110px;background:#fffdf5;color:#1e293b;border:1px solid #475569;border-top:0;border-radius:0 0 8px 8px;padding:10px;font-size:15px;line-height:1.5;outline:none}
 .pq-editor:empty:before{content:attr(data-ph);color:#94a3b8}
+.enq-folha{color-scheme:light;background:#fff;color:#1e293b;border-radius:10px;padding:14px 16px 18px;margin-top:8px;box-shadow:0 2px 8px #0003;max-width:760px}
+.enq-intro{font-size:14px;line-height:1.5;margin:8px 0}.enq-intro p{margin:0 0 8px}.enq-prazo{background:#fde68a;padding:0 4px;border-radius:4px}
+.enq-jp{font-size:13px;color:#475569;margin-top:2px}.enq-sec{background:#5d514c;color:#fff;border-radius:8px 8px 0 0;padding:8px 12px;font-weight:600;margin-top:16px}.enq-sec-jp{font-size:13px;font-weight:400;opacity:.9}
+.enq-desc{font-size:13px;background:#f8fafc;padding:8px 12px;border:1px solid #e2e8f0}.enq-c{border:1px solid #e2e8f0;border-top:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.enq-c input,.enq-c select,.enq-c textarea{color:#111!important;background:#fff!important;border:1px solid #cbd5e1;width:100%}.enq-q{font-weight:600;font-size:15px}.enq-req{color:#dc2626}
+.enq-op{display:flex!important;align-items:center;gap:8px;margin:2px 0!important;color:#1e293b!important;font-size:15px}.enq-op input{width:20px!important;height:20px;appearance:auto!important;-webkit-appearance:radio!important}
+.enq-vol{border:1px dashed #cbd5e1;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.enq-fim{margin-top:16px;background:#f1f5f9;border-radius:8px;padding:10px 12px;font-size:14px}
+.enq-cont{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.enq-cont div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:96px;text-align:center}.enq-cont b{display:block;font-size:22px}.enq-cont span{font-size:12px;color:var(--sub)}
+.enq-tab{border-collapse:collapse;font-size:13px;min-width:900px}.enq-tab th,.enq-tab td{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}.enq-tab th{background:rgba(148,163,184,.15)}
 .badge{display:inline-block;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}
 .linha-bloq td{background:#4a0d1655!important}body.claro .linha-bloq td{background:#fee2e2!important}
 .codigo{font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:2px;font-weight:700}
@@ -325,6 +334,7 @@ body.claro .tema-btn{background:#e4f0fd}
     <button data-aba="relatorio">Relatório de Serviço</button>
     <button data-aba="anuncios">Anúncios Gerais</button>
     <button data-aba="pesquisa" style="display:none">📝 Pesquisa</button>
+    <button data-aba="enquete" style="display:none">🚗 Enquete</button>
     <button data-aba="discurso">Discurso Público</button>
     <button data-aba="vida">Vida e Ministério</button>
     <button data-aba="limpeza">Limpeza do Salão</button>
@@ -365,7 +375,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223m';
+const VERSAO='20261223n';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -594,12 +604,16 @@ const nvSessao=()=>NV.ok&&!!NV.eu;
 const nvPapel=()=>NV.eu?NV.eu.papel:null;
 let LIMP_NV=null;
 function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nvPapel(),re=t=>{try{if(document.getElementById('site').classList.contains('ativa')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!(document.activeElement||{}).isContentEditable&&t())abrirAba(abaAtual,false)}catch(e){}};
+  NV.db.ref('portal/geral/enquete').on('value',s=>{ENQ=s.val();enqBadge();re(()=>['enquete','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete'))});
+  if(NV.user)NV.db.ref('portal/enqResp/'+NV.user.uid).on('value',s=>{ENQ_MINHAS=s.val()||{};enqBadge();re(()=>abaAtual==='enquete')},()=>{});
   NV.db.ref('portal/geral/pesquisa').on('value',s=>{PESQ=s.val();if(PESQ&&!pesqEd)pesqEd=null;pesqBadge();re(()=>['pesquisa','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa'))});
   NV.db.ref('portal/geral/pesquisaResp').on('value',s=>{PESQ_RESP=s.val()||{};re(()=>['pesquisa','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa'))});
   NV.db.ref('portal/geral/zoom').on('value',s=>{ZOOM=Object.assign({link:'',id:'',senha:''},s.val()||{});re(()=>abaAtual==='zoom'||(abaAtual==='ancioes'&&ancSub==='zoom'))});
   NV.db.ref('portal/geral/limpeza').on('value',s=>{LIMP_NV=s.val()||{resp:'Choji Machida',grupos:[],semanas:[]};LIMP_NV.grupos=LIMP_NV.grupos||[];LIMP_NV.semanas=LIMP_NV.semanas||[];
     re(()=>abaAtual==='limpeza'||(abaAtual==='ancioes'&&ancSub==='limpprog'))});
   if(p==='anciao'){
+    NV.db.ref('portal/enqResp').on('value',s=>{ENQ_RESP=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete')},()=>{});
+    NV.db.ref('portal/anc/enqHist').on('value',s=>{ENQ_HIST=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete')});
     NV.db.ref('portal/anc/pesqHist').on('value',s=>{PESQ_HIST=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa')});
     NV.db.ref('portal/anc/s147/docs').on('value',s=>{S147_DOCS=Object.values(s.val()||{});re(()=>abaAtual==='ancioes'&&ancSub==='secretario')});
     NV.db.ref('portal/anc/docsJw').on('value',s=>{LINKV.linkDocsJw=s.val()||'';re(()=>abaAtual==='ancioes'&&(ancSub==='corpo'||ancSub==='secretario'))});
@@ -841,11 +855,12 @@ const ABAS={
   fora:()=>telaFora(),
   zoom:()=>telaZoomPub(),
   assistencia:()=>telaAssistencia(),
-  anuncios:()=>alertaPesquisa()+frameDisc('index.html#aba=ag','Anúncios Gerais'),
+  anuncios:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=ag','Anúncios Gerais'),
   pesquisa:()=>telaPesquisaPub(),
-  discurso:()=>alertaPesquisa()+frameDisc('index.html#aba=quadro','Discurso Público'),
-  vida:()=>alertaPesquisa()+frameDisc('index.html#aba=vm','Vida e Ministério'),
-  indicadores:()=>alertaPesquisa()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
+  enquete:()=>telaEnquetePub(),
+  discurso:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=quadro','Discurso Público'),
+  vida:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=vm','Vida e Ministério'),
+  indicadores:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
   limpeza:()=>telaLimpezaPub(),
 };
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
@@ -875,7 +890,7 @@ let abaAtual='territorios';
 function abrirAba(aba,aberta){abaAtual=aba;
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
-  pesqBadge();
+  pesqBadge();enqBadge();
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
   if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
@@ -938,8 +953,8 @@ function telaAnciaos(){
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora')return frameDisc('discurso-fora.html','Discursos Fora — cada orador coloca o discurso quando é convidado (aparece no quadro do Discurso Público)');
   if(ancSub==='corpo'){const bt=(k,t)=>`<button class="btn ${corpoVista===k?'':'cinza'}" style="flex:1;min-width:200px" onclick="corpoVista='${k}';abrirAba('ancioes')">${t}</button>`;
-    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}</div>`+
-      (corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
+    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}${bt('enquete','🚗 Enquete do estacionamento')}</div>`+
+      (corpoVista==='enquete'?telaEnqueteCoord():corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login'){if(!loginAberto)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Lista do login</h2>
@@ -1298,6 +1313,141 @@ function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-
        <button class="btn cinza mini" style="margin-top:6px" onclick="pesqImprime(${h.id})">🖨️ Imprimir a lista</button>
        <button class="btn mini" style="margin-top:6px;background:#7a1f2b;color:#fff" onclick="pesqApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join('')
    :'<p class="vazio">Ainda não há pesquisas guardadas. Quando o prazo de uma pesquisa passa, ou quando você começa uma nova, ela vem para cá com a lista dos voluntários.</p>'}</div>`}
+
+/* ===== Enquete do estacionamento (Congresso Regional / Assembleia de Circuito) =====
+   portal/geral/enquete: anciãos preparam e publicam · portal/enqResp/{uid}/{rid}: cada irmão grava e vê só as dele; anciãos veem todas · portal/anc/enqHist: histórico */
+let ENQ=null,ENQ_RESP={},ENQ_MINHAS={},ENQ_HIST={},enqEd=null,ENQ_F={},enqEditando=null,enqVista2=false;
+const SN=['Sim','Não'],TIPOS_CARRO=['Grande (altura mais de 2,2 m)【車高2.2mを超える大型車】','Normal【普通車】','KEI【軽自動車】'];
+const carroSim=r=>/^Carro/.test(r.transp||'');
+const ENQ_Q=[
+ {sec:'Nome do Publicador(a) ou Estudante',jp:'伝道者（研究生）の名前'},
+ {k:'tipoP',t:'radio',pt:'Publicador(a) ou Estudante?',jp:'会衆の伝道者または研究生のどちらですか？',op:['Publicador(a)','Estudante'],req:1},
+ {k:'nome',t:'text',pt:'Colocar seu nome, por favor.',jp:'名前を記してください。',req:1},
+ {sec:'Poltrona ou cadeira reclinável',jp:'特別な椅子や区画の必要'},
+ {k:'poltrona',t:'radio',pt:'Há alguém que planeja levar poltrona ou cadeira reclinável?',jp:'同行する家族や仲間で，リクライニングシートなどの特別な椅子を持っていく方はいますか。',op:SN,req:1},
+ {sec:'Transporte',jp:'交通手段'},
+ {k:'transp',t:'select',pt:'Pretende ir de carro? Ou vai usar o ônibus da estação de Futagawa?',jp:'自家用車で行く予定ですか？それとも、二川駅からのシャトルバスを使いますか？',op:['Ônibus バス','Carro 自家用車'],req:1},
+ {sec:'Carros',jp:'使用する車両について',se:carroSim},
+ {k:'carroTipo',t:'select',pt:'Que tipo de carro será usado? Tipo de Carro',jp:'どんな車両を使用されますか。【自動車の種類】',op:TIPOS_CARRO,req:1,se:carroSim},
+ {sec:'“Necessidades Especiais” (Estacionamento)',jp:'特別な必要',se:carroSim,
+  dpt:'(Nota: A expressão “Necessidades Especiais” inclui, por exemplo, os limitados devido à idade muito avançada, graves problemas de saúde; deficientes físicos que fazem uso de cadeiras de rodas ou irmãs em estado avançado de gestação. De acordo com o exposto, uma família com crianças pequenas não se enquadra.)',
+  djp:'（注記：「特別な必要」には次のものが含まれます：かなりの高齢による身体的制約のある方々，重篤な健康上の問題のある方々，例えば車椅子を利用している方々や出産間近の妊産婦など。この説明からすると，小さな子どもたちを持つ家族は「特別な必要」という表現に該当しません）'},
+ {k:'necEsp',t:'radio',pt:'Há alguém que deseja utilizar os estacionamentos mais perto do Salão de Assembleias por causa das “Necessidades Especiais”?',jp:'同行者の中に「特別な必要」のために，大会ホールにより近い駐車場を利用する必要な方がいますか。',op:SN,req:1,se:carroSim},
+ {k:'necEspTxt',t:'text',pt:'Comente brevemente sobre o tipo de necessidade especial.',jp:'「特別な必要」がどのようなものか短くコメントしてください。',req:1,se:r=>carroSim(r)&&r.necEsp==='Sim'},
+ {sec:'Carros com alarmes anti-roubos (instalados opcionalmente)',jp:'「後付け」の盗難防止用警報装置について',se:carroSim},
+ {k:'alarme',t:'radio',pt:'Há alguns carros equipados com “alarmes anti-roubos instalados opcionalmente”?',jp:'車両の中に，「後付けの盗難防止用警報装置」を搭載した車両がありますか。',op:SN,req:1,se:carroSim},
+ {k:'alMot',t:'text',pt:'(a-1) Nome do motorista',jp:'運転者の名前',req:1,se:r=>carroSim(r)&&r.alarme==='Sim'},
+ {k:'alTel',t:'text',pt:'(a-2) Número de telefone celular',jp:'運転者の電話番号',req:1,se:r=>carroSim(r)&&r.alarme==='Sim'},
+ {k:'alTipo',t:'select',pt:'(b-1) Tipo de Carro',jp:'自動車の種類',op:TIPOS_CARRO,req:1,se:r=>carroSim(r)&&r.alarme==='Sim'},
+ {k:'alPlaca',t:'text',pt:'(b-2) Número da placa',jp:'ナンバープレート番号',req:1,se:r=>carroSim(r)&&r.alarme==='Sim'},
+ {k:'alFab',t:'text',pt:'(c-1) Fabricante de automóvel',jp:'メーカー名',req:1,se:r=>carroSim(r)&&r.alarme==='Sim'},
+ {k:'alModelo',t:'text',pt:'(c-2) Modelo (Nome do carro)',jp:'車名',req:1,se:r=>carroSim(r)&&r.alarme==='Sim'},
+ {k:'alCor',t:'text',pt:'(d) Cor do carro',jp:'車の色',req:1,se:r=>carroSim(r)&&r.alarme==='Sim'},
+ {sec:'Serviços Voluntários',jp:'自発奉仕について',se:carroSim},
+ {k:'volunt',t:'select',pt:'No seu carro, há alguém que vai servir em algum departamento de serviço?',jp:'同乗者にいずれかの部門の奉仕に招待されている方はいますか？',op:SN,req:1,se:carroSim},
+ {k:'vol',t:'vol',se:r=>carroSim(r)&&r.volunt==='Sim'},
+ {sec:'Os carros dos estudantes que vão mesmo',jp:'出席が確実な研究生について',se:carroSim},
+ {k:'carroEst',t:'radio',pt:'Algum de seus estudantes está resolvido a ir ao Salão de Assembleias de carro? (Uso do carro dos estudantes)',jp:'同行者の研究生で、大会に車で出席することが確実な方はおられるでしょうか？【研究生の車】',op:SN,req:1,se:carroSim},
+ {sec:'As notas',jp:'備考欄'},
+ {k:'notas',t:'area',pt:'Se tiver algumas coisas que precisa transmitir para os irmãos encarregados, escreva abaixo, por favor. (opcional)',jp:'部門の責任者などに伝えて置いた方が良いと思われることがありましたら記入してください。（任意）'}];
+const ENQ_COLS=[['nome','Nome'],['tipoP','Pub./Est.'],['poltrona','Poltrona'],['transp','Transporte'],['carroTipo','Tipo de carro'],['necEsp','Nec. especiais'],['necEspTxt','Qual necessidade'],['alarme','Alarme'],
+  ['alMot','Motorista'],['alTel','Telefone'],['alTipo','Tipo (alarme)'],['alPlaca','Placa'],['alFab','Fabricante'],['alModelo','Modelo'],['alCor','Cor'],['volunt','Voluntário'],['vol','Voluntários (nome / departamento)'],['carroEst','Carro de estudante'],['notas','Notas']];
+const enqTitulo=c=>'Enquete para '+((c&&c.tipo)==='assembleia'?'a Assembleia de Circuito':'o Congresso Regional');
+const enqJpTit=c=>((c&&c.tipo)==='assembleia'?'巡回大会':'地区大会')+'のアンケート';
+const enqNoAr=()=>{if(!ENQ||!ENQ.publicado)return false;return !ENQ.prazo||new Date().toISOString().slice(0,10)<=ENQ.prazo};
+const enqVista=()=>!!ENQ&&ls('enqVista_'+ENQ.id)==='1';
+const enqAlerta=()=>enqNoAr()&&!enqVista()&&!Object.keys(ENQ_MINHAS||{}).length;
+const enqDataJp=d=>{if(!d)return '＿＿＿＿';const [a,m,di]=d.split('-');return a+'年'+(+m)+'月'+(+di)+'日'};
+function enqIntro(c){const dt=c.prazo?pesqData(c.prazo):'____';return `<p>Para que possamos receber o bilhete do estacionamento segundo os arranjos do circuito, queremos fazer a enquete com os dados a seguir. Por favor, responda às perguntas conforme seu plano.</p>
+ <p>Há prazo para responder a enquete como congregação. Por isso, envie os dados até o dia <b class="enq-prazo">${dt}</b>, por favor. Tenha em mente que, se passar o dia do prazo, pode não receber o bilhete. Obrigado pela compreensão e colaboração.</p>
+ <p class="enq-jp">巡回区の取り決めに従って駐車券を受け取るために、ご自身の予定に合わせて下記の質問に答えて下されば幸いです。会衆として回答する期限が設けられています。それで、<b class="enq-prazo">${enqDataJp(c.prazo)}</b>までに質問に回答してください。期日を過ぎた場合、駐車券を受け取れない場合があります。ご理解とご協力に感謝します。</p>`}
+const enqVisivel=(q,r)=>!q.se||q.se(r);
+function enqBadge(){const b=document.querySelector('#abas button[data-aba="enquete"]');if(!b)return;b.style.display=enqNoAr()?'':'none';b.innerHTML='🚗 Enquete'+(enqAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+  if(abaAtual==='enquete'&&!enqNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
+function alertaEnquete(){if(!enqAlerta())return '';return `<div class="pq-alerta">🚗 <b>Responda a enquete:</b> ${esc(enqTitulo(ENQ))} — até ${pesqData(ENQ.prazo)||'o prazo'}<button class="btn" onclick="ls('enqVista_'+ENQ.id,'1');abrirAba('enquete')">Abrir a enquete</button></div>`}
+// formulário (o mesmo para o publicador; o coordenador vê a prévia)
+function enqCampo(q,r,dis){const v=r[q.k]||'',id='enq_'+q.k,lab=q.t==='vol'?'':`<div class="enq-q">${esc(q.pt)}${q.req?' <span class="enq-req">*</span>':''}<div class="enq-jp">${esc(q.jp)}</div></div>`;
+  if(q.t==='radio')return `<div class="enq-c">${lab}${q.op.map(o=>`<label class="enq-op"><input type="radio" name="${id}" ${v===o?'checked':''} ${dis} onchange="enqMuda('${q.k}',${JSON.stringify(o).replace(/"/g,'&quot;')},1)"> ${esc(o)}</label>`).join('')}</div>`;
+  if(q.t==='select')return `<div class="enq-c">${lab}<select ${dis} onchange="enqMuda('${q.k}',this.value,1)"><option value="">Escolher</option>${q.op.map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+  if(q.t==='area')return `<div class="enq-c">${lab}<textarea rows="3" maxlength="800" ${dis} oninput="enqMuda('${q.k}',this.value)">${esc(v)}</textarea></div>`;
+  if(q.t==='vol'){const l=(r.vol&&r.vol.length)?r.vol:[{n:'',d:''}];return `<div class="enq-c">${l.map((x,i)=>`<div class="enq-vol"><b>Serviço Voluntário ${'①②③④⑤⑥'[i]}</b>
+     <div class="enq-q">${i+1}) Nome do publicador(a) <span class="enq-req">*</span><div class="enq-jp">奉仕者の名前を書いてください。</div></div><input value="${esc(x.n)}" maxlength="60" ${dis} oninput="enqVol(${i},'n',this.value)">
+     <div class="enq-q">Nome do departamento <span class="enq-req">*</span><div class="enq-jp">部門の名前を書いてください。</div></div><input value="${esc(x.d)}" maxlength="60" ${dis} oninput="enqVol(${i},'d',this.value)">
+     ${l.length>1&&!dis?`<button type="button" class="btn cinza mini" onclick="enqVolTira(${i})">Tirar</button>`:''}</div>`).join('')}
+     ${l.length<6&&!dis?`<button type="button" class="btn cinza mini" onclick="enqVolMais()">+ Há mais publicador que vai servir em algum departamento? 同行者の中に他にも…</button>`:''}</div>`}
+  return `<div class="enq-c">${lab}<input value="${esc(v)}" maxlength="100" ${dis} oninput="enqMuda('${q.k}',this.value)"></div>`}
+function enqForm(c,r,previa){const dis=previa?'disabled':'';let h='';
+  for(const q of ENQ_Q){if(!enqVisivel(q,r))continue;h+=q.sec?`<div class="enq-sec">${esc(q.sec)}<div class="enq-sec-jp">${esc(q.jp)}</div></div>${q.dpt?`<div class="enq-desc">${esc(q.dpt)}<div class="enq-jp">${esc(q.djp)}</div></div>`:''}`:enqCampo(q,r,dis)}
+  return `<div class="enq-folha"><div class="pq-cab">${esc(enqTitulo(c))}</div><div class="pq-tit">${esc(enqJpTit(c))}</div><div class="enq-intro">${enqIntro(c)}</div>
+    <div id="enqCampos">${h}</div>${previa?'':`<div class="enq-fim"><div>Muito obrigado pela sua colaboração! Clique “Enviar” para encerrar sua resposta.</div><div class="enq-jp">皆さんのご協力に感謝いたします。回答の「送信」ボタンを押してください。</div>
+    <button class="btn" style="width:100%;margin-top:10px;background:#16a34a;color:#fff" onclick="enqEnvia()">📨 ${enqEditando?'Salvar a alteração':'Enviar'}</button>${enqEditando?`<button class="btn cinza" style="width:100%;margin-top:6px" onclick="enqEditando=null;ENQ_F={};abrirAba('enquete')">Cancelar</button>`:''}<div id="msgEnq" style="margin-top:8px"></div></div>`}</div>`}
+function enqMuda(k,v,redes){ENQ_F[k]=v;if(redes){const y=window.scrollY,c=document.getElementById('enqCampos');if(c){const t=document.createElement('div');t.innerHTML=enqForm(ENQ,ENQ_F,false);c.replaceWith(t.querySelector('#enqCampos'));window.scrollTo(0,y)}}}
+function enqVol(i,f,v){ENQ_F.vol=(ENQ_F.vol&&ENQ_F.vol.length)?ENQ_F.vol:[{n:'',d:''}];ENQ_F.vol[i][f]=v}
+function enqVolMais(){ENQ_F.vol=(ENQ_F.vol&&ENQ_F.vol.length)?ENQ_F.vol:[{n:'',d:''}];ENQ_F.vol.push({n:'',d:''});enqMuda('vol',ENQ_F.vol,1)}
+function enqVolTira(i){ENQ_F.vol.splice(i,1);enqMuda('vol',ENQ_F.vol,1)}
+async function enqEnvia(){const m=t=>{const e=document.getElementById('msgEnq');if(e){e.style.color='#b91c1c';e.textContent=t}};
+  if(!enqNoAr())return m('A enquete não está mais aberta.');if(!nvSessao()||!NV.user)return m('Entre no site pela nuvem para responder.');
+  const o={eid:ENQ.id,quando:Date.now()};
+  for(const q of ENQ_Q){if(q.sec||!enqVisivel(q,ENQ_F))continue;
+    if(q.t==='vol'){const l=(ENQ_F.vol||[]).map(x=>({n:(x.n||'').trim(),d:(x.d||'').trim()})).filter(x=>x.n||x.d);if(!l.length||l.some(x=>!x.n||!x.d))return m('Preencha o nome e o departamento de cada serviço voluntário.');o.vol=l;continue}
+    const v=String(ENQ_F[q.k]||'').trim();if(q.req&&!v)return m('Falta responder: '+q.pt);if(v)o[q.k]=v}
+  try{const base='portal/enqResp/'+NV.user.uid;if(enqEditando)await NV.db.ref(base+'/'+enqEditando).set(o);else await NV.db.ref(base).push(o)}
+  catch(e){return m('Não foi possível enviar ('+(e.code||e.message||e)+').')}
+  ls('enqVista_'+ENQ.id,'1');enqEditando=null;ENQ_F={};abrirAba('enquete');msg('msgEnqOk','✔ Resposta enviada. Obrigado!',1)}
+function enqResumoLinha(r){return [r.tipoP,r.transp&&r.transp.split(' ')[0],r.carroTipo&&r.carroTipo.split(/[ （(【]/)[0],r.poltrona==='Sim'?'poltrona':'',r.necEsp==='Sim'?'necessidade especial':'',r.alarme==='Sim'?'alarme':'',r.volunt==='Sim'?'voluntário':''].filter(Boolean).join(' · ')}
+function telaEnquetePub(){if(!enqNoAr())return '<p class="vazio">Nenhuma enquete no momento.</p>';if(!enqVista()){ls('enqVista_'+ENQ.id,'1');setTimeout(enqBadge,0)}
+  const minhas=Object.entries(ENQ_MINHAS||{}).filter(([k,r])=>r.eid===ENQ.id).sort((a,b)=>a[1].quando-b[1].quando);
+  if(minhas.length&&!enqEditando&&!enqVista2)return `<div id="msgEnqOk"></div><div class="cartao"><h3>✔ Você já respondeu a ${esc(enqTitulo(ENQ))}</h3>
+    ${minhas.map(([k,r])=>`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding:8px 0"><div style="flex:1;min-width:180px"><b>${esc(r.nome||'')}</b><div class="vazio" style="font-size:13px">${esc(enqResumoLinha(r))}</div></div>
+      <button class="btn mini" onclick="enqEditando='${k}';ENQ_F=JSON.parse(JSON.stringify(ENQ_MINHAS['${k}']));abrirAba('enquete')">✏️ Alterar</button><button class="btn cinza mini" onclick="enqApagaMinha('${k}')">Apagar</button></div>`).join('')}
+    <button class="btn" style="margin-top:10px" onclick="enqVista2=true;ENQ_F={};abrirAba('enquete')">+ Enviar outra resposta (outra pessoa ou estudante)</button>
+    <p class="vazio" style="font-size:13px;margin-top:8px">Prazo: ${pesqData(ENQ.prazo)||'—'}. Até o prazo, você pode alterar a sua resposta.</p></div>`;
+  return `<div id="msgEnqOk"></div>${enqVista2&&!enqEditando?`<button class="btn cinza mini" style="margin-bottom:8px" onclick="enqVista2=false;abrirAba('enquete')">← Voltar às minhas respostas</button>`:''}${enqForm(ENQ,ENQ_F,false)}`}
+async function enqApagaMinha(k){if(!confirm('Apagar esta resposta?'))return;try{await NV.db.ref('portal/enqResp/'+NV.user.uid+'/'+k).remove()}catch(e){alert('Não foi possível apagar ('+(e.code||e.message||e)+').')}}
+// Coordenador
+const enqTodas=(id)=>{const out=[];for(const [uid,g] of Object.entries(ENQ_RESP||{}))for(const [rid,r] of Object.entries(g||{}))if(!id||r.eid===id)out.push(Object.assign({uid,rid},r));return out.sort((a,b)=>a.quando-b.quando)};
+function enqContagem(lista){const n=f=>lista.filter(f).length,ct=t=>n(r=>(r.carroTipo||'').startsWith(t));
+  return [['Respostas',lista.length],['🚌 Ônibus',n(r=>/^Ônibus/.test(r.transp||''))],['🚗 Carro',n(r=>/^Carro/.test(r.transp||''))],['Carro grande',ct('Grande')],['Carro normal',ct('Normal')],['Carro KEI',ct('KEI')],
+    ['💺 Poltrona',n(r=>r.poltrona==='Sim')],['♿ Necessidades especiais',n(r=>r.necEsp==='Sim')],['🔔 Alarme anti-roubo',n(r=>r.alarme==='Sim')],['🙋 Serviço voluntário',lista.reduce((a,r)=>a+((r.vol||[]).length),0)],['🎓 Carro de estudante',n(r=>r.carroEst==='Sim')]]}
+const enqVal=(r,k)=>k==='vol'?(r.vol||[]).map(x=>x.n+' / '+x.d).join('; '):(r[k]||'');
+function enqTabela(lista){if(!lista.length)return '<p class="vazio">Ninguém respondeu ainda.</p>';
+  return `<div style="overflow-x:auto"><table class="enq-tab"><thead><tr><th>#</th>${ENQ_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${lista.map((r,i)=>`<tr><td>${i+1}</td>${ENQ_COLS.map(c=>`<td>${esc(enqVal(r,c[0]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function enqResumo(lista){return `<div class="enq-cont">${enqContagem(lista).map(([t,v])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`}
+function enqCsv(c,lista){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const linhas=[['#'].concat(ENQ_COLS.map(x=>x[1])).map(q).join(',')].concat(lista.map((r,i)=>[i+1].concat(ENQ_COLS.map(x=>enqVal(r,x[0]))).map(q).join(',')));
+  const b=new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(enqTitulo(c)+' '+(c.prazo||'')).replace(/[^\w\-À-ú ]/g,'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function enqImprime(c,lista){const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(enqTitulo(c))}</title><style>body{font-family:Arial,sans-serif;margin:16px;font-size:11px}h2{margin:0 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:3px 4px;vertical-align:top}th{background:#eee}.c{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.c div{border:1px solid #999;padding:4px 8px}@page{size:landscape}</style></head><body>
+   <h2>${esc(enqTitulo(c))} — prazo ${pesqData(c.prazo)||'—'}</h2><div class="c">${enqContagem(lista).map(([t,v])=>`<div><b>${v}</b> ${t}</div>`).join('')}</div>
+   <table><tr><th>#</th>${ENQ_COLS.map(x=>`<th>${x[1]}</th>`).join('')}</tr>${lista.map((r,i)=>`<tr><td>${i+1}</td>${ENQ_COLS.map(x=>`<td>${esc(enqVal(r,x[0]))}</td>`).join('')}</tr>`).join('')}</table><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
+function enqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};enqEd.prazo=v('enqPrazo');return enqEd}
+async function enqSalva(publicar){const c=enqLe(),o={tipo:c.tipo,prazo:c.prazo||'',id:(ENQ&&ENQ.id)||Date.now(),publicado:publicar===undefined?!!(ENQ&&ENQ.publicado):publicar};
+  if(publicar&&!o.prazo)return msg('msgEnqC','Coloque a data do prazo antes de publicar.');
+  try{await NV.db.ref('portal/geral/enquete').set(o);enqEd=Object.assign({},o);abrirAba('ancioes');msg('msgEnqC',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 🚗 Enquete e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
+  catch(e){msg('msgEnqC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
+async function enqArquiva(){if(!ENQ)return;try{await NV.db.ref('portal/anc/enqHist/'+ENQ.id).set(Object.assign({},ENQ,{resp:enqTodas(ENQ.id).map(r=>{const x=Object.assign({},r);delete x.uid;delete x.rid;return x}),guardado:Date.now()}))}catch(e){console.warn(e)}}
+async function enqLimpaResp(id){for(const [uid,g] of Object.entries(ENQ_RESP||{}))for(const [rid,r] of Object.entries(g||{}))if(r.eid===id)try{await NV.db.ref('portal/enqResp/'+uid+'/'+rid).remove()}catch(e){}}
+function enqNova(){pedeMestre('Guardar no histórico e começar nova enquete',async()=>{const id=ENQ&&ENQ.id;await enqArquiva();await enqLimpaResp(id);try{await NV.db.ref('portal/geral/enquete').remove()}catch(e){}enqEd=null;abrirAba('ancioes')},'A enquete atual vai para o histórico, com as respostas. Insira a chave mestre.')}
+function enqApaga(){pedeMestre('Apagar a enquete',async()=>{const id=ENQ&&ENQ.id;await enqLimpaResp(id);try{await NV.db.ref('portal/geral/enquete').remove()}catch(e){}enqEd=null;abrirAba('ancioes')},'A enquete e todas as respostas serão apagadas, sem ir para o histórico. Insira a chave mestre.')}
+function enqApagaHist(id){pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/enqHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta enquete e as respostas serão apagadas do histórico. Insira a chave mestre.')}
+function telaEnqueteCoord(){if(ENQ&&ENQ.publicado&&!enqNoAr()&&enqVista2!=='arq'+ENQ.id){enqVista2='arq'+ENQ.id;enqArquiva()}
+  if(!enqEd)enqEd=ENQ?Object.assign({},ENQ):{tipo:'congresso',prazo:''};const c=enqEd,lista=ENQ?enqTodas(ENQ.id):[];
+  const hs=Object.values(ENQ_HIST||{}).sort((a,b)=>b.id-a.id);
+  return `<div class="cartao"><h3>🚗 Enquete do estacionamento</h3>
+   <p class="vazio" style="margin:4px 0 10px">${enqNoAr()?'🟢 No quadro (aba 🚗 Enquete) até '+pesqData(ENQ.prazo):ENQ&&ENQ.publicado?'⏱️ O prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${lista.length} resposta${lista.length===1?'':'s'}</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['congresso','🏟️ Congresso Regional'],['assembleia','🏛️ Assembleia de Circuito']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="enqLe();enqEd.tipo='${k}';abrirAba('ancioes')">${t}</button>`).join('')}</div>
+   <label style="display:block">Prazo para responder (a enquete some do quadro depois dessa data) <input id="enqPrazo" type="date" value="${esc(c.prazo||'')}" style="width:auto" onchange="enqLe();abrirAba('ancioes')"></label>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" onclick="enqSalva()">💾 Salvar</button>
+    ${ENQ&&ENQ.publicado?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="enqSalva(false)">🚫 Tirar do quadro</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="enqSalva(true)">📢 Publicar no quadro de anúncios</button>`}
+    <button class="btn cinza" onclick="enqImprime(enqEd,enqTodas(ENQ&&ENQ.id))">🖨️ Imprimir as respostas</button>
+    <button class="btn cinza" onclick="enqCsv(enqEd,enqTodas(ENQ&&ENQ.id))">📥 Baixar planilha (Excel)</button>
+    ${ENQ?`<button class="btn cinza" onclick="enqNova()">📚 Guardar no histórico e começar nova</button>`:''}</div><div id="msgEnqC" style="margin-top:8px"></div>
+   ${ENQ?`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:10px"><button class="btn" style="background:#7a1f2b;color:#fff" onclick="enqApaga()">🗑️ Apagar a enquete</button> <span class="vazio" style="font-size:13px">Apaga a enquete e as respostas (não vai para o histórico).</span></div>`:''}</div>
+   <div class="cartao" style="margin-top:14px"><h3>📊 Respostas (${lista.length})</h3>${enqResumo(lista)}${enqTabela(lista)}</div>
+   <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">👁️ Ver a enquete como os irmãos veem</summary>${enqForm(c,{},true)}</details>
+   <div class="cartao" style="margin-top:14px"><h3>📚 Histórico das enquetes</h3>${hs.length?hs.map(h=>{const r=h.resp||[];return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(enqTitulo(h))}</b> — prazo ${pesqData(h.prazo)||'—'} · <b>${r.length}</b> resposta${r.length===1?'':'s'}</summary>
+     ${enqResumo(r)}${enqTabela(r)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn cinza mini" onclick="enqImprime(ENQ_HIST[${h.id}],ENQ_HIST[${h.id}].resp||[])">🖨️ Imprimir</button><button class="btn cinza mini" onclick="enqCsv(ENQ_HIST[${h.id}],ENQ_HIST[${h.id}].resp||[])">📥 Planilha</button>
+     <button class="btn mini" style="background:#7a1f2b;color:#fff" onclick="enqApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join(''):'<p class="vazio">Quando o prazo passa, ou quando você começa uma nova, a enquete vem para cá com as respostas.</p>'}</div>`}
 /* ===== Cartas: S-147, agradecimento dos donativos e donativos online — uma pasta por ano, com os 12 meses em sequência
    (a partir de 2026; em dezembro já aparece o ano seguinte) ===== */
 const S147_INICIO=2026;let S147_DOCS=[],s147Ano=null,s147Mes=null,s147Cat=null;
