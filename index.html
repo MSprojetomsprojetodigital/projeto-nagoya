@@ -170,7 +170,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .enq-intro{font-size:14px;line-height:1.5;margin:8px 0}.enq-intro p{margin:0 0 8px}.enq-prazo{background:#fde68a;padding:0 4px;border-radius:4px}
 .enq-bus-ed{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px}.enq-bus-ed label{display:block}
 .enq-bus-in{display:inline-block;color:#111!important;background:#fde68a!important;border:2px solid #f59e0b!important;border-radius:6px;padding:2px 6px!important;font-weight:700;margin:2px 0}
-.enq-busres{margin:6px 0 12px}.bus-h{display:grid;grid-template-columns:minmax(80px,auto) 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.bus-linhas{display:flex;flex-direction:column;gap:4px}.bus-l{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:14px}
+.enq-busres{margin:6px 0 12px}.enq-det{margin:6px 0 12px}.enq-det-l{border-top:1px solid var(--line);padding:5px 0;font-size:14px}.bus-h{display:grid;grid-template-columns:minmax(80px,auto) 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.bus-linhas{display:flex;flex-direction:column;gap:4px}.bus-l{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center;font-size:14px}
 .enq-prazo-in{display:inline-block;width:auto!important;color:#111!important;background:#fde68a!important;border:2px solid #f59e0b!important;border-radius:6px;padding:2px 6px!important;font-weight:700;font-size:15px}
 .enq-jp{font-size:13px;color:#475569;margin-top:2px}.enq-sec{background:#5d514c;color:#fff;border-radius:8px 8px 0 0;padding:8px 12px;font-weight:600;margin-top:16px}.enq-sec-jp{font-size:13px;font-weight:400;opacity:.9}
 .enq-desc{font-size:13px;background:#f8fafc;padding:8px 12px;border:1px solid #e2e8f0}.enq-c{border:1px solid #e2e8f0;border-top:0;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
@@ -379,7 +379,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223r';
+const VERSAO='20261223s';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1459,12 +1459,21 @@ function enqContagem(lista){const n=f=>lista.filter(f).length,ct=t=>n(r=>(r.carr
 let ENQ_VC=null;const enqVal=(r,k)=>k==='bus'?busTxt(ENQ_VC||ENQ,r):k==='vol'?(r.vol||[]).map(x=>x.n+' / '+x.d).join('; '):(r[k]||'');
 function enqTabela(lista){if(!lista.length)return '<p class="vazio">Ninguém respondeu ainda.</p>';
   return `<div style="overflow-x:auto"><table class="enq-tab"><thead><tr><th>#</th>${ENQ_COLS.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${lista.map((r,i)=>`<tr><td>${i+1}</td>${ENQ_COLS.map(c=>`<td>${esc(enqVal(r,c[0]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function enqDetalhes(lista,imp){const g=[
+   ['♿ Necessidades especiais (quem pediu)',lista.filter(r=>r.necEsp==='Sim').map(r=>esc(r.nome)+(r.necEspTxt?' — '+esc(r.necEspTxt):''))],
+   ['🙋 Serviço voluntário (quem vai ser voluntário)',lista.flatMap(r=>(r.vol||[]).map(v=>'<b>'+esc(v.n)+'</b> — '+esc(v.d)+' <span style="opacity:.7">(no carro de '+esc(r.nome)+')</span>'))],
+   ['💺 Poltrona ou cadeira reclinável',lista.filter(r=>r.poltrona==='Sim').map(r=>esc(r.nome))],
+   ['🔔 Alarme anti-roubo',lista.filter(r=>r.alarme==='Sim').map(r=>esc(r.nome)+' — '+esc([r.alMot,r.alTel,r.alPlaca].filter(Boolean).join(', ')))],
+   ['🎓 Carro de estudante',lista.filter(r=>r.carroEst==='Sim').map(r=>esc(r.nome))]].filter(x=>x[1].length);
+  if(!g.length)return '';
+  return imp?g.map(([t,l])=>`<div style="margin:6px 0"><b>${t}</b>${l.map(x=>`<div style="margin-left:14px">• ${x}</div>`).join('')}</div>`).join('')
+    :`<div class="enq-det">${g.map(([t,l])=>`<div class="pq-res-dia"><div class="pq-res-tit">${t} <span>${l.length}</span></div>${l.map(x=>`<div class="enq-det-l">• ${x}</div>`).join('')}</div>`).join('')}</div>`}
 function enqResumo(lista){return `<div class="enq-cont">${enqContagem(lista).map(([t,v])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')}</div>`}
 function enqCsv(c,lista){ENQ_VC=c;const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const linhas=[['#'].concat(ENQ_COLS.map(x=>x[1])).map(q).join(',')].concat(lista.map((r,i)=>[i+1].concat(ENQ_COLS.map(x=>enqVal(r,x[0]))).map(q).join(',')));
   const b=new Blob(['\ufeff'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(enqTitulo(c)+' '+(c.prazo||'')).replace(/[^\w\-À-ú ]/g,'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function enqImprime(c,lista){ENQ_VC=c;const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(enqTitulo(c))}</title><style>body{font-family:Arial,sans-serif;margin:16px;font-size:11px}h2{margin:0 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:3px 4px;vertical-align:top}th{background:#eee}.c{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.c div{border:1px solid #999;padding:4px 8px}@page{size:landscape}</style></head><body>
-   <h2>${esc(enqTitulo(c))} — prazo ${pesqData(c.prazo)||'—'}</h2><div class="c">${enqContagem(lista).map(([t,v])=>`<div><b>${v}</b> ${t}</div>`).join('')}</div>${busResumo(c,lista,true)}
+   <h2>${esc(enqTitulo(c))} — prazo ${pesqData(c.prazo)||'—'}</h2><div class="c">${enqContagem(lista).map(([t,v])=>`<div><b>${v}</b> ${t}</div>`).join('')}</div>${enqDetalhes(lista,true)}${busResumo(c,lista,true)}
    <table><tr><th>#</th>${ENQ_COLS.map(x=>`<th>${x[1]}</th>`).join('')}</tr>${lista.map((r,i)=>`<tr><td>${i+1}</td>${ENQ_COLS.map(x=>`<td>${esc(enqVal(r,x[0]))}</td>`).join('')}</tr>`).join('')}</table><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
 function enqPrazoMuda(v){if(!enqEd)return;enqEd.prazo=v;document.querySelectorAll('#enqPrazo,.enq-prazo-in').forEach(e=>{if(e.value!==v)e.value=v});document.querySelectorAll('.enq-jpdata').forEach(e=>e.textContent=enqDataJp(v))}
 function enqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};enqEd.prazo=v('enqPrazo');return enqEd}
@@ -1491,10 +1500,10 @@ function telaEnqueteCoord(){if(ENQ&&ENQ.publicado&&!enqNoAr()&&enqVista2!=='arq'
     <button class="btn cinza" onclick="enqCsv(enqEd,enqTodas(ENQ&&ENQ.id))">📥 Baixar planilha (Excel)</button>
     ${ENQ?`<button class="btn cinza" onclick="enqNova()">📚 Guardar no histórico e começar nova</button>`:''}</div><div id="msgEnqC" style="margin-top:8px"></div>
    ${ENQ?`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:10px"><button class="btn" style="background:#7a1f2b;color:#fff" onclick="enqApaga()">🗑️ Apagar a enquete</button> <span class="vazio" style="font-size:13px">Apaga a enquete e as respostas (não vai para o histórico).</span></div>`:''}</div>
-   <div class="cartao" style="margin-top:14px"><h3>📊 Respostas (${lista.length})</h3>${enqResumo(lista)}${busResumo(c,lista)}${(ENQ_VC=c,enqTabela(lista))}</div>
+   <div class="cartao" style="margin-top:14px"><h3>📊 Respostas (${lista.length})</h3>${enqResumo(lista)}${enqDetalhes(lista)}${busResumo(c,lista)}${(ENQ_VC=c,enqTabela(lista))}</div>
    <details open style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">👁️ Ver a enquete como os irmãos veem (a data e os horários do ônibus podem ser digitados aqui)</summary>${enqForm(c,{},true)}</details>
    <div class="cartao" style="margin-top:14px"><h3>📚 Histórico das enquetes</h3>${hs.length?hs.map(h=>{const r=h.resp||[];return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(enqTitulo(h))}</b> — prazo ${pesqData(h.prazo)||'—'} · <b>${r.length}</b> resposta${r.length===1?'':'s'}</summary>
-     ${enqResumo(r)}${busResumo(h,r)}${(ENQ_VC=h,enqTabela(r))}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn cinza mini" onclick="enqImprime(ENQ_HIST[${h.id}],ENQ_HIST[${h.id}].resp||[])">🖨️ Imprimir</button><button class="btn cinza mini" onclick="enqCsv(ENQ_HIST[${h.id}],ENQ_HIST[${h.id}].resp||[])">📥 Planilha</button>
+     ${enqResumo(r)}${enqDetalhes(r)}${busResumo(h,r)}${(ENQ_VC=h,enqTabela(r))}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn cinza mini" onclick="enqImprime(ENQ_HIST[${h.id}],ENQ_HIST[${h.id}].resp||[])">🖨️ Imprimir</button><button class="btn cinza mini" onclick="enqCsv(ENQ_HIST[${h.id}],ENQ_HIST[${h.id}].resp||[])">📥 Planilha</button>
      <button class="btn mini" style="background:#7a1f2b;color:#fff" onclick="enqApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join(''):'<p class="vazio">Quando o prazo passa, ou quando você começa uma nova, a enquete vem para cá com as respostas.</p>'}</div>`}
 /* ===== Cartas: S-147, agradecimento dos donativos e donativos online — uma pasta por ano, com os 12 meses em sequência
    (a partir de 2026; em dezembro já aparece o ano seguinte) ===== */
