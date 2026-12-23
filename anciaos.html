@@ -140,6 +140,8 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .pq-folha{color-scheme:light;background:#fffdf5;color:#1e293b;border-radius:10px;padding:14px 16px 18px;margin-top:8px;box-shadow:0 2px 8px #0003;max-width:760px}
 .pq-cab{background:#f5d3b3;text-align:center;font-weight:800;letter-spacing:.15em;padding:6px;border-radius:6px}
 .pq-local{margin:2px 0 4px 22px;font-size:14px;color:#0f766e;font-weight:600}
+.pq-bloco{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}.pq-hora{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px}
+.pq-opc-dia{width:100%;font-weight:700;margin-top:6px;color:#1e293b}
 .pq-tit{text-align:center;font-weight:700;font-size:18px;margin:8px 0 4px}.pq-dias-info{font-size:14px;margin:4px 0 10px;color:#334155}
 .pq-form{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;padding:10px;background:#eef6ff;border-radius:8px}
 .pq-form input[type=text],.pq-form #pqNome{width:100%;color:#111;background:#fff}.pq-cks{display:flex;gap:8px;flex-wrap:wrap;font-size:15px}.pq-cks label{color:#1e293b;display:flex;align-items:flex-start;gap:8px;font-weight:400}
@@ -355,7 +357,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223g';
+const VERSAO='20261223h';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1156,9 +1158,9 @@ function folhaPesquisa(coord){if(!PESQ&&!coord)return '';const c=coord?(pesqEd||
   const linhas=[];for(let i=0;i<n;i++){const r=lista[i];
     linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&varios?`<span class="pq-dias">${(c.dias||[]).map((d,j)=>r.dias&&r.dias[j]?`<b>${pesqCurto(d)}</b>`:'').filter(Boolean).join(' · ')}</span>`:''}${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="pesqTira('${r.rid}')">✕</button>`:''}</div>`)}
   return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(pesqTitulo(c))}</div>
-   <div class="pq-dias-info">${(c.dias||[]).map(d=>`<div>📅 <b>${esc(d.nome)}</b>${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${d.local?`<div class="pq-local">📍 ${esc(d.local)}</div>`:''}</div>`).join('')}</div>
+   <div class="pq-dias-info">${pesqBlocos(c.dias).map(bl=>`<div>📅 <b>${esc(bl.nome)}</b>${bl.data?', '+pesqData(bl.data):''}${bl.hs.map(h=>`<div class="pq-local">🕘 ${(h.de||h.ate)?'das '+(h.de||'…')+' às '+(h.ate||'…'):'horário a confirmar'}${h.local?' · 📍 '+esc(h.local):''}</div>`).join('')}</div>`).join('')}</div>
    ${!coord&&pesqNoAr()?`<div class="pq-form"><input id="pqNome" maxlength="60" placeholder="Digite o seu nome" value="${jaTenho?'':esc(eu)}">
-     ${(c.dias||[]).length?`<div class="pq-cks"><div style="font-weight:700;width:100%">Escolha o dia e o horário em que pode ajudar:</div>${(c.dias||[]).map((d,j)=>`<label class="pq-opc"><input type="checkbox" id="pqDia${j}" ${varios?'':'checked'}><span>${pesqOpc(d)}</span></label>`).join('')}</div>`:''}
+     ${(c.dias||[]).length?`<div class="pq-cks"><div style="font-weight:700;width:100%">Escolha o dia e o horário em que pode ajudar:</div>${(()=>{let j=0;return pesqBlocos(c.dias).map(bl=>`<div class="pq-opc-dia">📅 ${esc(bl.nome)}${bl.data?', '+pesqData(bl.data):''}</div>`+bl.hs.map(h=>{const i=j++;return `<label class="pq-opc"><input type="checkbox" id="pqDia${i}" ${varios?'':'checked'}><span>${(h.de||h.ate)?'<b>das '+(h.de||'…')+' às '+(h.ate||'…')+'</b>':'<b>Horário a confirmar</b>'}${h.local?`<span class="pq-opc-local">📍 ${esc(h.local)}</span>`:''}</span></label>`}).join('')).join('')})()}</div>`:''}
      <button class="btn" onclick="pesqAssina()">✍️ Colocar o nome na lista</button><div id="msgPesq"></div></div>`:''}
    <div class="pq-linhas">${linhas.join('')}</div>
    ${c.notas||c.notasHtml?`<div class="pq-notas">${pqNotasHtml(c)}</div>`:''}</div>`}
@@ -1195,11 +1197,14 @@ function pqFmt(cmd,val){const ed=document.getElementById('pqNotas');if(!ed)retur
 function pqTam(px){if(!px)return;pqVoltaSel();const ed=document.getElementById('pqNotas');ed.focus();try{document.execCommand('styleWithCSS',false,false)}catch(e){}
   document.execCommand('fontSize',false,'7');ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.style.fontSize=px+'px';sp.append(...f.childNodes);f.replaceWith(sp)});
   ed.querySelectorAll('span[style*="xxx-large"]').forEach(sp=>{sp.style.fontSize=px+'px'})}
+function pesqBlocos(dias){const bs=[];(dias||[]).forEach(d=>{const u=bs[bs.length-1];if(u&&u.nome===d.nome&&u.data===d.data&&u.hs.length<3)u.hs.push({de:d.de,ate:d.ate,local:d.local});else bs.push({nome:d.nome,data:d.data,hs:[{de:d.de,ate:d.ate,local:d.local}]})});return bs}
 function pesqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};const c=pesqEd;
-  c.dias=(c.dias||[]).map((d,j)=>({nome:v('pqdN'+j).trim()||d.nome,data:v('pqdD'+j),de:v('pqdDe'+j),ate:v('pqdAte'+j),local:v('pqdL'+j).trim().slice(0,200)}));
+  {const bs=pesqBlocos(c.dias),out=[];bs.forEach((bl,b)=>{const nome=v('pqbN'+b).trim()||bl.nome,data=v('pqbD'+b);let n=0;
+    for(let k=0;k<3;k++){const de=v('pqh'+b+'_'+k+'De'),ate=v('pqh'+b+'_'+k+'Ate'),local=v('pqh'+b+'_'+k+'L').trim().slice(0,200);if(de||ate||local){out.push({nome,data,de,ate,local});n++}}
+    if(!n)out.push({nome,data,de:'',ate:'',local:''})});c.dias=out}
   c.ate=v('pqAte');c.linhas=Math.min(80,Math.max(5,parseInt(v('pqLinhas'))||20));{const ed=document.getElementById('pqNotas');if(ed){c.notasHtml=limpaHtml(ed.innerHTML).slice(0,8000);c.notas=(ed.innerText||'').trim().slice(0,2000)}}return c}
 function pesqTipo(t){pesqLe();const notas=pesqEd.notas,notasHtml=pesqEd.notasHtml,linhas=pesqEd.linhas,ate=pesqEd.ate;pesqEd=Object.assign({},pesqEd,pesqModelo(t),{notas,notasHtml,linhas,ate});abrirAba('ancioes')}
-function pesqDia(mais){pesqLe();if(mais)pesqEd.dias.push({nome:'Dia',data:'',de:'',ate:'',local:''});else pesqEd.dias.pop();abrirAba('ancioes')}
+function pesqDia(mais){pesqLe();if(mais)pesqEd.dias.push({nome:'Dia',data:'',de:'',ate:'',local:''});else{const bs=pesqBlocos(pesqEd.dias);if(bs.length>1){const n=bs.pop().hs.length;pesqEd.dias.splice(-n,n)}}abrirAba('ancioes')}
 async function pesqSalva(publicar){const c=pesqLe(),o={tipo:c.tipo,dias:c.dias,ate:c.ate||'',linhas:c.linhas,notas:c.notas,notasHtml:c.notasHtml||'',id:(PESQ&&PESQ.id)||Date.now(),
     publicado:publicar===undefined?!!(PESQ&&PESQ.publicado):publicar};
   try{await NV.db.ref('portal/geral/pesquisa').set(o);pesqEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');
@@ -1230,11 +1235,11 @@ function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!
    <p class="vazio" style="margin:4px 0 10px">${pesqNoAr()?'🟢 No quadro de anúncios'+(pesqAte(PESQ)?' até '+pesqData(pesqAte(PESQ)):''):PESQ&&PESQ.publicado?'⏱️ Publicada, mas o prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${q} nome${q===1?'':'s'} na lista</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['assembleia','🏛️ Assembleia de Circuito'],['congresso','🏟️ Congresso Regional']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="pesqTipo('${k}')">${t}</button>`).join('')}</div>
    <b>Dias e horário</b>
-   ${c.dias.map((d,j)=>`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
-      <input id="pqdN${j}" value="${esc(d.nome)}" style="width:130px"><input id="pqdD${j}" type="date" value="${esc(d.data)}" style="width:auto">
-      das <input id="pqdDe${j}" type="time" value="${esc(d.de)}" style="width:auto"> às <input id="pqdAte${j}" type="time" value="${esc(d.ate)}" style="width:auto">
-      <input id="pqdL${j}" value="${esc(d.local||'')}" maxlength="200" placeholder="📍 Local da limpeza — ex.: Auditório, escadas, corredor, banheiros" style="flex:1 1 100%"></div>`).join('')}
-   <div style="display:flex;gap:8px;margin-top:6px"><button class="btn cinza mini" onclick="pesqDia(1)">+ dia / horário</button>${c.dias.length>1?'<button class="btn cinza mini" onclick="pesqDia(0)">− tirar o último</button>':''}<span class="vazio" style="font-size:13px;align-self:center">Cada linha vira uma opção para o publicador escolher. Para dois horários no mesmo dia, use “+ dia / horário”.</span></div>
+   ${pesqBlocos(c.dias).map((bl,b)=>`<div class="pq-bloco"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      📅 <input id="pqbN${b}" value="${esc(bl.nome)}" style="width:130px"><input id="pqbD${b}" type="date" value="${esc(bl.data)}" style="width:auto"></div>
+      ${[0,1,2].map(k=>{const h=bl.hs[k]||{};return `<div class="pq-hora"><span style="min-width:74px">${k+1}º horário</span> das <input id="pqh${b}_${k}De" type="time" value="${esc(h.de||'')}" style="width:auto"> às <input id="pqh${b}_${k}Ate" type="time" value="${esc(h.ate||'')}" style="width:auto">
+        <input id="pqh${b}_${k}L" value="${esc(h.local||'')}" maxlength="200" placeholder="📍 Local — ex.: Auditório, escadas, corredor, banheiros" style="flex:1 1 220px"></div>`}).join('')}</div>`).join('')}
+   <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button class="btn cinza mini" onclick="pesqDia(1)">+ dia</button>${pesqBlocos(c.dias).length>1?'<button class="btn cinza mini" onclick="pesqDia(0)">− tirar o último dia</button>':''}<span class="vazio" style="font-size:13px;align-self:center">Cada dia pode ter até 3 horários. Os horários deixados em branco não aparecem.</span></div>
    <label style="display:block;margin-top:10px">Aparece no quadro até <input id="pqAte" type="date" value="${esc(c.ate||'')}" style="width:auto"> <span class="vazio" style="font-size:13px">(vazio = até o último dia do evento${pesqAte(Object.assign({},c,{ate:''}))?': '+pesqData(pesqAte(Object.assign({},c,{ate:''}))):''})</span></label>
    <label style="display:block;margin-top:10px">Linhas para os nomes <input id="pqLinhas" type="number" min="5" max="80" value="${c.linhas||20}" style="width:90px"></label>
    <div style="margin-top:10px">Anotações do coordenador (aparecem embaixo da lista)
