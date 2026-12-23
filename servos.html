@@ -139,6 +139,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .pq-fechada{border:1px dashed var(--line);border-radius:12px;padding:8px 12px;margin:0 0 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pq-folha{background:#fffdf5;color:#1e293b;border-radius:10px;padding:14px 16px 18px;margin-top:8px;box-shadow:0 2px 8px #0003;max-width:760px}
 .pq-cab{background:#f5d3b3;text-align:center;font-weight:800;letter-spacing:.15em;padding:6px;border-radius:6px}
+.pq-local{margin:2px 0 4px 22px;font-size:14px;color:#0f766e;font-weight:600}
 .pq-tit{text-align:center;font-weight:700;font-size:18px;margin:8px 0 4px}.pq-dias-info{font-size:14px;margin:4px 0 10px;color:#334155}
 .pq-form{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;padding:10px;background:#eef6ff;border-radius:8px}
 .pq-form input[type=text],.pq-form #pqNome{width:100%;color:#111;background:#fff}.pq-cks{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}.pq-cks label{color:#1e293b;display:flex;align-items:center;gap:6px;font-weight:600}.pq-cks input{width:20px;height:20px}
@@ -352,7 +353,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261223d';
+const VERSAO='20261223e';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1138,7 +1139,7 @@ const pesqVista=()=>!!PESQ&&ls('pesqVista_'+PESQ.id)==='1';
 const pesqAte=c=>(c&&(c.ate||(c.dias||[]).map(d=>d.data).filter(Boolean).sort().pop()))||'';
 const pesqNoAr=()=>{if(!PESQ||!PESQ.publicado)return false;const a=pesqAte(PESQ);return !a||new Date().toISOString().slice(0,10)<=a};
 const pesqAlerta=()=>pesqNoAr()&&!pesqVista();
-function pesqModelo(tipo){return {tipo,dias:tipo==='congresso'?PESQ_DIAS.map(d=>({nome:d,data:'',de:'',ate:''})):[{nome:'Sábado',data:'',de:'',ate:''}]}}
+function pesqModelo(tipo){return {tipo,dias:tipo==='congresso'?PESQ_DIAS.map(d=>({nome:d,data:'',de:'',ate:'',local:''})):[{nome:'Sábado',data:'',de:'',ate:'',local:''}]}}
 const pesqLista=()=>Object.entries(PESQ_RESP||{}).map(([k,v])=>Object.assign({rid:k},v)).filter(r=>PESQ&&r.pid===PESQ.id).sort((a,b)=>a.quando-b.quando);
 const pesqData=d=>{if(!d)return '';const [a,m,di]=d.split('-');return di+'/'+m+'/'+a};
 const pesqHora=d=>(d.de||d.ate)?' — das '+(d.de||'…')+' às '+(d.ate||'…'):'';
@@ -1151,7 +1152,7 @@ function folhaPesquisa(coord){if(!PESQ&&!coord)return '';const c=coord?(pesqEd||
   const linhas=[];for(let i=0;i<n;i++){const r=lista[i];
     linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&varios?`<span class="pq-dias">${(c.dias||[]).map((d,j)=>r.dias&&r.dias[j]?`<b>${esc(d.nome.slice(0,3))}</b>`:'').join(' ')}</span>`:''}${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="pesqTira('${r.rid}')">✕</button>`:''}</div>`)}
   return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(pesqTitulo(c))}</div>
-   <div class="pq-dias-info">${(c.dias||[]).map(d=>`<div>📅 <b>${esc(d.nome)}</b>${d.data?', '+pesqData(d.data):''}${pesqHora(d)}</div>`).join('')}</div>
+   <div class="pq-dias-info">${(c.dias||[]).map(d=>`<div>📅 <b>${esc(d.nome)}</b>${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${d.local?`<div class="pq-local">📍 ${esc(d.local)}</div>`:''}</div>`).join('')}</div>
    ${!coord&&pesqNoAr()?`<div class="pq-form"><input id="pqNome" maxlength="60" placeholder="Digite o seu nome" value="${jaTenho?'':esc(eu)}">
      ${varios?`<div class="pq-cks">${(c.dias||[]).map((d,j)=>`<label><input type="checkbox" id="pqDia${j}" checked> ${esc(d.nome)}</label>`).join('')}</div>`:''}
      <button class="btn" onclick="pesqAssina()">✍️ Colocar o nome na lista</button><div id="msgPesq"></div></div>`:''}
@@ -1191,10 +1192,10 @@ function pqTam(px){if(!px)return;pqVoltaSel();const ed=document.getElementById('
   document.execCommand('fontSize',false,'7');ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.style.fontSize=px+'px';sp.append(...f.childNodes);f.replaceWith(sp)});
   ed.querySelectorAll('span[style*="xxx-large"]').forEach(sp=>{sp.style.fontSize=px+'px'})}
 function pesqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};const c=pesqEd;
-  c.dias=(c.dias||[]).map((d,j)=>({nome:v('pqdN'+j).trim()||d.nome,data:v('pqdD'+j),de:v('pqdDe'+j),ate:v('pqdAte'+j)}));
+  c.dias=(c.dias||[]).map((d,j)=>({nome:v('pqdN'+j).trim()||d.nome,data:v('pqdD'+j),de:v('pqdDe'+j),ate:v('pqdAte'+j),local:v('pqdL'+j).trim().slice(0,200)}));
   c.ate=v('pqAte');c.linhas=Math.min(80,Math.max(5,parseInt(v('pqLinhas'))||20));{const ed=document.getElementById('pqNotas');if(ed){c.notasHtml=limpaHtml(ed.innerHTML).slice(0,8000);c.notas=(ed.innerText||'').trim().slice(0,2000)}}return c}
 function pesqTipo(t){pesqLe();const notas=pesqEd.notas,notasHtml=pesqEd.notasHtml,linhas=pesqEd.linhas,ate=pesqEd.ate;pesqEd=Object.assign({},pesqEd,pesqModelo(t),{notas,notasHtml,linhas,ate});abrirAba('ancioes')}
-function pesqDia(mais){pesqLe();if(mais)pesqEd.dias.push({nome:'Dia',data:'',de:'',ate:''});else pesqEd.dias.pop();abrirAba('ancioes')}
+function pesqDia(mais){pesqLe();if(mais)pesqEd.dias.push({nome:'Dia',data:'',de:'',ate:'',local:''});else pesqEd.dias.pop();abrirAba('ancioes')}
 async function pesqSalva(publicar){const c=pesqLe(),o={tipo:c.tipo,dias:c.dias,ate:c.ate||'',linhas:c.linhas,notas:c.notas,notasHtml:c.notasHtml||'',id:(PESQ&&PESQ.id)||Date.now(),
     publicado:publicar===undefined?!!(PESQ&&PESQ.publicado):publicar};
   try{await NV.db.ref('portal/geral/pesquisa').set(o);pesqEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');
@@ -1212,7 +1213,7 @@ function pesqImprime(hid){const h=hid&&PESQ_HIST[hid],c=h||pesqLe(),lista=h?(h.r
    .cab{background:#f5d3b3;text-align:center;font-weight:700;padding:6px;border:1px solid #333}.tit{text-align:center;font-weight:700;margin:6px 0 4px}
    .dias{font-size:13px;margin:6px 0 10px}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7aa7e0;height:26px;font-size:14px;padding:0 6px}
    td.n{width:28px;color:#b91c1c;border-right:2px solid #f3a5a5;text-align:right}td.d{width:120px;font-size:12px}.notas{margin-top:12px;font-size:12px;white-space:pre-wrap}</style></head><body>
-   <div class="cab">PESQUISA</div><div class="tit">${esc(pesqTitulo(c))}</div><div class="dias">${c.dias.map(d=>`<div>${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}</div>`).join('')}</div>
+   <div class="cab">PESQUISA</div><div class="tit">${esc(pesqTitulo(c))}</div><div class="dias">${c.dias.map(d=>`<div>${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${d.local?`<div style="margin-left:14px">Local: ${esc(d.local)}</div>`:''}</div>`).join('')}</div>
    <table>${ln.join('')}</table>${c.notas||c.notasHtml?`<div class="notas" style="white-space:normal">${pqNotasHtml(c)}</div>`:''}<script>onload=()=>print()<\/script></body></html>`);w.document.close()}
 function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!==PESQ.id){pesqGuardada=PESQ.id;pesqArquiva()}
   if(!pesqEd)pesqEd=PESQ?JSON.parse(JSON.stringify(PESQ)):Object.assign(pesqModelo('assembleia'),{linhas:20,notas:''});const c=pesqEd,q=pesqLista().length;
@@ -1222,7 +1223,8 @@ function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!
    <b>Dias e horário</b>
    ${c.dias.map((d,j)=>`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px">
       <input id="pqdN${j}" value="${esc(d.nome)}" style="width:130px"><input id="pqdD${j}" type="date" value="${esc(d.data)}" style="width:auto">
-      das <input id="pqdDe${j}" type="time" value="${esc(d.de)}" style="width:auto"> às <input id="pqdAte${j}" type="time" value="${esc(d.ate)}" style="width:auto"></div>`).join('')}
+      das <input id="pqdDe${j}" type="time" value="${esc(d.de)}" style="width:auto"> às <input id="pqdAte${j}" type="time" value="${esc(d.ate)}" style="width:auto">
+      <input id="pqdL${j}" value="${esc(d.local||'')}" maxlength="200" placeholder="📍 Local da limpeza — ex.: Auditório, escadas, corredor, banheiros" style="flex:1 1 100%"></div>`).join('')}
    <div style="display:flex;gap:8px;margin-top:6px"><button class="btn cinza mini" onclick="pesqDia(1)">+ dia</button>${c.dias.length>1?'<button class="btn cinza mini" onclick="pesqDia(0)">− dia</button>':''}</div>
    <label style="display:block;margin-top:10px">Aparece no quadro até <input id="pqAte" type="date" value="${esc(c.ate||'')}" style="width:auto"> <span class="vazio" style="font-size:13px">(vazio = até o último dia do evento${pesqAte(Object.assign({},c,{ate:''}))?': '+pesqData(pesqAte(Object.assign({},c,{ate:''}))):''})</span></label>
    <label style="display:block;margin-top:10px">Linhas para os nomes <input id="pqLinhas" type="number" min="5" max="80" value="${c.linhas||20}" style="width:90px"></label>
@@ -1247,7 +1249,7 @@ function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-
   return `<div class="cartao" style="margin-top:14px"><h3>📚 Histórico das pesquisas — quem aceitou ser voluntário</h3>
    ${hs.length?hs.map(h=>{const r=h.resp||[],dt=(h.dias||[]).map(d=>d.data).filter(Boolean),vario=(h.dias||[]).length>1;
      return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(pesqTitulo(h))}</b> — ${dt.length?dt.map(pesqData).join(', '):'sem data'} · <b>${r.length}</b> voluntário${r.length===1?'':'s'}</summary>
-      <div style="margin:8px 0 0 10px">${(h.dias||[]).map(d=>`<div style="font-size:13px">📅 ${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${vario?` — <b>${r.filter(x=>x.dias&&x.dias[(h.dias||[]).indexOf(d)]).length}</b> nesse dia`:''}</div>`).join('')}
+      <div style="margin:8px 0 0 10px">${(h.dias||[]).map(d=>`<div style="font-size:13px">📅 ${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${d.local?' · 📍 '+esc(d.local):''}${vario?` — <b>${r.filter(x=>x.dias&&x.dias[(h.dias||[]).indexOf(d)]).length}</b> nesse dia`:''}</div>`).join('')}
        <ol style="margin:8px 0">${r.length?r.map(x=>`<li>${esc(x.nome)}${vario?` <span style="font-size:12px;color:var(--sub)">(${(h.dias||[]).map((d,j)=>x.dias&&x.dias[j]?esc(d.nome.slice(0,3)):'').filter(Boolean).join(', ')})</span>`:''}</li>`).join(''):'<li class="vazio">Ninguém se inscreveu.</li>'}</ol>
        ${h.notas||h.notasHtml?`<div class="pq-notas" style="background:#fffdf5;color:#1e293b;padding:8px;border-radius:6px">${pqNotasHtml(h)}</div>`:''}
        <button class="btn cinza mini" style="margin-top:6px" onclick="pesqImprime(${h.id})">🖨️ Imprimir a lista</button></div></details>`}).join('')
