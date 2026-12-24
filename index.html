@@ -152,7 +152,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .pq-res-nomes{font-size:14px}
 .pq-tit{text-align:center;font-weight:700;font-size:18px;margin:8px 0 4px}.pq-dias-info{font-size:14px;margin:4px 0 10px;color:#334155}
 .pq-form{display:flex;flex-direction:column;gap:8px;margin:6px 0 12px;padding:10px;background:#eef6ff;border-radius:8px}
-.pq-form input[type=text],.pq-form #pqNome{width:100%;color:#111;background:#fff}.pq-cks{display:flex;gap:8px;flex-wrap:wrap;font-size:15px}.pq-cks label{color:#1e293b;display:flex;align-items:flex-start;gap:8px;font-weight:400}
+.pq-form input[type=text],.pq-form #pqNome,.pq-form #plNome{width:100%;color:#111;background:#fff}.pq-cks{display:flex;gap:8px;flex-wrap:wrap;font-size:15px}.pq-cks label{color:#1e293b;display:flex;align-items:flex-start;gap:8px;font-weight:400}
 .pq-opc{width:100%;background:#fff;border:1px solid #bfdbfe;border-radius:8px;padding:8px 10px;cursor:pointer;margin:0!important}.pq-opc:has(input:checked){border-color:#2563eb;background:#eff6ff}
 .pq-opc input{margin-top:2px;flex:none;appearance:auto!important;-webkit-appearance:checkbox!important;width:22px!important;height:22px!important;min-width:22px;padding:0!important;background:#fff!important;accent-color:#2563eb;box-shadow:none!important}.pq-opc-local{display:block;font-size:13px;color:#0f766e;font-weight:600}.pq-cks input{width:20px;height:20px}
 .pq-l{display:flex;align-items:flex-end;gap:10px;min-height:34px;border-bottom:1px solid #9cc0ea;padding:0 4px 3px 0;font-size:16px}
@@ -339,6 +339,7 @@ body.claro .tema-btn{background:#e4f0fd}
     <button data-aba="anuncios">Anúncios Gerais</button>
     <button data-aba="pesquisa" style="display:none">📝 Pesquisa</button>
     <button data-aba="enquete" style="display:none">🚗 Enquete</button>
+    <button data-aba="pesqlivre" style="display:none">📋 Pesquisa</button>
     <button data-aba="discurso">Discurso Público</button>
     <button data-aba="vida">Vida e Ministério</button>
     <button data-aba="limpeza">Limpeza do Salão</button>
@@ -379,7 +380,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261224a';
+const VERSAO='20261224b';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -608,6 +609,8 @@ const nvSessao=()=>NV.ok&&!!NV.eu;
 const nvPapel=()=>NV.eu?NV.eu.papel:null;
 let LIMP_NV=null;
 function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nvPapel(),re=t=>{try{if(document.getElementById('site').classList.contains('ativa')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!(document.activeElement||{}).isContentEditable&&t())abrirAba(abaAtual,false)}catch(e){}};
+  NV.db.ref('portal/geral/pesqLivre').on('value',s=>{PL=s.val();plBadge();re(()=>['pesqlivre','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))});
+  NV.db.ref('portal/geral/pesqLivreResp').on('value',s=>{PL_RESP=s.val()||{};re(()=>abaAtual==='pesqlivre'||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))},()=>{});
   NV.db.ref('portal/geral/enquete').on('value',s=>{ENQ=s.val();enqBadge();re(()=>['enquete','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete'))});
   if(NV.user)NV.db.ref('portal/enqResp/'+NV.user.uid).on('value',s=>{ENQ_MINHAS=s.val()||{};enqBadge();re(()=>abaAtual==='enquete')},()=>{});
   NV.db.ref('portal/geral/pesquisa').on('value',s=>{PESQ=s.val();if(PESQ&&!pesqEd)pesqEd=null;pesqBadge();re(()=>['pesquisa','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa'))});
@@ -617,6 +620,7 @@ function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nv
     re(()=>abaAtual==='limpeza'||(abaAtual==='ancioes'&&ancSub==='limpprog'))});
   if(p==='anciao'){
     NV.db.ref('portal/enqResp').on('value',s=>{ENQ_RESP=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete')},()=>{});
+    NV.db.ref('portal/anc/pesqLivreHist').on('value',s=>{PL_HIST=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre')});
     NV.db.ref('portal/anc/enqHist').on('value',s=>{ENQ_HIST=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete')});
     NV.db.ref('portal/anc/pesqHist').on('value',s=>{PESQ_HIST=s.val()||{};re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesquisa')});
     NV.db.ref('portal/anc/s147/docs').on('value',s=>{S147_DOCS=Object.values(s.val()||{});re(()=>abaAtual==='ancioes'&&ancSub==='secretario')});
@@ -859,12 +863,13 @@ const ABAS={
   fora:()=>telaFora(),
   zoom:()=>telaZoomPub(),
   assistencia:()=>telaAssistencia(),
-  anuncios:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=ag','Anúncios Gerais'),
+  anuncios:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=ag','Anúncios Gerais'),
   pesquisa:()=>telaPesquisaPub(),
   enquete:()=>telaEnquetePub(),
-  discurso:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=quadro','Discurso Público'),
-  vida:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=vm','Vida e Ministério'),
-  indicadores:()=>alertaPesquisa()+alertaEnquete()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
+  pesqlivre:()=>telaPesqLivrePub(),
+  discurso:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=quadro','Discurso Público'),
+  vida:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=vm','Vida e Ministério'),
+  indicadores:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
   limpeza:()=>telaLimpezaPub(),
 };
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
@@ -894,7 +899,7 @@ let abaAtual='territorios';
 function abrirAba(aba,aberta){abaAtual=aba;
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
-  pesqBadge();enqBadge();
+  pesqBadge();enqBadge();plBadge();
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
   if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
@@ -957,8 +962,8 @@ function telaAnciaos(){
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora')return frameDisc('discurso-fora.html','Discursos Fora — cada orador coloca o discurso quando é convidado (aparece no quadro do Discurso Público)');
   if(ancSub==='corpo'){const bt=(k,t)=>`<button class="btn ${corpoVista===k?'':'cinza'}" style="flex:1;min-width:200px" onclick="corpoVista='${k}';abrirAba('ancioes')">${t}</button>`;
-    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}${bt('enquete','🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia')}</div>`+
-      (corpoVista==='enquete'?telaEnqueteCoord():corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
+    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}${bt('pesqlivre','📋 Pesquisa livre (qualquer assunto)')}${bt('enquete','🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia')}</div>`+
+      (corpoVista==='pesqlivre'?telaPesqLivreCoord():corpoVista==='enquete'?telaEnqueteCoord():corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login'){if(!loginAberto)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Lista do login</h2>
@@ -1318,6 +1323,82 @@ function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-
        <button class="btn mini" style="margin-top:6px;background:#7a1f2b;color:#fff" onclick="pesqApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join('')
    :'<p class="vazio">Ainda não há pesquisas guardadas. Quando o prazo de uma pesquisa passa, ou quando você começa uma nova, ela vem para cá com a lista dos voluntários.</p>'}</div>`}
 
+
+/* ===== Pesquisa livre (qualquer assunto: ex. voluntários para a manutenção do Salão do Reino)
+   portal/geral/pesqLivre (anciãos) · portal/geral/pesqLivreResp (cada irmão põe e tira o próprio nome) · portal/anc/pesqLivreHist */
+let PL=null,PL_RESP={},PL_HIST={},plEd=null,plGuardada=null;
+const plAte=c=>(c&&c.ate)||'';
+const plNoAr=()=>{if(!PL||!PL.publicado)return false;const a=plAte(PL);return !a||new Date().toISOString().slice(0,10)<=a};
+const plVista=()=>!!PL&&ls('plVista_'+PL.id)==='1';
+const plAlerta=()=>plNoAr()&&!plVista();
+const plLista=()=>Object.entries(PL_RESP||{}).map(([rid,r])=>Object.assign({rid},r)).filter(r=>PL&&r.pid===PL.id).sort((a,b)=>a.quando-b.quando);
+const plTitulo=c=>(c&&c.titulo)||'Pesquisa';
+function plBadge(){const b=document.querySelector('#abas button[data-aba="pesqlivre"]');if(!b)return;b.style.display=plNoAr()?'':'none';b.innerHTML='📋 '+esc(PL&&PL.aba||'Pesquisa')+(plAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+  if(abaAtual==='pesqlivre'&&!plNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
+function plAbre(){if(!PL)return;ls('plVista_'+PL.id,'1');plBadge();abrirAba('pesqlivre')}
+function alertaPesqLivre(){if(!plAlerta())return '';return `<div class="pq-alerta">📋 <b>Pesquisa:</b> ${esc(plTitulo(PL))}<button class="btn" onclick="plAbre()">Abrir a pesquisa</button></div>`}
+function folhaPL(coord){const c=coord?(plEd||PL||{}):PL;if(!c)return '';const lista=coord&&!PL?[]:plLista(),uid=NV.user&&NV.user.uid,n=Math.max(+c.linhas||20,lista.length+2),eu=quemLogado(),jaTenho=lista.some(r=>r.uid===uid&&semAcento(r.nome)===semAcento(eu));
+  const linhas=[];for(let i=0;i<n;i++){const r=lista[i];linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="plTira('${r.rid}')">✕</button>`:''}</div>`)}
+  return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(plTitulo(c))}</div>
+   ${c.notasHtml?`<div class="pq-notas" style="margin:6px 0 10px">${limpaHtml(c.notasHtml)}</div>`:''}
+   ${!coord&&plNoAr()?`<div class="pq-form"><input id="plNome" maxlength="60" placeholder="Digite o seu nome" value="${jaTenho?'':esc(eu)}"><button class="btn" onclick="plAssina()">✍️ Colocar o nome na lista</button><div id="msgPL"></div></div>`:''}
+   <div class="pq-linhas">${linhas.join('')}</div></div>`}
+function telaPesqLivrePub(){if(!plNoAr())return '<p class="vazio">Nenhuma pesquisa no momento.</p>';if(!plVista()){ls('plVista_'+PL.id,'1');setTimeout(plBadge,0)}
+  const a=plAte(PL);return folhaPL(false)+(a?`<p class="vazio" style="font-size:13px;margin-top:8px">Aparece no quadro até ${pesqData(a)}.</p>`:'')}
+async function plAssina(){const m=t=>{const e=document.getElementById('msgPL');if(e)e.textContent=t};
+  if(!plNoAr())return m('A pesquisa não está mais aberta.');if(!nvSessao()||!NV.user)return m('Entre no site pela nuvem para responder.');
+  const nome=(document.getElementById('plNome').value||'').trim().replace(/\s+/g,' ').slice(0,60);if(!nome)return m('Digite o nome.');
+  if(plLista().some(r=>semAcento(r.nome)===semAcento(nome)))return m('Esse nome já está na lista.');
+  try{await NV.db.ref('portal/geral/pesqLivreResp').push({nome,uid:NV.user.uid,quando:Date.now(),pid:PL.id})}catch(e){return m('Não foi possível colocar o nome ('+(e.code||e.message||e)+').')}}
+async function plTira(rid){if(!confirm('Tirar este nome da lista?'))return;try{await NV.db.ref('portal/geral/pesqLivreResp/'+rid).remove()}catch(e){alert('Não foi possível tirar ('+(e.code||e.message||e)+').')}}
+function plLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};const c=plEd;c.titulo=v('plTit').trim().slice(0,120);c.aba=v('plAba').trim().slice(0,30);c.ate=v('plAte');
+  c.linhas=Math.min(80,Math.max(5,parseInt(v('plLinhas'))||20));const ed=document.getElementById('pqNotas');if(ed)c.notasHtml=limpaHtml(ed.innerHTML).slice(0,20000);return c}
+async function plSalva(publicar){const c=plLe();if(!c.titulo)return msg('msgPLC','Digite o cabeçalho (o assunto da pesquisa).');if(publicar&&!c.ate)return msg('msgPLC','Coloque até que dia aparece no quadro antes de publicar.');
+  const o={id:(PL&&PL.id)||Date.now(),titulo:c.titulo,aba:c.aba||'',ate:c.ate||'',linhas:c.linhas,notasHtml:c.notasHtml||'',publicado:publicar===undefined?!!(PL&&PL.publicado):publicar};
+  try{await NV.db.ref('portal/geral/pesqLivre').set(o);plEd=Object.assign({},o);abrirAba('ancioes');msg('msgPLC',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 📋 e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
+  catch(e){msg('msgPLC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
+async function plArquiva(){if(!PL||!nvSessao())return;try{await NV.db.ref('portal/anc/pesqLivreHist/'+PL.id).set(Object.assign({},PL,{resp:plLista().map(r=>({nome:r.nome,quando:r.quando})),guardado:Date.now()}))}catch(e){console.warn(e)}}
+async function plLimpa(){const id=PL&&PL.id;for(const [rid,r] of Object.entries(PL_RESP||{}))if(r.pid===id)try{await NV.db.ref('portal/geral/pesqLivreResp/'+rid).remove()}catch(e){}try{await NV.db.ref('portal/geral/pesqLivre').remove()}catch(e){}plEd=null}
+function plNova(){pedeMestre('Guardar no histórico e começar nova',async()=>{await plArquiva();await plLimpa();abrirAba('ancioes')},'A pesquisa atual vai para o histórico, com os nomes. Insira a chave mestre.')}
+function plApaga(){pedeMestre('Apagar a pesquisa',async()=>{await plLimpa();abrirAba('ancioes')},'A pesquisa e os nomes serão apagados, sem ir para o histórico. Insira a chave mestre.')}
+function plApagaHist(id){pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/pesqLivreHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta pesquisa será apagada do histórico. Insira a chave mestre.')}
+function plImprime(hid){const h=hid&&PL_HIST[hid],c=h||plLe(),lista=h?(h.resp||[]):(PL?plLista():[]),n=Math.max(h?1:(c.linhas||20),lista.length);
+  const ln=[];for(let i=0;i<n;i++){const r=lista[i];ln.push(`<tr><td class="n">${i+1}</td><td>${r?esc(r.nome):''}</td></tr>`)}
+  const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(plTitulo(c))}</title><style>body{font-family:Arial,sans-serif;margin:24px;color:#111}
+   .cab{background:#f5d3b3;text-align:center;font-weight:700;padding:6px;border:1px solid #333}.tit{text-align:center;font-weight:700;margin:6px 0 4px;font-size:17px}
+   table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7aa7e0;height:26px;font-size:14px;padding:0 6px}td.n{width:28px;color:#b91c1c;border-right:2px solid #f3a5a5;text-align:right}.notas{margin:10px 0;font-size:13px}</style></head><body>
+   <div class="cab">PESQUISA</div><div class="tit">${esc(plTitulo(c))}</div>${c.notasHtml?`<div class="notas">${limpaHtml(c.notasHtml)}</div>`:''}<table>${ln.join('')}</table><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
+function telaPesqLivreCoord(){if(PL&&PL.publicado&&!plNoAr()&&plGuardada!==PL.id){plGuardada=PL.id;plArquiva()}
+  if(!plEd)plEd=PL?Object.assign({},PL):{titulo:'',aba:'',ate:'',linhas:20,notasHtml:''};const c=plEd,lista=PL?plLista():[];
+  const hs=Object.values(PL_HIST||{}).sort((a,b)=>b.id-a.id);
+  return `<div class="cartao"><h3>📋 Pesquisa livre (qualquer assunto)</h3>
+   <p class="vazio" style="margin:4px 0 10px">${plNoAr()?'🟢 No quadro de anúncios até '+pesqData(plAte(PL)):PL&&PL.publicado?'⏱️ A data já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · 👥 <b>${lista.length}</b> pessoa${lista.length===1?' vai':'s vão'}</p>
+   <label style="display:block">Cabeçalho (assunto da pesquisa) <input id="plTit" maxlength="120" value="${esc(c.titulo||'')}" placeholder="Ex.: Voluntários para a manutenção do Salão do Reino"></label>
+   <label style="display:block;margin-top:8px">Nome curto da aba (opcional) <input id="plAba" maxlength="30" value="${esc(c.aba||'')}" placeholder="Ex.: Manutenção" style="max-width:260px"></label>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><label>Aparece no quadro até <input id="plAte" type="date" value="${esc(c.ate||'')}" style="width:auto"></label>
+    <label>Linhas para os nomes <input id="plLinhas" type="number" min="5" max="80" value="${+c.linhas||20}" style="width:90px"></label></div>
+   <div style="margin-top:10px"><b>Mensagem da pesquisa</b> <span class="vazio" style="font-size:13px">(dia, horário, local, o que vão fazer…)</span>
+    <div class="pq-barra">
+     <button type="button" title="Negrito" onmousedown="event.preventDefault()" onclick="pqFmt('bold')"><b>N</b></button>
+     <button type="button" title="Itálico" onmousedown="event.preventDefault()" onclick="pqFmt('italic')"><i>I</i></button>
+     <button type="button" title="Sublinhado" onmousedown="event.preventDefault()" onclick="pqFmt('underline')"><u>S</u></button>
+     <select title="Tamanho da letra" onmousedown="pqGuardaSel()" onchange="pqTam(this.value);this.value=''"><option value="">Tamanho</option><option value="12">Pequena</option><option value="15">Normal</option><option value="19">Grande</option><option value="24">Muito grande</option></select>
+     <span class="pq-sep"></span>${['#111111','#b91c1c','#1d4ed8','#15803d','#c2410c','#7c3aed'].map(cor=>`<button type="button" class="pq-cor" title="Cor da letra" style="background:${cor}" onmousedown="event.preventDefault()" onclick="pqFmt('foreColor','${cor}')"></button>`).join('')}
+     <label class="pq-cor-livre" title="Outra cor"><input type="color" value="#b91c1c" onmousedown="pqGuardaSel()" onchange="pqVoltaSel();pqFmt('foreColor',this.value)">🎨</label>
+     <span class="pq-sep"></span><button type="button" title="Marca-texto amarelo" onmousedown="event.preventDefault()" onclick="pqFmt('hiliteColor','#fde68a')" style="background:#fde68a;color:#111">🖍️</button>
+     <button type="button" title="Tirar a formatação" onmousedown="event.preventDefault()" onclick="pqFmt('removeFormat')">⌫ Limpar</button></div>
+    <div id="pqNotas" class="pq-editor" contenteditable="true" data-ph="Ex.: Sábado, 9 de janeiro, às 13:00. Vamos limpar e fazer pequenos reparos no Salão do Reino. Tragam luvas…">${c.notasHtml?limpaHtml(c.notasHtml):''}</div></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" onclick="plSalva()">💾 Salvar</button>
+    ${PL&&PL.publicado?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="plSalva(false)">🚫 Tirar do quadro de anúncios</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="plSalva(true)">📢 Publicar no quadro de anúncios</button>`}
+    <button class="btn cinza" onclick="plImprime()">🖨️ Imprimir</button>
+    ${PL?`<button class="btn cinza" onclick="plNova()">📚 Guardar no histórico e começar nova</button>`:''}</div><div id="msgPLC" style="margin-top:8px"></div>
+   ${PL?`<div style="border-top:1px dashed var(--line);margin-top:14px;padding-top:10px"><button class="btn" style="background:#7a1f2b;color:#fff" onclick="plApaga()">🗑️ Apagar a pesquisa</button> <span class="vazio" style="font-size:13px">Apaga a pesquisa e os nomes (não vai para o histórico).</span></div>`:''}</div>
+   <h3 style="margin:14px 0 6px">Como os irmãos veem</h3>${folhaPL(true)}
+   <div class="cartao" style="margin-top:14px"><h3>📚 Histórico das pesquisas livres</h3>${hs.length?hs.map(h=>{const r=h.resp||[];return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(plTitulo(h))}</b> — até ${pesqData(h.ate)||'—'} · 👥 <b>${r.length}</b> pessoa${r.length===1?'':'s'} na lista</summary>
+     ${h.notasHtml?`<div class="pq-notas" style="background:#fffdf5;color:#1e293b;padding:8px;border-radius:6px;margin:6px 0">${limpaHtml(h.notasHtml)}</div>`:''}<div>${r.map((x,i)=>`${i+1}. ${esc(x.nome)}`).join('<br>')||'<span class="vazio">Ninguém colocou o nome.</span>'}</div>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn cinza mini" onclick="plImprime(${h.id})">🖨️ Imprimir</button><button class="btn mini" style="background:#7a1f2b;color:#fff" onclick="plApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join(''):'<p class="vazio">Quando a data passa, ou quando você começa uma nova, a pesquisa vem para cá com os nomes.</p>'}</div>`}
 /* ===== Enquete do estacionamento (Congresso Regional / Assembleia de Circuito) =====
    portal/geral/enquete: anciãos preparam e publicam · portal/enqResp/{uid}/{rid}: cada irmão grava e vê só as dele; anciãos veem todas · portal/anc/enqHist: histórico */
 let ENQ=null,ENQ_RESP={},ENQ_MINHAS={},ENQ_HIST={},enqEd=null,ENQ_F={},enqEditando=null,enqVista2=false;
