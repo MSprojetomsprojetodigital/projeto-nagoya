@@ -191,7 +191,8 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .vs-ok{border:0;background:#16a34a;color:#fff;border-radius:4px;cursor:pointer;font-size:11px;padding:1px 5px}.vs-l .pq-x{font-size:12px;padding:0 3px}
 .vs-form{display:flex;gap:3px;margin-top:4px}.vs-form input{flex:1;min-width:0;font-size:12px!important;padding:3px 4px!important;color:#111!important;background:#fff!important;border:1px solid #94a3b8!important;border-radius:4px}.vs-form .btn{padding:3px 6px;font-size:11px}
 .vs-rod{display:flex;justify-content:space-between;width:1180px;margin-top:4px;font-size:12px;color:var(--txt)}.vs-hosp{border:1px solid var(--line);padding:2px 20px}.vs-cong{text-align:right;font-style:italic}
-.vs-original .vs-tab .vs-l{border:0}.vs-on{display:flex;align-items:center;justify-content:center;gap:4px;margin:2px 0}.vs-on .vs-ln{width:auto}.vs-vazio{color:#94a3b8;font-size:12px;font-style:italic}
+.vs-original .vs-tab .vs-l{border:0}.vs-zoom{display:inline-block;margin-top:8px;background:#2d8cff;color:#fff!important;border-radius:8px;padding:5px 10px;font-weight:700;text-decoration:none;font-size:12px}.vs-zoom-imp{font-size:11px;margin-top:6px;word-break:break-all}
+.vs-on{display:flex;align-items:center;justify-content:center;gap:4px;margin:2px 0}.vs-on .vs-ln{width:auto}.vs-vazio{color:#94a3b8;font-size:12px;font-style:italic}
 .vs-tab.vs-imp .vs-b{padding:5px}.vs-tab.vs-imp .vs-lst{text-align:center;margin-top:6px}.vs-original{transform-origin:0 0}
 .badge{display:inline-block;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}
 .linha-bloq td{background:#4a0d1655!important}body.claro .linha-bloq td{background:#fee2e2!important}
@@ -395,7 +396,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225b';
+const VERSAO='20261225c';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1372,6 +1373,8 @@ function alertaVisita(){if(!vsAlerta())return '';return `<div class="pq-alerta">
 // campo digitável (coordenador)
 function vsIn(k,f,v,ph,area){const a=`class="vs-in vs-${f}" data-k="${k}" data-f="${f}" placeholder="${ph}" oninput="vsMuda('${k}','${f}',this.value)"`;return area?`<textarea ${a} rows="${f==='nota'?4:2}">${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}">`}
 function vsMuda(k,f,v){if(!vsEd)return;vsEd.cel=Object.assign({},vsEd.cel);vsEd.cel[k]=Object.assign({},vsEd.cel[k],{[f]:v})}
+const vsZoomUrl=c=>{let u=String((c&&c.zoom)||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{return new URL(u).href}catch(e){return ''}};
+function vsZoomHtml(c,modo){const u=vsZoomUrl(c);if(!u)return '';return modo==='imp'?`<div class="vs-zoom-imp">Zoom: <a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(u)}</a></div>`:`<a class="vs-zoom" href="${esc(u)}" target="_blank" rel="noopener">📹 Entrar no Zoom</a>`}
 function vsBloco(c,b,modo){const v=vsCel(c,b),ed=modo==='ed';
   if(b.lista){const l=vsLista(b.k),n=Math.max(5,l.length),uid=NV.user&&NV.user.uid;let lin='';
     for(let i=0;i<n;i++){const r=l[i];lin+=`<div class="vs-l"><span class="vs-ln">${i+1}</span><span class="vs-nm">${r?(b.rev&&r.hora?'<b>'+esc(r.hora)+'</b> — ':'')+esc(r.nome):''}</span>${r&&modo!=='imp'&&(ed||r.uid===uid)?`${ed&&l.length>1?`<button class="vs-ok" title="Ficar só com este nome (apaga os outros)" onclick="vsEscolhe('${b.k}','${r.rid}')">✔</button>`:''}<button class="pq-x" title="Apagar este nome" onclick="vsTira('${r.rid}')">✕</button>`:''}</div>`}
@@ -1379,8 +1382,8 @@ function vsBloco(c,b,modo){const v=vsCel(c,b),ed=modo==='ed';
     if(modo==='orig')lin=l.length?l.map((r,i)=>`<div class="vs-on">${l.length>1?`<span class="vs-ln">${i+1}</span>`:''}<span>${b.rev&&r.hora?esc(r.hora)+' — ':''}${esc(r.nome)}</span>${l.length>1?`<button class="vs-ok" title="Escolher este (apaga os outros)" onclick="vsEscolhe('${b.k}','${r.rid}')">✔</button>`:''}<button class="pq-x" title="Apagar este nome" onclick="vsTira('${r.rid}')">✕</button></div>`).join(''):'<div class="vs-vazio">ninguém ainda</div>';
     const form=(modo==='ed'||(modo==='pub'&&vsNoAr()&&!(VS&&VS.concluido)))&&l.length<12?`<div class="vs-form"><input id="vsN_${b.k}" maxlength="60" placeholder="Nome">${b.rev?`<input id="vsH_${b.k}" maxlength="20" placeholder="Horário" style="width:74px">`:''}<button class="btn mini" onclick="vsAssina('${b.k}')">${b.rev?'Colocar':'Oferecer'}</button></div>`:'';
     return `<div class="vs-b">${ed?`${b.rev?'':vsIn(b.k,'hora',v.hora,'17:30')}${vsIn(b.k,'tit',v.tit,b.tit)}`:`<div class="vs-hora">${esc(v.hora)}${v.hora&&v.tit&&!b.rev?' - ':''}${b.rev?'':esc(v.tit)}</div>${b.rev?`<div class="vs-tp">${esc(v.tit)}</div>`:''}`}<div class="vs-lst">${lin}</div>${form}</div>`}
-  if(ed)return `<div class="vs-b">${vsIn(b.k,'hora',v.hora,'19:00')}${vsIn(b.k,'tit',v.tit,'Título')}${vsIn(b.k,'local',v.local,'Local',1)}${'nota' in b?vsIn(b.k,'nota',v.nota,'Observação',1):''}</div>`;
-  return `<div class="vs-b"><div class="vs-hora"><i>${esc(v.hora)}</i></div><div class="vs-tit">${esc(v.tit)}</div>${v.local?`<div class="vs-local">${b.cor==='am'?'Local:<br>':''}${esc(v.local).replace(/\n/g,'<br>')}</div>`:''}${v.nota?`<div class="vs-nota">${esc(v.nota).replace(/\n/g,'<br>')}</div>`:''}</div>`}
+  if(ed)return `<div class="vs-b">${vsIn(b.k,'hora',v.hora,'19:00')}${vsIn(b.k,'tit',v.tit,'Título')}${vsIn(b.k,'local',v.local,'Local',1)}${'nota' in b?vsIn(b.k,'nota',v.nota,'Observação',1)+`<input class="vs-in vs-zoomin" placeholder="🔗 Link do Zoom" value="${esc(c.zoom||'')}" oninput="vsEd.zoom=this.value;document.querySelectorAll('.vs-zoomin').forEach(e=>{if(e!==this)e.value=this.value})">`:''}</div>`;
+  return `<div class="vs-b"><div class="vs-hora"><i>${esc(v.hora)}</i></div><div class="vs-tit">${esc(v.tit)}</div>${v.local?`<div class="vs-local">${b.cor==='am'?'Local:<br>':''}${esc(v.local).replace(/\n/g,'<br>')}</div>`:''}${v.nota?`<div class="vs-nota">${esc(v.nota).replace(/\n/g,'<br>')}</div>`:''}${'nota' in b?vsZoomHtml(c,modo==='orig'?'pub':modo):''}</div>`}
 function vsTabela(c,modo){const lin=[];
   lin.push(`<tr class="vs-cab">${VS_DIAS.map((d,i)=>`<th>${vsCab(c,i)}</th>`).join('')}</tr><tr class="vs-cab2">${VS_DIAS.map(()=>'<td></td>').join('')}</tr>`);
   const pul={};
@@ -1402,7 +1405,7 @@ async function vsEscolhe(k,rid){const l=vsLista(k),r=l.find(x=>x.rid===rid);if(!
   for(const x of l)if(x.rid!==rid)try{await NV.db.ref('portal/geral/visitaResp/'+x.rid).remove()}catch(e){}}
 async function vsSalva(publicar){const c=vsEd;const ini=(document.getElementById('vsIni')||{}).value||c.inicio||'',ate=(document.getElementById('vsAte')||{}).value||'';
   if(publicar&&!ini)return msg('msgVS','Coloque a data da terça-feira (início da visita).');
-  const o={id:(VS&&VS.id)||Date.now(),inicio:ini,ate,hosp:c.hosp||'',cel:c.cel||{},concluido:!!(VS&&VS.concluido),publicado:publicar===undefined?!!(VS&&VS.publicado):publicar};
+  const o={id:(VS&&VS.id)||Date.now(),inicio:ini,ate,hosp:c.hosp||'',zoom:String(c.zoom||'').trim().slice(0,500),cel:c.cel||{},concluido:!!(VS&&VS.concluido),publicado:publicar===undefined?!!(VS&&VS.publicado):publicar};
   try{await NV.db.ref('portal/geral/visita').set(o);if(o.concluido)vsSincAG(o).catch(e=>console.warn(e));vsEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');msg('msgVS',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 🗓️ Visita do SC e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
   catch(e){msg('msgVS','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
 // Concluir: fecha as listas e coloca a programação nos Anúncios Gerais (seção Visita do Superintendente)
@@ -1411,10 +1414,11 @@ function vsTextoAG(c){const out=[];VS_DIAS.forEach(([k,nome],i)=>{const it=[];VS
     else it.push('<b>'+esc(v.hora)+'</b> '+esc(v.tit)+(v.local?' — '+esc(v.local.replace(/\n/g,' ')):'')+(v.nota?'<br><i>'+esc(v.nota)+'</i>':''))})});
     if(it.length)out.push(`<div><b><u>${vsCab(c,i)}</u></b></div><div>${it.join('<br>')}</div><br>`)});
   if(c.hosp)out.push('<div>Hospedagem: '+esc(c.hosp)+'</div>');return out.join('')}
+const vsLinkAG=c=>vsZoomUrl(c);
 async function vsSincAG(c,tirar){const fs=nvFs();if(!fs)throw new Error('sem conexão com o Firestore');const ref=fs.collection('ag_anuncios').doc('visita_sc_'+c.id);
   if(tirar)return ref.delete();const hoje=vsIso(new Date()),ate=vsAte(c);
   const ant=await ref.get().catch(()=>null);
-  return ref.set({secao:'visita',titulo:'Programação da visita do superintendente de circuito',html:vsTextoAG(c),link:'',de:hoje,ate:ate&&ate>=hoje?ate:hoje,publico:true,anexos:[],criado:(ant&&ant.exists&&ant.data().criado)||Date.now(),atualizado:Date.now()})}
+  return ref.set({secao:'visita',titulo:'Programação da visita do superintendente de circuito',html:vsTextoAG(c)+(vsZoomUrl(c)?'<br><div><b>Zoom:</b> '+esc(vsZoomUrl(c))+'</div>':''),link:'',de:hoje,ate:ate&&ate>=hoje?ate:hoje,publico:true,anexos:[],criado:(ant&&ant.exists&&ant.data().criado)||Date.now(),atualizado:Date.now()})}
 async function vsConclui(sim){if(!VS)return;if(sim&&!confirm('Concluir a programação? Os irmãos não poderão mais colocar nomes, e a programação vai para os Anúncios Gerais.'))return;
   try{await NV.db.ref('portal/geral/visita/concluido').set(!!sim)}catch(e){return msg('msgVS','⚠️ Não foi possível ('+(e.code||e.message||e)+').')}
   try{await vsSincAG(Object.assign({},VS,{concluido:!!sim}),!sim);msg('msgVS',sim?'✅ Concluída e colocada nos Anúncios Gerais (Visita do Superintendente). Agora pode imprimir.':'↩️ Reaberta: os irmãos podem colocar nomes de novo (tirada dos Anúncios Gerais).',1)}
@@ -1429,13 +1433,14 @@ const VS_CSS_IMP=`@page{size:A3 landscape;margin:10mm}body{font-family:Arial,Hel
  .vs-x{background:linear-gradient(to top right,transparent calc(50% - 1px),#000 50%,transparent calc(50% + 1px))}.vs-x2{background:linear-gradient(to top right,transparent calc(50% - .8px),#000 50%,transparent calc(50% + .8px))}
  .vs-c-am{background:#fcf1d3}.vs-c-vd{background:#e4efdc}.vs-duplo>div{border-bottom:1.5px solid #000;min-height:27mm}.vs-duplo>div:last-child{border:0}
  .vs-b{padding:6px 6px}.vs-hora{font-size:16px}.vs-tit{font-style:italic;font-size:16px}.vs-local{font-weight:700;font-size:17px;margin-top:12px}.vs-nota{font-size:13px;margin-top:22px}.vs-tp{font-size:12px}.vs-lst{margin-top:10px;font-size:16px;line-height:1.35}
- .vs-rod{display:flex;justify-content:space-between;margin-top:3mm;font-size:12px}.vs-hosp{border:1px solid #000;padding:2px 30px}.vs-cong{text-align:right;font-style:italic}`;
+ .vs-rod{display:flex;justify-content:space-between;margin-top:3mm;font-size:12px}.vs-zoom-imp{font-size:11px;margin-top:8px;word-break:break-all}.vs-hosp{border:1px solid #000;padding:2px 30px}.vs-cong{text-align:right;font-style:italic}`;
 function telaVisitaCoord(){if(!vsEd)vsEd=VS?JSON.parse(JSON.stringify(VS)):{inicio:'',ate:'',hosp:'Nesta vez não há necessidade',cel:{}};const c=vsEd;
   const tot=VS_LISTAS.reduce((a,k)=>a+vsLista(k).length,0);
   return `<div class="cartao"><h3>🗓️ Programação da visita do superintendente de circuito</h3>
    <p class="vazio" style="margin:4px 0 10px">${vsNoAr()?'🟢 No quadro de anúncios até '+pesqData(vsAte(VS)):VS&&VS.publicado?'⏱️ A data já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ✍️ ${tot} nome${tot===1?'':'s'} nas listas</p>
    <div style="display:flex;gap:12px;flex-wrap:wrap"><label>Terça-feira (início da visita) <input id="vsIni" type="date" value="${esc(c.inicio||'')}" style="width:auto" onchange="vsEd.inicio=this.value;abrirAba('ancioes')"></label>
     <label>Aparece no quadro até <input id="vsAte" type="date" value="${esc(c.ate||'')}" style="width:auto" onchange="vsEd.ate=this.value"></label><span class="vazio" style="font-size:13px;align-self:end">(vazio = até o domingo)</span></div>
+   <label style="display:block;margin-top:8px">🔗 Link do Zoom (aparece no domingo, na Reunião de Campo) <input class="vs-zoomin" value="${esc(c.zoom||'')}" placeholder="https://zoom.us/j/..." oninput="vsEd.zoom=this.value;document.querySelectorAll('.vs-zoomin').forEach(e=>{if(e!==this)e.value=this.value})"></label>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn" onclick="vsSalva()">💾 Salvar</button>
     ${VS&&VS.publicado?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="vsSalva(false)">🚫 Tirar do quadro de anúncios</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="vsSalva(true)">📢 Publicar no quadro de anúncios</button>`}
