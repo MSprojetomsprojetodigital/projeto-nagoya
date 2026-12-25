@@ -403,7 +403,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225p';
+const VERSAO='20261225q';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1234,7 +1234,7 @@ function folhaPesquisa(coord){if(!PESQ&&!coord)return '';const c=coord?(pesqEd||
   const linhas=[];for(let i=0;i<n;i++){const r=lista[i];
     linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&varios?`<span class="pq-dias">${(c.dias||[]).map((d,j)=>r.dias&&r.dias[j]?`<b>${pesqCurto(d)}</b>`:'').filter(Boolean).join(' · ')}</span>`:''}${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="pesqTira('${r.rid}')">✕</button>`:''}</div>`)}
   return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(pesqTitulo(c))}</div>
-   <div class="pq-dias-info">${pesqBlocos(c.dias).map(bl=>`<div>📅 <b>${esc(bl.nome)}</b>${bl.data?', '+pesqData(bl.data):''}<div class="pq-local">🕘 ${bl.hs.map(h=>((h.de||h.ate)?(h.de||'…')+'–'+(h.ate||'…'):'a confirmar')+(h.local?' 📍 '+esc(h.local):'')).join(' &nbsp;·&nbsp; ')}</div></div>`).join('')}</div>
+   <div class="pq-dias-info">${pesqBlocos(c.dias).map(bl=>`<div>📅 <b>${esc(bl.nome)}</b>${bl.data?', '+pesqData(bl.data):''}${bl.resp?` &nbsp;·&nbsp; 👤 Responsável: <b>${esc(bl.resp)}</b>`:''}<div class="pq-local">🕘 ${bl.hs.map(h=>((h.de||h.ate)?(h.de||'…')+'–'+(h.ate||'…'):'a confirmar')+(h.local?' 📍 '+esc(h.local):'')).join(' &nbsp;·&nbsp; ')}</div></div>`).join('')}</div>
    ${!coord&&pesqNoAr()?`<div class="pq-form"><input id="pqNome" maxlength="60" placeholder="Coloque o seu nome e clique no botão abaixo para adicionar na lista" value="">
      ${(c.dias||[]).length?`<div class="pq-cks"><div style="font-weight:700;width:100%">Escolha o dia e o horário em que pode ajudar:</div>${(()=>{let j=0;return pesqBlocos(c.dias).map(bl=>`<div class="pq-opc-dia">📅 ${esc(bl.nome)}${bl.data?', '+pesqData(bl.data):''}</div>`+'<div class="pq-opc-linha">'+bl.hs.map(h=>{const i=j++;return `<label class="pq-opc"><input type="checkbox" id="pqDia${i}" ${varios?'':'checked'}><span>${(h.de||h.ate)?'<b>'+(h.de||'…')+'–'+(h.ate||'…')+'</b>':'<b>a confirmar</b>'}${h.local?`<span class="pq-opc-local">📍 ${esc(h.local)}</span>`:''}</span></label>`}).join('')+'</div>').join('')})()}</div>`:''}
      <button class="btn" onclick="pesqAssina()">✍️ Colocar o nome na lista</button><div id="msgPesq"></div></div>`:''}
@@ -1273,20 +1273,20 @@ function pqFmt(cmd,val){const ed=document.getElementById('pqNotas');if(!ed)retur
 function pqTam(px){if(!px)return;pqVoltaSel();const ed=document.getElementById('pqNotas');ed.focus();try{document.execCommand('styleWithCSS',false,false)}catch(e){}
   document.execCommand('fontSize',false,'7');ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.style.fontSize=px+'px';sp.append(...f.childNodes);f.replaceWith(sp)});
   ed.querySelectorAll('span[style*="xxx-large"]').forEach(sp=>{sp.style.fontSize=px+'px'})}
-function pesqBlocos(dias){const bs=[];(dias||[]).forEach(d=>{const u=bs[bs.length-1];if(u&&u.nome===d.nome&&u.data===d.data)u.hs.push({de:d.de,ate:d.ate,local:d.local});else bs.push({nome:d.nome,data:d.data,hs:[{de:d.de,ate:d.ate,local:d.local}]})});return bs}
+function pesqBlocos(dias){const bs=[];(dias||[]).forEach(d=>{const u=bs[bs.length-1];if(u&&u.nome===d.nome&&u.data===d.data){u.hs.push({de:d.de,ate:d.ate,local:d.local});if(!u.resp&&d.resp)u.resp=d.resp}else bs.push({nome:d.nome,data:d.data,resp:d.resp||'',hs:[{de:d.de,ate:d.ate,local:d.local}]})});return bs}
 function pesqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};const c=pesqEd;
-  {const bs=pesqBlocos(c.dias),out=[];bs.forEach((bl,b)=>{const nome=v('pqbN'+b).trim()||bl.nome,data=v('pqbD'+b);let n=0;
-    for(let k=0;document.getElementById('pqh'+b+'_'+k+'De');k++){const de=v('pqh'+b+'_'+k+'De'),ate=v('pqh'+b+'_'+k+'Ate'),local=v('pqh'+b+'_'+k+'L').trim().slice(0,200);out.push({nome,data,de,ate,local});n++}
-    if(!n)out.push({nome,data,de:'',ate:'',local:''})});c.dias=out}
+  {const bs=pesqBlocos(c.dias),out=[];bs.forEach((bl,b)=>{const nome=v('pqbN'+b).trim()||bl.nome,data=v('pqbD'+b),resp=v('pqbR'+b).trim().slice(0,80);let n=0;
+    for(let k=0;document.getElementById('pqh'+b+'_'+k+'De');k++){const de=v('pqh'+b+'_'+k+'De'),ate=v('pqh'+b+'_'+k+'Ate'),local=v('pqh'+b+'_'+k+'L').trim().slice(0,200);out.push({nome,data,resp,de,ate,local});n++}
+    if(!n)out.push({nome,data,resp,de:'',ate:'',local:''})});c.dias=out}
   c.ate=v('pqAte');c.linhas=Math.min(80,Math.max(5,parseInt(v('pqLinhas'))||20));{const ed=document.getElementById('pqNotas');if(ed){c.notasHtml=limpaHtml(ed.innerHTML).slice(0,8000);c.notas=(ed.innerText||'').trim().slice(0,2000)}}return c}
 function pesqTipo(t){pesqLe();const notas=pesqEd.notas,notasHtml=pesqEd.notasHtml,linhas=pesqEd.linhas,ate=pesqEd.ate;pesqEd=Object.assign({},pesqEd,pesqModelo(t),{notas,notasHtml,linhas,ate});abrirAba('ancioes')}
 function pesqHorario(b,tira){pesqLe();const bs=pesqBlocos(pesqEd.dias);let ini=0;for(let i=0;i<b;i++)ini+=bs[i].hs.length;const bl=bs[b];if(!bl)return;
-  if(tira===undefined){if(bl.hs.length>=5)return;const novo=document.getElementById('pqh'+b+'_0De');pesqEd.dias.splice(ini+bl.hs.length,0,{nome:bl.nome,data:bl.data,de:'',ate:'',local:''});
+  if(tira===undefined){if(bl.hs.length>=5)return;const novo=document.getElementById('pqh'+b+'_0De');pesqEd.dias.splice(ini+bl.hs.length,0,{nome:bl.nome,data:bl.data,resp:bl.resp||'',de:'',ate:'',local:''});
     // um dia vazio (sem nenhum horário escrito) vira o 1º horário: não acrescenta outro em branco
     if(bl.hs.length===1&&!bl.hs[0].de&&!bl.hs[0].ate&&!bl.hs[0].local)pesqEd.dias.splice(ini+1,1)}
   else if(bl.hs.length>1)pesqEd.dias.splice(ini+tira,1);abrirAba('ancioes')}
 function pesqDia(mais){pesqLe();if(mais)pesqEd.dias.push({nome:'Dia',data:'',de:'',ate:'',local:''});else{const bs=pesqBlocos(pesqEd.dias);if(bs.length>1){const n=bs.pop().hs.length;pesqEd.dias.splice(-n,n)}}abrirAba('ancioes')}
-async function pesqSalva(publicar){const c=pesqLe();{const bs=pesqBlocos(c.dias);c.dias=[].concat(...bs.map(bl=>{const hs=bl.hs.filter(h=>h.de||h.ate||h.local);return (hs.length?hs:[{de:'',ate:'',local:''}]).map(h=>Object.assign({nome:bl.nome,data:bl.data},h))}))}const o={tipo:c.tipo,dias:c.dias,ate:c.ate||'',linhas:c.linhas,notas:c.notas,notasHtml:c.notasHtml||'',id:(PESQ&&PESQ.id)||Date.now(),
+async function pesqSalva(publicar){const c=pesqLe();{const bs=pesqBlocos(c.dias);c.dias=[].concat(...bs.map(bl=>{const hs=bl.hs.filter(h=>h.de||h.ate||h.local);return (hs.length?hs:[{de:'',ate:'',local:''}]).map(h=>Object.assign({nome:bl.nome,data:bl.data,resp:bl.resp||''},h))}))}const o={tipo:c.tipo,dias:c.dias,ate:c.ate||'',linhas:c.linhas,notas:c.notas,notasHtml:c.notasHtml||'',id:(PESQ&&PESQ.id)||Date.now(),
     publicado:publicar===undefined?!!(PESQ&&PESQ.publicado):publicar};
   try{await NV.db.ref('portal/geral/pesquisa').set(o);pesqEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');
     msg('msgPesqC',publicar===true?'✔ Publicada no quadro de anúncios (aba 📝 Pesquisa). Os irmãos vão ver o aviso amarelo.':publicar===false?'✔ Tirada do quadro de anúncios.':'✔ Salvo.',1)}
@@ -1308,7 +1308,7 @@ function pesqImprime(hid){const h=hid&&PESQ_HIST[hid],c=h||pesqLe(),lista=h?(h.r
    .cab{background:#f5d3b3;text-align:center;font-weight:700;padding:6px;border:1px solid #333}.tit{text-align:center;font-weight:700;margin:6px 0 4px}
    .dias{font-size:13px;margin:6px 0 10px}table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7aa7e0;height:26px;font-size:14px;padding:0 6px}
    td.n{width:28px;color:#b91c1c;border-right:2px solid #f3a5a5;text-align:right}td.d{width:120px;font-size:12px}.notas{margin-top:12px;font-size:12px;white-space:pre-wrap}</style></head><body>
-   <div class="cab">PESQUISA</div><div class="tit">${esc(pesqTitulo(c))}</div><div class="dias">${c.dias.map(d=>`<div>${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${pesqHora(d)}${d.local?`<div style="margin-left:14px">Local: ${esc(d.local)}</div>`:''}</div>`).join('')}</div>
+   <div class="cab">PESQUISA</div><div class="tit">${esc(pesqTitulo(c))}</div><div class="dias">${c.dias.map((d,i)=>`<div>${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${d.resp&&!(i&&c.dias[i-1].nome===d.nome&&c.dias[i-1].data===d.data)?' — Responsável: '+esc(d.resp):''}${pesqHora(d)}${d.local?`<div style="margin-left:14px">Local: ${esc(d.local)}</div>`:''}</div>`).join('')}</div>
    <table>${ln.join('')}</table>${resumoPesq(c,lista,true)}${c.notas||c.notasHtml?`<div class="notas" style="white-space:normal">${pqNotasHtml(c)}</div>`:''}<script>onload=()=>print()<\/script></body></html>`);w.document.close()}
 function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!==PESQ.id){pesqGuardada=PESQ.id;pesqArquiva()}
   if(!pesqEd)pesqEd=PESQ?JSON.parse(JSON.stringify(PESQ)):Object.assign(pesqModelo('assembleia'),{linhas:20,notas:''});const c=pesqEd,q=pesqLista().length;
@@ -1317,7 +1317,8 @@ function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['assembleia','🏛️ Assembleia de Circuito'],['congresso','🏟️ Congresso Regional']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="pesqTipo('${k}')">${t}</button>`).join('')}</div>
    <b>Dias e horário</b>
    ${pesqBlocos(c.dias).map((bl,b)=>`<div class="pq-bloco"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      📅 <input id="pqbN${b}" value="${esc(bl.nome)}" style="width:130px"><input id="pqbD${b}" type="date" value="${esc(bl.data)}" style="width:auto"></div>
+      📅 <input id="pqbN${b}" value="${esc(bl.nome)}" style="width:130px"><input id="pqbD${b}" type="date" value="${esc(bl.data)}" style="width:auto">
+      <label style="display:flex;align-items:center;gap:6px;flex:1;min-width:220px">👤 Responsável <input id="pqbR${b}" value="${esc(bl.resp||'')}" maxlength="80" placeholder="Nome de quem os voluntários vão procurar"></label></div>
       <div class="pq-horas">${bl.hs.map((h,k)=>`<div class="pq-hcel"><div style="display:flex;align-items:center;gap:4px"><input id="pqh${b}_${k}De" type="time" value="${esc(h.de||'')}">–<input id="pqh${b}_${k}Ate" type="time" value="${esc(h.ate||'')}">
           ${bl.hs.length>1?`<button type="button" class="pq-x" title="Tirar este horário" onclick="pesqHorario(${b},${k})">✕</button>`:''}</div>
         <input id="pqh${b}_${k}L" value="${esc(h.local||'')}" maxlength="200" placeholder="📍 Local (ex.: Auditório)"></div>`).join('')}
