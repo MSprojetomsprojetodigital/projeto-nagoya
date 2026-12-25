@@ -179,7 +179,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .enq-vol{border:1px dashed #cbd5e1;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.enq-fim{margin-top:16px;background:#f1f5f9;border-radius:8px;padding:10px 12px;font-size:14px}
 .enq-cont{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.enq-cont div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:96px;text-align:center}.enq-cont b{display:block;font-size:22px}.enq-cont span{font-size:12px;color:var(--sub)}
 .enq-tab{border-collapse:collapse;font-size:13px;min-width:900px}.enq-tab th,.enq-tab td{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}.enq-tab th{background:rgba(148,163,184,.15)}
-.vs-rolo{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:8px}
+.vs-rolo{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;padding:16px;box-sizing:border-box}.vs-rolo>.vs-tab,.vs-rolo>.vs-original,.vs-rolo>.vs-rod{margin-right:12px}
 .vs-tab{border-collapse:collapse;table-layout:fixed;width:1180px;background:#fff;color:#111;color-scheme:light}.vs-tab th,.vs-tab td{border:1.5px solid #222;vertical-align:top;text-align:center;padding:0;font-size:13px;width:16.6%}
 .vs-cab th{font-style:italic;font-size:12px;padding:3px;background:#fff}.vs-cab2 td{height:12px}.vs-r0 td{height:150px}.vs-r1 td{height:90px}.vs-r2 td{height:130px}.vs-r3 td{height:90px}.vs-r4 td{height:150px}
 .vs-tab .vs-x{background:#fff linear-gradient(to top right,transparent calc(50% - 1px),#222 50%,transparent calc(50% + 1px))}
@@ -396,7 +396,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225f';
+const VERSAO='20261225g';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1431,6 +1431,7 @@ function vsApaga(){pedeMestre('Apagar a programação da visita',async()=>{const
 function vsImprime(){const c=Object.assign({},vsEd||VS||{});c.inicio=(document.getElementById('vsIni')||{}).value||c.inicio;const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Programação da visita do superintendente de circuito</title><style>${VS_CSS_IMP}</style></head><body>${vsTabela(c,'imp')}<script>onload=()=>print()<\/script></body></html>`);w.document.close()}
 const VS_CSS_IMP=`@page{size:A3 landscape;margin:10mm}body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#000}
+ @media screen{body{padding:2cm;background:#fff;display:inline-block}.vs-tab{min-width:1100px}.vs-rod{min-width:1100px}}
  .vs-tab{width:100%;border-collapse:collapse;table-layout:fixed}.vs-tab th,.vs-tab td{border:1.5px solid #000;vertical-align:top;text-align:center;padding:0;font-size:15px}
  .vs-cab th{font-style:italic;font-size:14px;height:7mm}.vs-cab2 td{height:7mm}.vs-r0 td{height:62mm}.vs-r1 td{height:30mm}.vs-r2 td{height:54mm}.vs-r3 td{height:30mm}.vs-r4 td{height:62mm}
  .vs-x{background:linear-gradient(to top right,transparent calc(50% - 1px),#000 50%,transparent calc(50% + 1px))}.vs-x2{background:linear-gradient(to top right,transparent calc(50% - .8px),#000 50%,transparent calc(50% + .8px))}
