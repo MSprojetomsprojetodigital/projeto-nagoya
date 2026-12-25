@@ -179,6 +179,19 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .enq-vol{border:1px dashed #cbd5e1;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;margin-bottom:6px}.enq-fim{margin-top:16px;background:#f1f5f9;border-radius:8px;padding:10px 12px;font-size:14px}
 .enq-cont{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.enq-cont div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:96px;text-align:center}.enq-cont b{display:block;font-size:22px}.enq-cont span{font-size:12px;color:var(--sub)}
 .enq-tab{border-collapse:collapse;font-size:13px;min-width:900px}.enq-tab th,.enq-tab td{border:1px solid var(--line);padding:4px 6px;vertical-align:top;text-align:left}.enq-tab th{background:rgba(148,163,184,.15)}
+.vs-rolo{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:8px}
+.vs-tab{border-collapse:collapse;table-layout:fixed;width:1180px;background:#fff;color:#111;color-scheme:light}.vs-tab th,.vs-tab td{border:1.5px solid #222;vertical-align:top;text-align:center;padding:0;font-size:13px;width:16.6%}
+.vs-cab th{font-style:italic;font-size:12px;padding:3px;background:#fff}.vs-cab2 td{height:12px}.vs-r0 td{height:150px}.vs-r1 td{height:90px}.vs-r2 td{height:130px}.vs-r3 td{height:90px}.vs-r4 td{height:150px}
+.vs-tab .vs-x{background:#fff linear-gradient(to top right,transparent calc(50% - 1px),#222 50%,transparent calc(50% + 1px))}
+.vs-tab .vs-c-am{background:#fcf1d3}.vs-tab .vs-c-vd{background:#e4efdc}.vs-duplo>div{border-bottom:1.5px solid #222}.vs-duplo>div:last-child{border:0}
+.vs-b{padding:5px;display:flex;flex-direction:column;gap:3px;align-items:stretch}.vs-hora{font-size:13px}.vs-tit{font-style:italic}.vs-local{font-weight:700;margin-top:8px}.vs-nota{font-size:11px;margin-top:10px}.vs-tp{font-size:11px}
+.vs-in{background:#fde68a!important;color:#111!important;border:1px solid #f59e0b!important;border-radius:4px;padding:2px 4px!important;font-size:12px!important;text-align:center;width:100%;font-family:inherit;resize:vertical;min-height:0!important}
+.vs-in.vs-hora{width:70px;align-self:center}.vs-in.vs-tit{font-style:italic}.vs-in.vs-local{font-weight:700}
+.vs-lst{text-align:left}.vs-l{display:flex;align-items:center;gap:4px;border-bottom:1px solid #9cb9e6;min-height:20px;font-size:12px}.vs-ln{color:#b91c1c;width:14px;text-align:right;font-size:10px}.vs-nm{flex:1}
+.vs-ok{border:0;background:#16a34a;color:#fff;border-radius:4px;cursor:pointer;font-size:11px;padding:1px 5px}.vs-l .pq-x{font-size:12px;padding:0 3px}
+.vs-form{display:flex;gap:3px;margin-top:4px}.vs-form input{flex:1;min-width:0;font-size:12px!important;padding:3px 4px!important;color:#111!important;background:#fff!important;border:1px solid #94a3b8!important;border-radius:4px}.vs-form .btn{padding:3px 6px;font-size:11px}
+.vs-rod{display:flex;justify-content:space-between;width:1180px;margin-top:4px;font-size:12px;color:var(--txt)}.vs-hosp{border:1px solid var(--line);padding:2px 20px}.vs-cong{text-align:right;font-style:italic}
+.vs-original .vs-tab .vs-l{border:0}.vs-original{transform-origin:0 0}
 .badge{display:inline-block;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}
 .linha-bloq td{background:#4a0d1655!important}body.claro .linha-bloq td{background:#fee2e2!important}
 .codigo{font-family:ui-monospace,Menlo,monospace;font-size:17px;letter-spacing:2px;font-weight:700}
@@ -340,6 +353,7 @@ body.claro .tema-btn{background:#e4f0fd}
     <button data-aba="pesquisa" style="display:none">📝 Pesquisa</button>
     <button data-aba="enquete" style="display:none">🚗 Enquete</button>
     <button data-aba="pesqlivre" style="display:none">📋 Pesquisa</button>
+    <button data-aba="visita" style="display:none">🗓️ Visita do SC</button>
     <button data-aba="discurso">Discurso Público</button>
     <button data-aba="vida">Vida e Ministério</button>
     <button data-aba="limpeza">Limpeza do Salão</button>
@@ -380,7 +394,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261224b';
+const VERSAO='20261225a';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -609,6 +623,8 @@ const nvSessao=()=>NV.ok&&!!NV.eu;
 const nvPapel=()=>NV.eu?NV.eu.papel:null;
 let LIMP_NV=null;
 function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nvPapel(),re=t=>{try{if(document.getElementById('site').classList.contains('ativa')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!(document.activeElement||{}).isContentEditable&&t())abrirAba(abaAtual,false)}catch(e){}};
+  NV.db.ref('portal/geral/visita').on('value',s=>{VS=s.val();vsBadge();re(()=>['visita','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='visita'))});
+  NV.db.ref('portal/geral/visitaResp').on('value',s=>{VS_RESP=s.val()||{};re(()=>abaAtual==='visita'||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='visita'))},()=>{});
   NV.db.ref('portal/geral/pesqLivre').on('value',s=>{PL=s.val();plBadge();re(()=>['pesqlivre','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))});
   NV.db.ref('portal/geral/pesqLivreResp').on('value',s=>{PL_RESP=s.val()||{};re(()=>abaAtual==='pesqlivre'||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))},()=>{});
   NV.db.ref('portal/geral/enquete').on('value',s=>{ENQ=s.val();enqBadge();re(()=>['enquete','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete'))});
@@ -863,13 +879,14 @@ const ABAS={
   fora:()=>telaFora(),
   zoom:()=>telaZoomPub(),
   assistencia:()=>telaAssistencia(),
-  anuncios:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=ag','Anúncios Gerais'),
+  anuncios:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()+frameDisc('index.html#aba=ag','Anúncios Gerais'),
   pesquisa:()=>telaPesquisaPub(),
   enquete:()=>telaEnquetePub(),
   pesqlivre:()=>telaPesqLivrePub(),
-  discurso:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=quadro','Discurso Público'),
-  vida:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=vm','Vida e Ministério'),
-  indicadores:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
+  visita:()=>telaVisitaPub(),
+  discurso:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()+frameDisc('index.html#aba=quadro','Discurso Público'),
+  vida:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()+frameDisc('index.html#aba=vm','Vida e Ministério'),
+  indicadores:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
   limpeza:()=>telaLimpezaPub(),
 };
 let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
@@ -899,7 +916,7 @@ let abaAtual='territorios';
 function abrirAba(aba,aberta){abaAtual=aba;
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
-  pesqBadge();enqBadge();plBadge();
+  pesqBadge();enqBadge();plBadge();vsBadge();
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
   if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
@@ -962,8 +979,8 @@ function telaAnciaos(){
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora')return frameDisc('discurso-fora.html','Discursos Fora — cada orador coloca o discurso quando é convidado (aparece no quadro do Discurso Público)');
   if(ancSub==='corpo'){const bt=(k,t)=>`<button class="btn ${corpoVista===k?'':'cinza'}" style="flex:1;min-width:200px" onclick="corpoVista='${k}';abrirAba('ancioes')">${t}</button>`;
-    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}${bt('pesqlivre','📋 Pesquisa livre (qualquer assunto)')}${bt('enquete','🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia')}</div>`+
-      (corpoVista==='pesqlivre'?telaPesqLivreCoord():corpoVista==='enquete'?telaEnqueteCoord():corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
+    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}${bt('pesqlivre','📋 Pesquisa livre (qualquer assunto)')}${bt('visita','🗓️ Programação da visita do superintendente de circuito')}${bt('enquete','🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia')}</div>`+
+      (corpoVista==='visita'?telaVisitaCoord():corpoVista==='pesqlivre'?telaPesqLivreCoord():corpoVista==='enquete'?telaEnqueteCoord():corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login'){if(!loginAberto)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Lista do login</h2>
@@ -1324,6 +1341,93 @@ function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-
    :'<p class="vazio">Ainda não há pesquisas guardadas. Quando o prazo de uma pesquisa passa, ou quando você começa uma nova, ela vem para cá com a lista dos voluntários.</p>'}</div>`}
 
 
+
+/* ===== Programação da visita do superintendente de circuito (A3)
+   portal/geral/visita (anciãos) · portal/geral/visitaResp (cada irmão põe e tira o próprio nome) */
+let VS=null,VS_RESP={},vsEd=null,vsVer=false;
+const VS_DIAS=[['ter','terça-feira'],['qua','quarta-feira'],['qui','quinta-feira'],['sex','sexta-feira'],['sab','sábado'],['dom','domingo']];
+const VS_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const X={x:1};
+const VS_GRADE={
+ ter:[X,X,{k:'ter_t',hora:'13:00',tit:'Verificação do Arquivo dos registros',local:'(Na hospedagem de Itinomiya)'},{k:'ter_j',hora:'18:00',tit:'Reunião com um ancião local'},{k:'ter_n',hora:'19:30',tit:'Reunião de meio de semana',local:'Salão do Reino de MINATO',cor:'am'}],
+ qua:[X,X,{k:'qua_rev',lista:1,rev:1,tit:'Revisita / Estudo'},{k:'qua_jan',lista:1,hora:'17:30',tit:'(Janta)'},{k:'qua_n',hora:'19:00',tit:'Arranjo de Campo',local:'Casa da Família ',cor:'vd'}],
+ qui:[X,X,{k:'qui_rev',lista:1,rev:1,tit:'Revisita / Estudo'},{k:'qui_jan',lista:1,hora:'17:30',tit:'(Janta)'},{k:'qui_n',hora:'19:00',tit:'Arranjo de Campo',local:'Casa da Família ',cor:'vd'}],
+ sex:[{k:'sex_m',hora:'10:00',tit:'Casa em casa / Público',local:'Salão do Reino'},{k:'sex_alm',lista:1,hora:'12:00',tit:'(Almoço)'},X,X,{k:'sex_n',hora:'19:30',tit:'Reunião dos AN e SM',local:'Salão do Reino de DOUTOKU',cor:'am'}],
+ sab:[X,X,{duplo:[{k:'sab_p',hora:'13:30',tit:'Reunião com Pioneiros',local:'Salão do Reino de MINATO',cor:'am'},{k:'sab_c',hora:'15:00',tit:'Arranjo de Campo',local:'',cor:'vd'}]},{k:'sab_jan',lista:1,hora:'17:00',tit:'(Janta)'},{k:'sab_n',hora:'19:30',tit:'Reunião do fim de semana',local:'Salão do Reino de MINATO',cor:'am'}],
+ dom:[{k:'dom_m',hora:'10:00',tit:'Reunião de Campo',local:'Casa da Família ',nota:'Cada grupo se reúne no seu local de encontro e fará seu próprio território. A consideração será transmitida pelo Zoom.',cor:'vd'},{k:'dom_alm',lista:1,hora:'12:00',tit:'(Almoço)'},{x:1,span:3}]};
+const VS_LISTAS=['qua_rev','qua_jan','qui_rev','qui_jan','sex_alm','sab_jan','dom_alm'];
+const vsCel=(c,b)=>Object.assign({hora:b.hora||'',tit:b.tit||'',local:b.local||'',nota:b.nota||''},(c&&c.cel&&c.cel[b.k])||{});
+const vsDiaData=(c,i)=>{if(!c||!c.inicio)return null;const d=new Date(c.inicio+'T12:00:00');d.setDate(d.getDate()+i);return d};
+const vsIso=d=>d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
+const vsCab=(c,i)=>{const d=vsDiaData(c,i);return (d?d.getDate()+'/'+VS_MES[d.getMonth()]+'/'+d.getFullYear():'__/___/____')+' ('+VS_DIAS[i][1]+')'};
+const vsAte=c=>(c&&c.ate)||vsIso(vsDiaData(c,5));
+const vsNoAr=()=>{if(!VS||!VS.publicado)return false;const a=vsAte(VS);return !a||new Date().toISOString().slice(0,10)<=a};
+const vsVista=()=>!!VS&&ls('vsVista_'+VS.id)==='1';
+const vsAlerta=()=>vsNoAr()&&!vsVista();
+const vsLista=k=>Object.entries(VS_RESP||{}).map(([rid,r])=>Object.assign({rid},r)).filter(r=>VS&&r.pid===VS.id&&r.slot===k).sort((a,b)=>a.quando-b.quando);
+function vsBadge(){const b=document.querySelector('#abas button[data-aba="visita"]');if(!b)return;b.style.display=vsNoAr()?'':'none';b.innerHTML='🗓️ Visita do SC'+(vsAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+  if(abaAtual==='visita'&&!vsNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
+function alertaVisita(){if(!vsAlerta())return '';return `<div class="pq-alerta">🗓️ <b>Programação da visita do superintendente de circuito:</b> coloque o seu nome para revisitas/estudos, almoço ou janta<button class="btn" onclick="ls('vsVista_'+VS.id,'1');vsBadge();abrirAba('visita')">Abrir</button></div>`}
+// campo digitável (coordenador)
+function vsIn(k,f,v,ph,area){const a=`class="vs-in vs-${f}" data-k="${k}" data-f="${f}" placeholder="${ph}" oninput="vsMuda('${k}','${f}',this.value)"`;return area?`<textarea ${a} rows="${f==='nota'?4:2}">${esc(v)}</textarea>`:`<input ${a} value="${esc(v)}">`}
+function vsMuda(k,f,v){if(!vsEd)return;vsEd.cel=Object.assign({},vsEd.cel);vsEd.cel[k]=Object.assign({},vsEd.cel[k],{[f]:v})}
+function vsBloco(c,b,modo){const v=vsCel(c,b),ed=modo==='ed';
+  if(b.lista){const l=vsLista(b.k),n=Math.max(5,l.length),uid=NV.user&&NV.user.uid;let lin='';
+    for(let i=0;i<n;i++){const r=l[i];lin+=`<div class="vs-l"><span class="vs-ln">${i+1}</span><span class="vs-nm">${r?(b.rev&&r.hora?'<b>'+esc(r.hora)+'</b> — ':'')+esc(r.nome):''}</span>${r&&modo!=='imp'&&(ed||r.uid===uid)?`${ed&&l.length>1?`<button class="vs-ok" title="Ficar só com este nome (apaga os outros)" onclick="vsEscolhe('${b.k}','${r.rid}')">✔</button>`:''}<button class="pq-x" title="Apagar este nome" onclick="vsTira('${r.rid}')">✕</button>`:''}</div>`}
+    if(modo==='imp')lin=l.length?l.map(r=>`<div>${b.rev&&r.hora?esc(r.hora)+' — ':''}${esc(r.nome)}</div>`).join(''):'';
+    const form=modo!=='imp'&&(ed||vsNoAr())&&l.length<12?`<div class="vs-form"><input id="vsN_${b.k}" maxlength="60" placeholder="Nome">${b.rev?`<input id="vsH_${b.k}" maxlength="20" placeholder="Horário" style="width:74px">`:''}<button class="btn mini" onclick="vsAssina('${b.k}')">${b.rev?'Colocar':'Oferecer'}</button></div>`:'';
+    return `<div class="vs-b">${ed?`${b.rev?'':vsIn(b.k,'hora',v.hora,'17:30')}${vsIn(b.k,'tit',v.tit,b.tit)}`:`<div class="vs-hora">${esc(v.hora)}${v.hora&&v.tit&&!b.rev?' - ':''}${b.rev?'':esc(v.tit)}</div>${b.rev?`<div class="vs-tp">${esc(v.tit)}</div>`:''}`}<div class="vs-lst">${lin}</div>${form}</div>`}
+  if(ed)return `<div class="vs-b">${vsIn(b.k,'hora',v.hora,'19:00')}${vsIn(b.k,'tit',v.tit,'Título')}${vsIn(b.k,'local',v.local,'Local',1)}${'nota' in b?vsIn(b.k,'nota',v.nota,'Observação',1):''}</div>`;
+  return `<div class="vs-b"><div class="vs-hora"><i>${esc(v.hora)}</i></div><div class="vs-tit">${esc(v.tit)}</div>${v.local?`<div class="vs-local">${b.cor==='am'?'Local:<br>':''}${esc(v.local).replace(/\n/g,'<br>')}</div>`:''}${v.nota?`<div class="vs-nota">${esc(v.nota).replace(/\n/g,'<br>')}</div>`:''}</div>`}
+function vsTabela(c,modo){const lin=[];
+  lin.push(`<tr class="vs-cab">${VS_DIAS.map((d,i)=>`<th>${vsCab(c,i)}</th>`).join('')}</tr><tr class="vs-cab2">${VS_DIAS.map(()=>'<td></td>').join('')}</tr>`);
+  const pul={};
+  for(let r=0;r<5;r++){let tds='';VS_DIAS.forEach(([k])=>{if(pul[k]>0){pul[k]--;return}const b=VS_GRADE[k][r];if(!b)return tds+='<td></td>';
+      if(b.x){if(b.span)pul[k]=b.span-1;return tds+=`<td class="vs-x ${r===1||r===3?'vs-x2':''}" ${b.span?`rowspan="${b.span}"`:''}></td>`}
+      if(b.duplo)return tds+=`<td class="vs-duplo">${b.duplo.map(bb=>`<div class="vs-c-${bb.cor||''}">${vsBloco(c,bb,modo)}</div>`).join('')}</td>`;
+      tds+=`<td class="vs-c-${b.cor||''}">${vsBloco(c,b,modo)}</td>`});lin.push(`<tr class="vs-r${r}">${tds}</tr>`)}
+  return `<table class="vs-tab vs-${modo}">${lin.join('')}</table><div class="vs-rod"><div class="vs-hosp">Hospedagem: ${modo==='ed'?`<input class="vs-in" style="width:260px" value="${esc(c.hosp||'')}" oninput="vsEd.hosp=this.value" placeholder="Nesta vez não há necessidade">`:esc(c.hosp||'')}</div><div class="vs-cong">${esc(vsIso(new Date()).replace(/-/g,'/'))}<br>Congregação de Nagoya</div></div>`}
+function telaVisitaPub(){if(!vsNoAr())return '<p class="vazio">Nenhuma programação no momento.</p>';if(!vsVista()){ls('vsVista_'+VS.id,'1');setTimeout(vsBadge,0)}
+  return `<div class="cartao"><h3>🗓️ Programação da visita do superintendente de circuito</h3><p class="vazio" style="font-size:14px">Coloque o seu nome nas linhas para <b>revisita/estudo</b> (com o horário), <b>almoço</b> ou <b>janta</b>. Os nomes aparecem na ordem em que foram enviados. O coordenador vai confirmar quem fica. 👉 Deslize para o lado para ver todos os dias.</p></div>
+   <div class="vs-rolo">${vsTabela(VS,'pub')}</div>`}
+async function vsAssina(k){const n=document.getElementById('vsN_'+k),h=document.getElementById('vsH_'+k);const nome=(n.value||'').trim().replace(/\s+/g,' ').slice(0,60),hora=h?(h.value||'').trim().slice(0,20):'';
+  if(!VS)return;if(!nvSessao()||!NV.user)return alert('Entre no site pela nuvem para colocar o nome.');if(!nome){n.focus();return alert('Digite o nome.')}
+  if(vsLista(k).some(r=>semAcento(r.nome)===semAcento(nome)&&(r.hora||'')===hora))return alert('Esse nome já está nesta lista.');
+  const o={nome,uid:NV.user.uid,quando:Date.now(),pid:VS.id,slot:k};if(hora)o.hora=hora;
+  try{await NV.db.ref('portal/geral/visitaResp').push(o)}catch(e){alert('Não foi possível colocar o nome ('+(e.code||e.message||e)+').')}}
+async function vsTira(rid){if(!confirm('Apagar este nome?'))return;try{await NV.db.ref('portal/geral/visitaResp/'+rid).remove()}catch(e){alert('Não foi possível apagar ('+(e.code||e.message||e)+').')}}
+async function vsEscolhe(k,rid){const l=vsLista(k),r=l.find(x=>x.rid===rid);if(!r||!confirm('Ficar só com "'+r.nome+'"? Os outros nomes desta lista serão apagados.'))return;
+  for(const x of l)if(x.rid!==rid)try{await NV.db.ref('portal/geral/visitaResp/'+x.rid).remove()}catch(e){}}
+async function vsSalva(publicar){const c=vsEd;const ini=(document.getElementById('vsIni')||{}).value||c.inicio||'',ate=(document.getElementById('vsAte')||{}).value||'';
+  if(publicar&&!ini)return msg('msgVS','Coloque a data da terça-feira (início da visita).');
+  const o={id:(VS&&VS.id)||Date.now(),inicio:ini,ate,hosp:c.hosp||'',cel:c.cel||{},publicado:publicar===undefined?!!(VS&&VS.publicado):publicar};
+  try{await NV.db.ref('portal/geral/visita').set(o);vsEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');msg('msgVS',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 🗓️ Visita do SC e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
+  catch(e){msg('msgVS','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
+function vsApaga(){pedeMestre('Apagar a programação da visita',async()=>{const id=VS&&VS.id;for(const [rid,r] of Object.entries(VS_RESP||{}))if(r.pid===id)try{await NV.db.ref('portal/geral/visitaResp/'+rid).remove()}catch(e){}
+  try{await NV.db.ref('portal/geral/visita').remove()}catch(e){}vsEd=null;abrirAba('ancioes')},'A programação e todos os nomes serão apagados (para começar a próxima visita). Insira a chave mestre.')}
+function vsImprime(){const c=Object.assign({},vsEd||VS||{});c.inicio=(document.getElementById('vsIni')||{}).value||c.inicio;const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Programação da visita do superintendente de circuito</title><style>${VS_CSS_IMP}</style></head><body>${vsTabela(c,'imp')}<script>onload=()=>print()<\/script></body></html>`);w.document.close()}
+const VS_CSS_IMP=`@page{size:A3 landscape;margin:10mm}body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#000}
+ .vs-tab{width:100%;border-collapse:collapse;table-layout:fixed}.vs-tab th,.vs-tab td{border:1.5px solid #000;vertical-align:top;text-align:center;padding:0;font-size:15px}
+ .vs-cab th{font-style:italic;font-size:14px;height:7mm}.vs-cab2 td{height:7mm}.vs-r0 td{height:62mm}.vs-r1 td{height:30mm}.vs-r2 td{height:54mm}.vs-r3 td{height:30mm}.vs-r4 td{height:62mm}
+ .vs-x{background:linear-gradient(to top right,transparent calc(50% - 1px),#000 50%,transparent calc(50% + 1px))}.vs-x2{background:linear-gradient(to top right,transparent calc(50% - .8px),#000 50%,transparent calc(50% + .8px))}
+ .vs-c-am{background:#fcf1d3}.vs-c-vd{background:#e4efdc}.vs-duplo>div{border-bottom:1.5px solid #000;min-height:27mm}.vs-duplo>div:last-child{border:0}
+ .vs-b{padding:6px 6px}.vs-hora{font-size:16px}.vs-tit{font-style:italic;font-size:16px}.vs-local{font-weight:700;font-size:17px;margin-top:12px}.vs-nota{font-size:13px;margin-top:22px}.vs-tp{font-size:12px}.vs-lst{margin-top:10px;font-size:16px;line-height:1.35}
+ .vs-rod{display:flex;justify-content:space-between;margin-top:3mm;font-size:12px}.vs-hosp{border:1px solid #000;padding:2px 30px}.vs-cong{text-align:right;font-style:italic}`;
+function telaVisitaCoord(){if(!vsEd)vsEd=VS?JSON.parse(JSON.stringify(VS)):{inicio:'',ate:'',hosp:'Nesta vez não há necessidade',cel:{}};const c=vsEd;
+  const tot=VS_LISTAS.reduce((a,k)=>a+vsLista(k).length,0);
+  return `<div class="cartao"><h3>🗓️ Programação da visita do superintendente de circuito</h3>
+   <p class="vazio" style="margin:4px 0 10px">${vsNoAr()?'🟢 No quadro de anúncios até '+pesqData(vsAte(VS)):VS&&VS.publicado?'⏱️ A data já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ✍️ ${tot} nome${tot===1?'':'s'} nas listas</p>
+   <div style="display:flex;gap:12px;flex-wrap:wrap"><label>Terça-feira (início da visita) <input id="vsIni" type="date" value="${esc(c.inicio||'')}" style="width:auto" onchange="vsEd.inicio=this.value;abrirAba('ancioes')"></label>
+    <label>Aparece no quadro até <input id="vsAte" type="date" value="${esc(c.ate||'')}" style="width:auto" onchange="vsEd.ate=this.value"></label><span class="vazio" style="font-size:13px;align-self:end">(vazio = até o domingo)</span></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" onclick="vsSalva()">💾 Salvar</button>
+    ${VS&&VS.publicado?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="vsSalva(false)">🚫 Tirar do quadro de anúncios</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="vsSalva(true)">📢 Publicar no quadro de anúncios</button>`}
+    <button class="btn cinza" onclick="vsImprime()">🖨️ Imprimir (A3)</button>
+    <button class="btn cinza" onclick="vsVer=!vsVer;abrirAba('ancioes')">${vsVer?'✏️ Voltar a preencher':'👁️ Ver no formato original'}</button>
+    ${VS?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="vsApaga()">🗑️ Apagar (começar outra visita)</button>`:''}</div><div id="msgVS" style="margin-top:8px"></div>
+   <p class="vazio" style="font-size:13px;margin-top:10px">${vsVer?'Assim fica a folha A3 (com os nomes que os irmãos colocaram).':'Os campos amarelos são digitáveis. Nas listas: <b>✕</b> apaga um nome, <b>✔</b> fica só com aquele nome e apaga os outros. Depois de mudar, clique em 💾 Salvar.'} 👉 Deslize para o lado para ver todos os dias.</p></div>
+   <div class="vs-rolo">${vsVer?`<div class="vs-original">${vsTabela(c,'imp')}</div>`:vsTabela(c,'ed')}</div>`}
 /* ===== Pesquisa livre (qualquer assunto: ex. voluntários para a manutenção do Salão do Reino)
    portal/geral/pesqLivre (anciãos) · portal/geral/pesqLivreResp (cada irmão põe e tira o próprio nome) · portal/anc/pesqLivreHist */
 let PL=null,PL_RESP={},PL_HIST={},plEd=null,plGuardada=null;
