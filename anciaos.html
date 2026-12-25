@@ -396,7 +396,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225h';
+const VERSAO='20261225j';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1766,7 +1766,9 @@ function telaS147(){if(!nvSessao())return '';const [mi,ma]=s147Faixa(),h=new Dat
        ${docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0 0 12px">
          <span style="font-size:18px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
          <div style="flex:1;min-width:0"><a href="${urlDe(d,'s147-'+d.id)}" style="color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
+           ${d.ct?`<div style="font-size:12px;color:var(--verde);margin-top:3px">✔ Cópia nas Contas: ${d.ct.split('-').map(Number).reduce((a,v,i)=>i?MESES_CT[v]+' de '+a:v,'')}</div>`:''}
            ${c==='s147'?`<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;font-size:13px">${S147_MARCAS.map(([k,t])=>`<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px" ${d[k]?'checked':''} onchange="s147Marca(${d.id},'${k}',this.checked)"> ${t}</label>`).join('')}</div>`:''}</div>
+         ${c==='agr'||c==='onl'?`<button class="btn mini" style="background:#15803d;color:#fff" onclick="s147ParaContas(${d.id})" title="Enviar uma cópia para as Contas da Congregação">💰 Enviar cópia para as Contas</button>`:''}
          <select onchange="s147Move(${d.id},this.value)" style="width:auto;max-width:150px;font-size:13px" title="Mover para outra pasta"><option value="">Mover para…</option>${CARTAS_CAT.filter(x=>x[0]!==c).map(([k,i,nm])=>`<option value="${k}">${i} ${nm}</option>`).join('')}</select>
          <button class="btn cinza mini" onclick="s147Apaga(${d.id})">Apagar</button></div>`).join('')}</div>`}).join('')}</div>`}
 async function s147Move(id,c){if(!c)return;const d=S147_DOCS.find(x=>x.id===id);if(!d)return;d.cat=c;if(c!=='s147'){d.cel=null;d.esp=null}
@@ -1779,6 +1781,27 @@ async function s147Adiciona(lista){const fs=[...(lista||[])].filter(f=>/pdf$|^im
     await nvSobeArq('s147',d.id,f);await NV.db.ref('portal/anc/s147/docs/'+d.id).set(d)}}
   catch(e){return msg('msgS147','Não foi possível guardar: '+(e.message||e))}
   abrirAba('ancioes');msg('msgS147','✔ '+fs.length+' carta'+(fs.length>1?'s':'')+' guardada'+(fs.length>1?'s':'')+' em '+MESES_CT[s147Mes]+' de '+s147Ano+' — '+catInfo(s147Cat||'s147')[2]+'.',1)}
+// Cartas de agradecimento / donativos online: manda uma cópia para a pasta do mês nas Contas da Congregação
+function s147ParaContas(id){const d=S147_DOCS.find(x=>x.id===id);if(!d)return;const [mi,ma]=contasFaixa();
+  const m=document.createElement('div');m.id='modalCt';m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:90;padding:20px';
+  const anos=[];for(let a=ma;a>=mi;a--)anos.push(a);const anoD=Math.min(ma,Math.max(mi,d.ano));
+  m.innerHTML=`<div class="caixa"><h2>💰 Enviar uma cópia para as Contas</h2>
+   <p style="font-size:14px;word-break:break-all">📄 <b>${esc(d.nome)}</b></p>
+   <p style="font-size:14px;margin-top:8px">Escolha o mês da pasta nas <b>Contas da Congregação</b>:</p>
+   <div style="display:flex;gap:8px;margin:8px 0"><select id="ctMes" style="flex:2">${MESES_CT.map((n,i)=>`<option value="${i}" ${i===d.mes?'selected':''}>${n}</option>`).join('')}</select>
+    <select id="ctAno" style="flex:1">${anos.map(a=>`<option ${a===anoD?'selected':''}>${a}</option>`).join('')}</select></div>
+   <div id="msgCt" style="font-size:14px"></div>
+   <div style="display:flex;gap:10px;margin-top:12px"><button class="btn cinza" style="flex:1" onclick="document.getElementById('modalCt').remove()">Cancelar</button>
+   <button class="btn" style="flex:1;background:#15803d;color:#fff" id="okCt">Enviar</button></div></div>`;
+  document.body.appendChild(m);
+  document.getElementById('okCt').onclick=async()=>{const mes=+document.getElementById('ctMes').value,ano=+document.getElementById('ctAno').value,st=t=>{document.getElementById('msgCt').textContent=t};
+    if(!confirm('Colocar uma cópia em Contas da Congregação → '+MESES_CT[mes]+' de '+ano+'?'))return;
+    const b=document.getElementById('okCt');b.disabled=true;st('⏳ Copiando…');
+    try{const bl=await nvBaixaArq('s147',d.id,d.tipo),nid=Date.now(),meta={id:nid,ano,mes,nome:d.nome,tipo:d.tipo||bl.type||'application/pdf',nv:true,audV:AUD_VER,deCarta:d.id};
+      await nvSobeArq('contas',nid,bl);await NV.db.ref('portal/contas/docs/'+nid).set(meta);
+      d.ct=ano+'-'+mes;await NV.db.ref('portal/anc/s147/docs/'+d.id+'/ct').set(d.ct);
+      m.remove();abrirAba('ancioes');msg('msgS147','✔ Cópia de '+d.nome+' colocada em Contas da Congregação → '+MESES_CT[mes]+' de '+ano+'.',1)}
+    catch(e){b.disabled=false;st('Não foi possível copiar: '+(e.message||e))}}}
 // Marcas: a carta contém a data da Celebração ou do Discurso Especial (aparecem na pasta do mês)
 const S147_MARCAS=[['cel','🕯️ Contém a data da Celebração'],['esp','🎤 Contém a data do Discurso Especial']];
 function s147Etiquetas(ds){const et=(t,c)=>`<div style="margin-top:6px;font-size:12px;font-weight:700;color:#fff;background:${c};border-radius:999px;padding:3px 8px;display:inline-block">${t}</div>`;
@@ -1790,8 +1813,8 @@ function s147Apaga(id){const d=S147_DOCS.find(x=>x.id===id);if(!d)return;
 /* ===== Contas da Congregação: pastas por ano e mês (5 anos, a partir de 2023) ===== */
 const MESES_CT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const CONTAS_INICIO=2022,CONTAS_ANOS=6; // ano atual + 5 anteriores (em 2028 sai o 2022)
-function contasFaixa(){const atual=new Date().getFullYear();const max=Math.max(atual,CONTAS_INICIO);return [Math.max(CONTAS_INICIO,max-CONTAS_ANOS+1),max]}
-let contasAno=contasFaixa()[1],contasMes=null,CONTAS_DOCS=null;const CONTAS_SEL=new Set();
+function contasFaixa(){const h=new Date(),atual=h.getFullYear(),base=Math.max(atual,CONTAS_INICIO);return [Math.max(CONTAS_INICIO,base-CONTAS_ANOS+1),base+(h.getMonth()===11?1:0)]} // em dezembro já aparece o ano seguinte
+let contasAno=Math.min(new Date().getFullYear(),contasFaixa()[1]),contasMes=null,CONTAS_DOCS=null;const CONTAS_SEL=new Set();
 function abreDBContas(){return new Promise((ok,erro)=>{const r=indexedDB.open('contasCongregacao',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>erro(r.error)})}
 async function contasCarrega(){if(nvSessao()&&(nvPapel()==='anciao'||nvPapel()==='servo'))return;try{const db=await abreDBContas();CONTAS_DOCS=await new Promise(ok=>{const q=db.transaction('docs').objectStore('docs').getAll();q.onsuccess=()=>ok(q.result)})}catch(e){CONTAS_DOCS=[]}
