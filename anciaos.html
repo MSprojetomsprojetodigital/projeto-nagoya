@@ -396,7 +396,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225j';
+const VERSAO='20261225k';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -895,7 +895,7 @@ let ancLiberado=false, ancSub='corpo', papel=null; // papel: 'anciao' ou 'servo'
 let PIN_SERVOS=null; // senha de 6 números dos servos ministeriais
 const NOME_PAPEL={anciao:'Ancião',servo:'Servo ministerial'};
 const SUBS_SERVO=['terrserv','indprog','limpprog','assist','fora','contas']; // Discursos Fora: servos e anciãos (cada um coloca o seu)
-function subsDoPapel(){return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
+function subsDoPapel(){if(ancSub==='quadro')ancSub='corpo';return papel==='servo'?SUBS_SERVO:Object.keys(SUBS)}
 /* Botão no alto de cada página: volta para a programação (Serviço de Campo / Território) */
 const BTN_VOLTA=`<div style="margin:0 0 12px"><button class="btn voltar" style="padding:9px 16px" onclick="voltaInicio()">← Voltar para o início</button></div>`;
 const BTN_PREP=`<div style="margin:0 0 12px"><button class="btn voltar" style="padding:9px 16px" onclick="voltaPrep()">← Voltar para a preparação</button></div>`;
@@ -945,7 +945,6 @@ const SUBS={
   contas:['💰 Contas da Congregação',[],''],
   servico:['Sup. de Serviço (Territórios)',['Territórios da congregação','Programação de serviço de campo','Troca de territórios'],'Site dos territórios (Anciãos e Servos Ministeriais) — como funciona hoje.'],
   escola:['Sup. da Escola Vida e Ministério',['Apostilas (caixa de entrada do jw.org)','S-140','Preparação das designações','S-89 e envio por WhatsApp'],'Vida e Ministério — como funciona hoje.'],
-  quadro:['📋 Quadro de anúncios',[],''],
   coordenador:['Coordenador de Discurso Público',['Lista de temas','Históricos','Preparação da programação'],'Discurso Público — como funciona hoje.'],
   login:['👥 Lista do login',[],''],
   zoom:['🎥 Reunião pelo Zoom',[],''],
