@@ -403,7 +403,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225o';
+const VERSAO='20261225p';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1235,7 +1235,7 @@ function folhaPesquisa(coord){if(!PESQ&&!coord)return '';const c=coord?(pesqEd||
     linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&varios?`<span class="pq-dias">${(c.dias||[]).map((d,j)=>r.dias&&r.dias[j]?`<b>${pesqCurto(d)}</b>`:'').filter(Boolean).join(' · ')}</span>`:''}${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="pesqTira('${r.rid}')">✕</button>`:''}</div>`)}
   return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(pesqTitulo(c))}</div>
    <div class="pq-dias-info">${pesqBlocos(c.dias).map(bl=>`<div>📅 <b>${esc(bl.nome)}</b>${bl.data?', '+pesqData(bl.data):''}<div class="pq-local">🕘 ${bl.hs.map(h=>((h.de||h.ate)?(h.de||'…')+'–'+(h.ate||'…'):'a confirmar')+(h.local?' 📍 '+esc(h.local):'')).join(' &nbsp;·&nbsp; ')}</div></div>`).join('')}</div>
-   ${!coord&&pesqNoAr()?`<div class="pq-form"><input id="pqNome" maxlength="60" placeholder="Digite o seu nome" value="${jaTenho?'':esc(eu)}">
+   ${!coord&&pesqNoAr()?`<div class="pq-form"><input id="pqNome" maxlength="60" placeholder="Coloque o seu nome e clique no botão abaixo para adicionar na lista" value="">
      ${(c.dias||[]).length?`<div class="pq-cks"><div style="font-weight:700;width:100%">Escolha o dia e o horário em que pode ajudar:</div>${(()=>{let j=0;return pesqBlocos(c.dias).map(bl=>`<div class="pq-opc-dia">📅 ${esc(bl.nome)}${bl.data?', '+pesqData(bl.data):''}</div>`+'<div class="pq-opc-linha">'+bl.hs.map(h=>{const i=j++;return `<label class="pq-opc"><input type="checkbox" id="pqDia${i}" ${varios?'':'checked'}><span>${(h.de||h.ate)?'<b>'+(h.de||'…')+'–'+(h.ate||'…')+'</b>':'<b>a confirmar</b>'}${h.local?`<span class="pq-opc-local">📍 ${esc(h.local)}</span>`:''}</span></label>`}).join('')+'</div>').join('')})()}</div>`:''}
      <button class="btn" onclick="pesqAssina()">✍️ Colocar o nome na lista</button><div id="msgPesq"></div></div>`:''}
    <div class="pq-linhas">${linhas.join('')}</div>
@@ -1500,7 +1500,7 @@ function folhaPL(coord){const c=coord?(plEd||PL||{}):PL;if(!c)return '';const li
   const linhas=[];for(let i=0;i<n;i++){const r=lista[i];linhas.push(`<div class="pq-l"><span class="pq-n">${i+1}</span><span class="pq-nome">${r?esc(r.nome):''}</span>${r&&(coord||r.uid===uid)?`<button class="pq-x" title="Tirar este nome" onclick="plTira('${r.rid}')">✕</button>`:''}</div>`)}
   return `<div class="pq-folha"><div class="pq-cab">PESQUISA</div><div class="pq-tit">${esc(plTitulo(c))}</div>
    ${c.notasHtml?`<div class="pq-notas" style="margin:6px 0 10px">${limpaHtml(c.notasHtml)}</div>`:''}
-   ${!coord&&plNoAr()?`<div class="pq-form"><input id="plNome" maxlength="60" placeholder="Digite o seu nome" value="${jaTenho?'':esc(eu)}"><button class="btn" onclick="plAssina()">✍️ Colocar o nome na lista</button><div id="msgPL"></div></div>`:''}
+   ${!coord&&plNoAr()?`<div class="pq-form"><input id="plNome" maxlength="60" placeholder="Coloque o seu nome e clique no botão abaixo para adicionar na lista" value=""><button class="btn" onclick="plAssina()">✍️ Colocar o nome na lista</button><div id="msgPL"></div></div>`:''}
    <div class="pq-linhas">${linhas.join('')}</div></div>`}
 function telaPesqLivrePub(){if(!plNoAr())return '<p class="vazio">Nenhuma pesquisa no momento.</p>';if(!plVista()){ls('plVista_'+PL.id,'1');setTimeout(plBadge,0)}
   const a=plAte(PL);return folhaPL(false)+(a?`<p class="vazio" style="font-size:13px;margin-top:8px">Aparece no quadro até ${pesqData(a)}.</p>`:'')}
