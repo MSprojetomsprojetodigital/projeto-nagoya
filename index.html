@@ -396,7 +396,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225g';
+const VERSAO='20261225h';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1426,6 +1426,10 @@ async function vsConclui(sim){if(!VS)return;if(sim&&!confirm('Concluir a program
   try{await NV.db.ref('portal/geral/visita/concluido').set(!!sim)}catch(e){return msg('msgVS','⚠️ Não foi possível ('+(e.code||e.message||e)+').')}
   try{await vsSincAG(Object.assign({},VS,{concluido:!!sim}),!sim);msg('msgVS',sim?'✅ Concluída e colocada nos Anúncios Gerais (Visita do Superintendente). Agora pode imprimir.':'↩️ Reaberta: os irmãos podem colocar nomes de novo (tirada dos Anúncios Gerais).',1)}
   catch(e){msg('msgVS','⚠️ Concluída, mas não foi possível colocar nos Anúncios Gerais ('+(e.code||e.message||e)+').')}}
+// Tira na hora do quadro de anúncios e dos Anúncios Gerais (não precisa de data). A programação e os nomes continuam guardados.
+async function vsTiraQuadro(){if(!VS)return;if(!confirm('Tirar a programação do quadro de anúncios agora?'))return;
+  try{await NV.db.ref('portal/geral/visita/publicado').set(false)}catch(e){return msg('msgVS','⚠️ Não foi possível ('+(e.code||e.message||e)+').')}
+  try{await vsSincAG(VS,true)}catch(e){}if(vsEd)vsEd.publicado=false;abrirAba('ancioes');msg('msgVS','✔ Tirada do quadro de anúncios e dos Anúncios Gerais. A programação e os nomes continuam guardados aqui.',1)}
 function vsApaga(){pedeMestre('Apagar a programação da visita',async()=>{const id=VS&&VS.id;for(const [rid,r] of Object.entries(VS_RESP||{}))if(r.pid===id)try{await NV.db.ref('portal/geral/visitaResp/'+rid).remove()}catch(e){}
   try{if(VS)await vsSincAG(VS,true)}catch(e){}try{await NV.db.ref('portal/geral/visita').remove()}catch(e){}vsEd=null;abrirAba('ancioes')},'A programação e todos os nomes serão apagados (para começar a próxima visita). Insira a chave mestre.')}
 function vsImprime(){const c=Object.assign({},vsEd||VS||{});c.inicio=(document.getElementById('vsIni')||{}).value||c.inicio;const w=window.open('','_blank');if(!w)return alert('Permita abrir janelas para imprimir.');
@@ -1448,7 +1452,8 @@ function telaVisitaCoord(){if(!vsEd)vsEd=VS?JSON.parse(JSON.stringify(VS)):{inic
    <label style="display:block;margin-top:8px">🔗 Link do Zoom (aparece no domingo, na Reunião de Campo) <input class="vs-zoomin" value="${esc(c.zoom||'')}" placeholder="https://zoom.us/j/..." oninput="vsEd.zoom=this.value;document.querySelectorAll('.vs-zoomin').forEach(e=>{if(e!==this)e.value=this.value})"></label>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn" onclick="vsSalva()">💾 Salvar</button>
-    ${VS&&VS.publicado?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="vsSalva(false)">🚫 Tirar do quadro de anúncios</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="vsSalva(true)">📢 Publicar no quadro de anúncios</button>`}
+    <button class="btn" style="background:#16a34a;color:#fff" onclick="vsSalva(true)">📢 Publicar no quadro de anúncios</button>
+    ${VS&&(VS.publicado||VS.concluido)?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="vsTiraQuadro()">🚫 Tirar do quadro de anúncios</button>`:''}
     <button class="btn cinza" onclick="vsImprime()">🖨️ Imprimir (A3)</button>
     <button class="btn cinza" onclick="vsVer=!vsVer;abrirAba('ancioes')">${vsVer?'✏️ Editar horários e locais':'👁️ Ver no formato original (escolher os nomes)'}</button>
     ${VS?(VS.concluido?`<button class="btn cinza" onclick="vsConclui(false)">↩️ Reabrir para os irmãos</button>`:`<button class="btn" style="background:#1d4ed8;color:#fff" onclick="vsConclui(true)">✅ Concluir</button>`):''}
