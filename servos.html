@@ -197,6 +197,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .modo-quadro-anc #abas button.quadro-anc{display:inline-block!important}
 .modo-quadro-anc #abas button[data-aba="anuncios"],.modo-quadro-anc #abas button[data-aba="pesquisa"],.modo-quadro-anc #abas button[data-aba="pesqlivre"],.modo-quadro-anc #abas button[data-aba="enquete"],.modo-quadro-anc #abas button[data-aba="visita"],
 .modo-quadro-anc #abas button[data-aba="discurso"],.modo-quadro-anc #abas button[data-aba="vida"],.modo-quadro-anc #abas button[data-aba="limpeza"],.modo-quadro-anc #abas button[data-aba="indicadores"],.modo-quadro-anc #abas button[data-aba="zoom"]{display:none!important}
+#avisosTopo:not(:empty){padding:18px 18px 0}#avisosTopo .pq-alerta{margin-bottom:0}
 .quadro-sub{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.quadro-sub button{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .quadro-sub button.ativa{background:#f0c94a;color:#1a1a1a;border-color:#f0c94a;font-weight:700}
 .badge{display:inline-block;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}
@@ -402,7 +403,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225l';
+const VERSAO='20261225n';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -926,13 +927,21 @@ const QUADRO_ABAS=[['anuncios','Anúncios Gerais'],['pesquisa','📝 Pesquisa',(
   ['discurso','Discurso Público'],['vida','Vida e Ministério'],['limpeza','Limpeza do Salão'],['indicadores','Indicadores / Som e Palco'],['zoom','Reunião pelo Zoom']];
 const quadroAnc=()=>MODO==='anciao';
 let quadroUlt='anuncios';
+// Na primeira página (Serviço de Campo / Território) o aviso amarelo aparece em cima, sem recarregar o mapa
+function avisosTopo(){const p=document.getElementById('painel');if(!p)return;let a=document.getElementById('avisosTopo');
+  if(!a){a=document.createElement('div');a.id='avisosTopo';p.parentNode.insertBefore(a,p)}
+  let h='';try{if(abaAtual==='territorios'&&document.getElementById('site').classList.contains('ativa'))h=alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()}catch(e){}
+  if(a.innerHTML!==h)a.innerHTML=h}
+// Aviso amarelo no botão "📋 Quadro de anúncios" (anciãos) quando há pesquisa, enquete ou visita do SC ainda não vista
+function avisosQuadro(){const l=[];try{if(pesqAlerta())l.push('p')}catch(e){}try{if(plAlerta())l.push('l')}catch(e){}try{if(enqAlerta())l.push('e')}catch(e){}try{if(vsAlerta())l.push('v')}catch(e){}return l.length}
+function quadroBadge(){avisosTopo();const b=document.querySelector('#abas button.quadro-anc');if(!b)return;const n=avisosQuadro();b.innerHTML='📋 Quadro de anúncios'+(n?` <span class="badge" style="background:#f59e0b;color:#1a1a1a">${n}</span>`:'')}
 function barraQuadro(aba){return `<div class="quadro-sub">${QUADRO_ABAS.filter(q=>!q[2]||q[2]()).map(([k,t])=>`<button class="${k===aba?'ativa':''}" onclick="abrirAba('${k}');window.scrollTo({top:0,behavior:'smooth'})">${esc(t)}</button>`).join('')}</div>`}
 function abrirAba(aba,aberta){if(aba==='quadro')aba=quadroUlt;abaAtual=aba;
   const noQuadro=quadroAnc()&&QUADRO_ABAS.some(q=>q[0]===aba);if(noQuadro)quadroUlt=aba;
   document.body.classList.toggle('modo-quadro-anc',quadroAnc());
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',noQuadro?b.dataset.aba==='quadro':b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
-  pesqBadge();enqBadge();plBadge();vsBadge();
+  pesqBadge();enqBadge();plBadge();vsBadge();quadroBadge();
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
   if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
@@ -1216,7 +1225,7 @@ const pesqData=d=>{if(!d)return '';const [a,m,di]=d.split('-');return di+'/'+m+'
 const pesqOpc=d=>`<b>${esc(d.nome)}</b>${d.data?', '+pesqData(d.data):''}${(d.de||d.ate)?' — das '+(d.de||'…')+' às '+(d.ate||'…'):''}${d.local?`<span class="pq-opc-local">📍 ${esc(d.local)}</span>`:''}`;
 const pesqCurto=d=>esc(d.nome.slice(0,3))+(d.de?' '+d.de:'');
 const pesqHora=d=>(d.de||d.ate)?' — das '+(d.de||'…')+' às '+(d.ate||'…'):'';
-function pesqBadge(){const b=document.querySelector('#abas button[data-aba="pesquisa"]');if(!b)return;b.style.display=pesqNoAr()?'':'none';b.innerHTML='📝 Pesquisa'+(pesqAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+function pesqBadge(){setTimeout(quadroBadge,0);const b=document.querySelector('#abas button[data-aba="pesquisa"]');if(!b)return;b.style.display=pesqNoAr()?'':'none';b.innerHTML='📝 Pesquisa'+(pesqAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
   if(abaAtual==='pesquisa'&&!pesqNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
 function pesqAbre(){if(!PESQ)return;ls('pesqVista_'+PESQ.id,'1');pesqBadge();abrirAba('pesquisa')}
 // Folha com linhas de caderno (a mesma para o publicador e para o coordenador)
@@ -1383,7 +1392,7 @@ const vsNoAr=()=>{if(!VS||!VS.publicado)return false;const h=vsIso(new Date()),a
 const vsVista=()=>!!VS&&ls('vsVista_'+VS.id)==='1';
 const vsAlerta=()=>vsNoAr()&&!vsVista();
 const vsLista=k=>Object.entries(VS_RESP||{}).map(([rid,r])=>Object.assign({rid},r)).filter(r=>VS&&r.pid===VS.id&&r.slot===k).sort((a,b)=>a.quando-b.quando);
-function vsBadge(){const b=document.querySelector('#abas button[data-aba="visita"]');if(!b)return;b.style.display=vsNoAr()?'':'none';b.innerHTML='🗓️ Visita do SC'+(vsAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+function vsBadge(){setTimeout(quadroBadge,0);const b=document.querySelector('#abas button[data-aba="visita"]');if(!b)return;b.style.display=vsNoAr()?'':'none';b.innerHTML='🗓️ Visita do SC'+(vsAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
   if(abaAtual==='visita'&&!vsNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
 function alertaVisita(){if(!vsAlerta())return '';return `<div class="pq-alerta">🗓️ <b>Programação da visita do superintendente de circuito:</b> coloque o seu nome para revisitas/estudos, almoço ou janta<button class="btn" onclick="ls('vsVista_'+VS.id,'1');vsBadge();abrirAba('visita')">Abrir</button></div>`}
 // campo digitável (coordenador)
@@ -1483,7 +1492,7 @@ const plVista=()=>!!PL&&ls('plVista_'+PL.id)==='1';
 const plAlerta=()=>plNoAr()&&!plVista();
 const plLista=()=>Object.entries(PL_RESP||{}).map(([rid,r])=>Object.assign({rid},r)).filter(r=>PL&&r.pid===PL.id).sort((a,b)=>a.quando-b.quando);
 const plTitulo=c=>(c&&c.titulo)||'Pesquisa';
-function plBadge(){const b=document.querySelector('#abas button[data-aba="pesqlivre"]');if(!b)return;b.style.display=plNoAr()?'':'none';b.innerHTML='📋 '+esc(PL&&PL.aba||'Pesquisa')+(plAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+function plBadge(){setTimeout(quadroBadge,0);const b=document.querySelector('#abas button[data-aba="pesqlivre"]');if(!b)return;b.style.display=plNoAr()?'':'none';b.innerHTML='📋 '+esc(PL&&PL.aba||'Pesquisa')+(plAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
   if(abaAtual==='pesqlivre'&&!plNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
 function plAbre(){if(!PL)return;ls('plVista_'+PL.id,'1');plBadge();abrirAba('pesqlivre')}
 function alertaPesqLivre(){if(!plAlerta())return '';return `<div class="pq-alerta">📋 <b>Pesquisa:</b> ${esc(plTitulo(PL))}<button class="btn" onclick="plAbre()">Abrir a pesquisa</button></div>`}
@@ -1599,7 +1608,7 @@ function enqIntro(c,ed){const dt=ed?`<input type="date" class="enq-prazo-in" val
  <p>Há prazo para responder a enquete como congregação. Por isso, envie os dados até o dia <b class="enq-prazo">${dt}</b>, por favor. Tenha em mente que, se passar o dia do prazo, pode não receber o bilhete. Obrigado pela compreensão e colaboração.</p>
  <p class="enq-jp">巡回区の取り決めに従って駐車券を受け取るために、ご自身の予定に合わせて下記の質問に答えて下されば幸いです。会衆として回答する期限が設けられています。それで、<b class="enq-prazo enq-jpdata">${enqDataJp(c.prazo)}</b>までに質問に回答してください。期日を過ぎた場合、駐車券を受け取れない場合があります。ご理解とご協力に感謝します。</p>`}
 const enqVisivel=(q,r)=>!q.se||q.se(r);
-function enqBadge(){const b=document.querySelector('#abas button[data-aba="enquete"]');if(!b)return;b.style.display=enqNoAr()?'':'none';b.innerHTML='🚗 Enquete'+(enqAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
+function enqBadge(){setTimeout(quadroBadge,0);const b=document.querySelector('#abas button[data-aba="enquete"]');if(!b)return;b.style.display=enqNoAr()?'':'none';b.innerHTML='🚗 Enquete'+(enqAlerta()?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');
   if(abaAtual==='enquete'&&!enqNoAr()&&document.getElementById('site').classList.contains('ativa'))abrirAba('territorios')}
 function alertaEnquete(){if(!enqAlerta())return '';return `<div class="pq-alerta">🚗 <b>Responda a enquete:</b> ${esc(enqTitulo(ENQ))} — até ${pesqData(ENQ.prazo)||'o prazo'}<button class="btn" onclick="ls('enqVista_'+ENQ.id,'1');abrirAba('enquete')">Abrir a enquete</button></div>`}
 // formulário (o mesmo para o publicador; o coordenador vê a prévia)
