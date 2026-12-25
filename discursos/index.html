@@ -547,6 +547,17 @@ dialog .acoes{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem}
 .ag-card h4{font:600 1.15rem/1.35 var(--serif);margin:0}
 .ag-card .ag-data{font-size:.8rem;color:var(--suave);margin:.15rem 0 0}
 .ag-texto{margin:.6rem 0 0;line-height:1.55}
+.ag-prog{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:.6rem 0 0;padding-bottom:6px}
+.ag-prog .vs-tab{border-collapse:collapse;table-layout:fixed;width:1100px;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+.ag-prog .vs-tab th,.ag-prog .vs-tab td{border:1.5px solid #000;vertical-align:top;text-align:center;padding:0;font-size:12.5px;width:16.6%}
+.ag-prog .vs-cab th{font-style:italic;padding:3px}.ag-prog .vs-cab2 td{height:12px}.ag-prog .vs-r0 td{height:140px}.ag-prog .vs-r1 td{height:80px}.ag-prog .vs-r2 td{height:120px}.ag-prog .vs-r3 td{height:80px}.ag-prog .vs-r4 td{height:140px}
+.ag-prog .vs-x{background:#fff linear-gradient(to top right,transparent calc(50% - 1px),#000 50%,transparent calc(50% + 1px))}
+.ag-prog .vs-c-am{background:#fcf1d3}.ag-prog .vs-c-vd{background:#e4efdc}.ag-prog .vs-duplo>div{border-bottom:1.5px solid #000}.ag-prog .vs-duplo>div:last-child{border:0}
+.ag-prog .vs-b{padding:5px}.ag-prog .vs-tit{font-style:italic}.ag-prog .vs-local{font-weight:700;margin-top:8px}.ag-prog .vs-nota{font-size:11px;margin-top:10px}.ag-prog .vs-tp{font-size:11px}.ag-prog .vs-lst{margin-top:6px}
+.ag-prog .vs-zoom-imp{font-size:11px;margin-top:8px;word-break:break-all}.ag-prog .vs-zoom-imp a{color:#1d4ed8}
+.ag-prog .vs-rod{display:flex;justify-content:space-between;width:1100px;margin-top:4px;font-size:11px}.ag-prog .vs-hosp{border:1px solid currentColor;padding:2px 20px}.ag-prog .vs-cong{text-align:right;font-style:italic}
+.ag-prog-dica{font-size:.85rem;opacity:.75;margin:.4rem 0 0}
+
 .ag-texto p,.ag-texto div{margin:0}
 .ag-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0}
 .ag-links .btn{display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;font-size:.92rem;padding:.45rem .85rem;max-width:100%;text-align:left}
@@ -4581,7 +4592,7 @@ function agNorm(a){
   const d = v => /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "";
   return {
     id: a.id, secao: AG_SECOES.some(s => s[0] === a.secao) ? a.secao : "outros",
-    titulo: String(a.titulo || ""), html: String(a.html || ""), link: String(a.link || ""),
+    titulo: String(a.titulo || ""), html: String(a.html || ""), prog: String(a.prog || ""), link: String(a.link || ""),
     de: d(a.de), ate: d(a.ate), publico: !!a.publico,
     anexos: (Array.isArray(a.anexos) ? a.anexos : []).filter(x => x && x.id && AG_TIPOS.includes(x.tipo))
       .map(x => ({ id: String(x.id), nome: String(x.nome || "arquivo"), tipo: x.tipo, tam: +x.tam || 0, n: Math.max(1, +x.n || 1) })),
@@ -4748,6 +4759,25 @@ function agLimpar(html){
 const agTemTexto = html => { const t = document.createElement("template"); t.innerHTML = html || ""; return !!t.content.textContent.trim(); };
 
 /* ---- Cartão do anúncio (quadro e prévia) ---- */
+// Folha da visita do superintendente (formato original): só tabela e texto; classes vs-*, rowspan e links http(s)
+function agLimparProg(html){
+  const t = document.createElement("template"); t.innerHTML = html || "";
+  const OK = new Set(["TABLE","TBODY","THEAD","TR","TH","TD","DIV","SPAN","B","I","U","BR","A"]);
+  const andar = no => [...no.childNodes].forEach(n => {
+    if (n.nodeType === 3) return;
+    if (n.nodeType !== 1){ n.remove(); return; }
+    andar(n);
+    if (!OK.has(n.tagName)){ n.replaceWith(...n.childNodes); return; }
+    const cls = (n.getAttribute("class") || "").split(/\s+/).filter(c => /^vs-[a-z0-9-]+$/.test(c)).join(" ");
+    const rs = n.getAttribute("rowspan"), href = n.getAttribute("href");
+    [...n.attributes].forEach(a => n.removeAttribute(a.name));
+    if (cls) n.setAttribute("class", cls);
+    if (rs && /^[1-6]$/.test(rs)) n.setAttribute("rowspan", rs);
+    if (n.tagName === "A"){ if (href && /^https?:\/\//i.test(href)){ n.setAttribute("href", href); n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener"); } else n.replaceWith(...n.childNodes); }
+  });
+  andar(t.content);
+  return t.innerHTML;
+}
 function agCartaoHtml(a){
   a.anexos.forEach(x => AG_ANEXOS[x.id] = x);
   const imgs = a.anexos.filter(x => x.tipo.startsWith("image/")), pdfs = a.anexos.filter(x => x.tipo === "application/pdf");
@@ -4755,6 +4785,7 @@ function agCartaoHtml(a){
   return `<article class="ag-card">
     <h4>${esc(a.titulo)}</h4>
     ${a.de ? `<p class="ag-data">${esc(agData(a.de))}</p>` : AG_PREVIA ? `<span class="ag-rascunho">Rascunho — ainda não aparece para os publicadores</span>` : ""}
+    ${a.prog ? `<div class="ag-prog">${agLimparProg(a.prog)}</div><p class="ag-prog-dica">👉 Deslize para o lado para ver todos os dias.</p>` : ""}
     ${agTemTexto(a.html) ? `<div class="ag-texto">${agLimpar(a.html)}</div>` : ""}
     ${link || pdfs.length ? `<div class="ag-links">${link ? `<a class="btn sec" href="${esc(link)}" target="_blank" rel="noopener">📁 Abrir no Google Drive</a>` : ""}${pdfs.map(p => `<button type="button" class="btn sec" data-ag-pdf="${esc(p.id)}">📄 ${esc(p.nome)}</button>`).join("")}</div>` : ""}
     ${imgs.length ? `<div class="ag-imgs${imgs.length === 1 ? " um" : ""}">${imgs.map(i => `<button type="button" class="ag-mini" data-ag-img="${esc(i.id)}" aria-label="Ampliar ${esc(i.nome)}"><img alt="${esc(i.nome)}" data-ag-src="${esc(i.id)}"></button>`).join("")}</div>` : ""}
@@ -4983,7 +5014,7 @@ async function agSalvar(){
       a.enviado = true;
     }
     msg.textContent = "Salvando…";
-    const doc = { id: e.id || agNovoId(), secao: e.secao, titulo, html: agTemTexto(e.html) ? agLimpar(e.html) : "", link,
+    const doc = { id: e.id || agNovoId(), secao: e.secao, titulo, html: agTemTexto(e.html) ? agLimpar(e.html) : "", prog: e.prog || "", link,
       de: e.de || "", ate: e.ate || "", publico: !!e.de,
       anexos: e.anexos.map(({ id, nome, tipo, tam, n }) => ({ id, nome, tipo, tam, n })),
       criado: e.criado || Date.now(), atualizado: Date.now() };

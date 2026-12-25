@@ -396,7 +396,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225d';
+const VERSAO='20261225e';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1073,7 +1073,8 @@ function telaVisita(){visitaCarrega();const nuvem=nvSessao()&&nvPapel()==='ancia
      <a href="${d.nv?lnk(d):urlDe(d,'vs-'+d.id)}" target="_blank" rel="noopener" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
      <span style="font-size:12px;color:var(--sub)">${new Date(d.id).toLocaleDateString('pt-BR')}</span>
      <button class="btn" style="background:#7a1f2b;color:#fff;padding:6px 10px" onclick="visitaApaga(${d.id})">Apagar</button></div>`).join('')
-     :'<p class="vazio">Nenhum documento neste ano ainda.</p>'}`,(VISITA_DOCS||[]).map(d=>'o:'+d.id))}`}
+     :'<p class="vazio">Nenhum documento neste ano ainda.</p>'}`,(VISITA_DOCS||[]).map(d=>'o:'+d.id))}
+  ${visitaSecao('🗓️ 9. Programação da visita do superintendente de circuito',por('progvis').length?por('progvis').map(d=>visitaLink(d)).join('')+'<p style="font-size:13px;color:var(--sub);margin:6px 0 0">Cópia A3 no formato original. Se mudar a programação, toque em Preparar de novo.</p>':'<p class="vazio">Ainda não preparado. Salve a programação (aba Coordenador do Corpo) e toque em "Preparar documentos para a visita".</p>',por('progvis').map(d=>'d:'+d.id))}`}
 function visitaQtd(){let n=0;for(const k of VISITA_MESES){if(!VIS_OFF.has('m:'+k)){const [a,m]=k.split('-').map(Number);n+=contasDoMes(a,m).length}}
   for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))n++;
   for(const d of contasDoMes(0,PERM))if(!VIS_OFF.has('p:'+d.id))n++;
@@ -1129,6 +1130,8 @@ async function visitaPrepara(){if(!(nvSessao()&&nvPapel()==='anciao'))return;
     w.alert=()=>{};w.confirm=()=>false;w.s21SalvarAgora=()=>{};
     const pega=fn=>{buf='';try{fn()}catch(e){console.warn(e)}return buf.replace(/<button[\s\S]*?<\/button>/gi,'').replace(/<a [^>]*href="https:\/\/(wa\.me|mail\.google\.com)[^"]*"[^>]*>[\s\S]*?<\/a>/gi,'')};
     const novos=[];let ordem=0;
+    // 9. Programação da visita do superintendente (folha A3 no formato original, com os nomes)
+    if(VS&&VS.inicio)novos.push({secao:'progvis',titulo:'Programação da visita do superintendente de circuito ('+vsCab(VS,0).split(' ')[0]+' a '+vsCab(VS,5).split(' ')[0]+')',ordem:ordem++,html:pagina('Programação da visita do superintendente de circuito',VS_CSS_IMP,vsTabela(VS,'imp'))});
     // 2. S-21 por grupo (ano de serviço atual e o anterior)
     try{w.switchAdminTab('s21')}catch(e){}await espera(300);
     const grupos=w.eval('Object.keys(MEMBROS)');let feitos=0,total=grupos.reduce((t,g)=>t+(w.listaS21Grupo(g)||[]).length,0);
@@ -1174,7 +1177,7 @@ async function visitaEnviar(){const st=t=>{const m=document.getElementById('msgV
   try{for(const k of VISITA_MESES){if(VIS_OFF.has('m:'+k))continue;const [a,m]=k.split('-').map(Number);for(const d of contasDoMes(a,m))arqs.push({nome:`1 Contas/${a}-${String(m+1).padStart(2,'0')} ${MESES_CT[m]}/${nomeOk(d.nome)}`,d,area:'contas'})}
     for(const d of contasDoMes(0,PERM))if(!VIS_OFF.has('p:'+d.id))arqs.push({nome:`2 Registro Permanente/${nomeOk(d.nome)}`,d,area:'contas'});
     visAudPadrao();for(const d of contasDoMes(0,AUDF))if(!VIS_OFF.has('a:'+d.id))arqs.push({nome:`3 Auditorias/${d.tri?'Ano de serviço '+d.asv+'/'+d.tri+'º trimestre ('+triNome(d.asv,d.tri)+')':'Sem trimestre'}/${nomeOk(d.nome)}`,d,area:'contas'});
-    const pasta={s21:'4 S-21',cat:'5 Resumos',s88:'6 S-88',contatos:'7 Contatos de Emergência'};
+    const pasta={s21:'4 S-21',cat:'5 Resumos',s88:'6 S-88',contatos:'7 Contatos de Emergência',progvis:'9 Programação da visita'};
     for(const d of VISITA_GER)if(d.secao==='s21'?!VIS_OFF.has('g:'+d.grupo):!VIS_OFF.has('d:'+d.id))arqs.push({nome:`${pasta[d.secao]||'Outros'}/${d.grupo?nomeOk(d.grupo)+'/':''}${nomeOk(d.titulo)}.html`,d,area:'visita'});
     for(const d of (VISITA_DOCS||[]))if(!VIS_OFF.has('o:'+d.id))arqs.push({nome:`8 Outros/${d.ano}/${nomeOk(d.nome)}`,d,area:'visita'});
     if(!arqs.length)return st('Nada marcado para enviar. Marque os quadradinhos ☑ ou toque em "Preparar documentos para a visita".');
@@ -1363,7 +1366,7 @@ const vsDiaData=(c,i)=>{if(!c||!c.inicio)return null;const d=new Date(c.inicio+'
 const vsIso=d=>d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
 const vsCab=(c,i)=>{const d=vsDiaData(c,i);return (d?d.getDate()+'/'+VS_MES[d.getMonth()]+'/'+d.getFullYear():'__/___/____')+' ('+VS_DIAS[i][1]+')'};
 const vsAte=c=>(c&&c.ate)||vsIso(vsDiaData(c,5));
-const vsNoAr=()=>{if(!VS||!VS.publicado)return false;const a=vsAte(VS);return !a||new Date().toISOString().slice(0,10)<=a};
+const vsNoAr=()=>{if(!VS||!VS.publicado)return false;const h=vsIso(new Date()),a=vsAte(VS);return (!VS.de||VS.de<=h)&&(!a||h<=a)};
 const vsVista=()=>!!VS&&ls('vsVista_'+VS.id)==='1';
 const vsAlerta=()=>vsNoAr()&&!vsVista();
 const vsLista=k=>Object.entries(VS_RESP||{}).map(([rid,r])=>Object.assign({rid},r)).filter(r=>VS&&r.pid===VS.id&&r.slot===k).sort((a,b)=>a.quando-b.quando);
@@ -1403,10 +1406,10 @@ async function vsAssina(k){const n=document.getElementById('vsN_'+k),h=document.
 async function vsTira(rid){if(!confirm('Apagar este nome?'))return;try{await NV.db.ref('portal/geral/visitaResp/'+rid).remove()}catch(e){alert('Não foi possível apagar ('+(e.code||e.message||e)+').')}}
 async function vsEscolhe(k,rid){const l=vsLista(k),r=l.find(x=>x.rid===rid);if(!r||!confirm('Ficar só com "'+r.nome+'"? Os outros nomes desta lista serão apagados.'))return;
   for(const x of l)if(x.rid!==rid)try{await NV.db.ref('portal/geral/visitaResp/'+x.rid).remove()}catch(e){}}
-async function vsSalva(publicar){const c=vsEd;const ini=(document.getElementById('vsIni')||{}).value||c.inicio||'',ate=(document.getElementById('vsAte')||{}).value||'';
-  if(publicar&&!ini)return msg('msgVS','Coloque a data da terça-feira (início da visita).');
-  const o={id:(VS&&VS.id)||Date.now(),inicio:ini,ate,hosp:c.hosp||'',zoom:String(c.zoom||'').trim().slice(0,500),cel:c.cel||{},concluido:!!(VS&&VS.concluido),publicado:publicar===undefined?!!(VS&&VS.publicado):publicar};
-  try{await NV.db.ref('portal/geral/visita').set(o);if(o.concluido)vsSincAG(o).catch(e=>console.warn(e));vsEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');msg('msgVS',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 🗓️ Visita do SC e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
+async function vsSalva(publicar){const c=vsEd;const ini=(document.getElementById('vsIni')||{}).value||c.inicio||'',ate=(document.getElementById('vsAte')||{}).value||'',de=(document.getElementById('vsDe')||{}).value||'';
+  if(publicar&&!ini)return msg('msgVS','Coloque a data da terça-feira (início da visita).');if(publicar&&!de)return msg('msgVS','Escolha a partir de que dia aparece no quadro de anúncios.');
+  const o={id:(VS&&VS.id)||Date.now(),inicio:ini,de,ate,hosp:c.hosp||'',zoom:String(c.zoom||'').trim().slice(0,500),cel:c.cel||{},concluido:!!(VS&&VS.concluido),publicado:publicar===undefined?!!(VS&&VS.publicado):publicar};
+  try{await NV.db.ref('portal/geral/visita').set(o);if(o.concluido)vsSincAG(o).catch(e=>console.warn(e));vsEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');msg('msgVS',publicar===true?'✔ Publicada. A partir de '+pesqData(o.de)+' os irmãos vão ver a aba 🗓️ Visita do SC e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
   catch(e){msg('msgVS','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
 // Concluir: fecha as listas e coloca a programação nos Anúncios Gerais (seção Visita do Superintendente)
 function vsTextoAG(c){const out=[];VS_DIAS.forEach(([k,nome],i)=>{const it=[];VS_GRADE[k].forEach(b=>{(b.duplo||[b]).forEach(bb=>{if(!bb.k)return;const v=vsCel(c,bb);
@@ -1418,7 +1421,7 @@ const vsLinkAG=c=>vsZoomUrl(c);
 async function vsSincAG(c,tirar){const fs=nvFs();if(!fs)throw new Error('sem conexão com o Firestore');const ref=fs.collection('ag_anuncios').doc('visita_sc_'+c.id);
   if(tirar)return ref.delete();const hoje=vsIso(new Date()),ate=vsAte(c);
   const ant=await ref.get().catch(()=>null);
-  return ref.set({secao:'visita',titulo:'Programação da visita do superintendente de circuito',html:vsTextoAG(c)+(vsZoomUrl(c)?'<br><div><b>Zoom:</b> '+esc(vsZoomUrl(c))+'</div>':''),link:'',de:hoje,ate:ate&&ate>=hoje?ate:hoje,publico:true,anexos:[],criado:(ant&&ant.exists&&ant.data().criado)||Date.now(),atualizado:Date.now()})}
+  return ref.set({secao:'visita',titulo:'Programação da visita do superintendente de circuito',prog:vsTabela(Object.assign({},c,{_ag:1}),'imp'),html:'',link:'',de:c.de||hoje,ate:ate&&ate>=(c.de||hoje)?ate:(c.de||hoje),publico:true,anexos:[],criado:(ant&&ant.exists&&ant.data().criado)||Date.now(),atualizado:Date.now()})}
 async function vsConclui(sim){if(!VS)return;if(sim&&!confirm('Concluir a programação? Os irmãos não poderão mais colocar nomes, e a programação vai para os Anúncios Gerais.'))return;
   try{await NV.db.ref('portal/geral/visita/concluido').set(!!sim)}catch(e){return msg('msgVS','⚠️ Não foi possível ('+(e.code||e.message||e)+').')}
   try{await vsSincAG(Object.assign({},VS,{concluido:!!sim}),!sim);msg('msgVS',sim?'✅ Concluída e colocada nos Anúncios Gerais (Visita do Superintendente). Agora pode imprimir.':'↩️ Reaberta: os irmãos podem colocar nomes de novo (tirada dos Anúncios Gerais).',1)}
@@ -1437,8 +1440,9 @@ const VS_CSS_IMP=`@page{size:A3 landscape;margin:10mm}body{font-family:Arial,Hel
 function telaVisitaCoord(){if(!vsEd)vsEd=VS?JSON.parse(JSON.stringify(VS)):{inicio:'',ate:'',hosp:'Nesta vez não há necessidade',cel:{}};const c=vsEd;
   const tot=VS_LISTAS.reduce((a,k)=>a+vsLista(k).length,0);
   return `<div class="cartao"><h3>🗓️ Programação da visita do superintendente de circuito</h3>
-   <p class="vazio" style="margin:4px 0 10px">${vsNoAr()?'🟢 No quadro de anúncios até '+pesqData(vsAte(VS)):VS&&VS.publicado?'⏱️ A data já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ✍️ ${tot} nome${tot===1?'':'s'} nas listas</p>
-   <div style="display:flex;gap:12px;flex-wrap:wrap"><label>Terça-feira (início da visita) <input id="vsIni" type="date" value="${esc(c.inicio||'')}" style="width:auto" onchange="vsEd.inicio=this.value;abrirAba('ancioes')"></label>
+   <p class="vazio" style="margin:4px 0 10px">${VS&&VS.publicado&&VS.de&&VS.de>vsIso(new Date())?'🕒 Publicada: aparece no quadro de anúncios a partir de '+pesqData(VS.de):vsNoAr()?'🟢 No quadro de anúncios até '+pesqData(vsAte(VS)):VS&&VS.publicado?'⏱️ A data já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ✍️ ${tot} nome${tot===1?'':'s'} nas listas</p>
+   <div style="display:flex;gap:12px;flex-wrap:wrap"><label>📅 Aparece no quadro de anúncios a partir de <input id="vsDe" type="date" value="${esc(c.de||'')}" style="width:auto" onchange="vsEd.de=this.value"></label>
+    <label>Terça-feira (início da visita) <input id="vsIni" type="date" value="${esc(c.inicio||'')}" style="width:auto" onchange="vsEd.inicio=this.value;abrirAba('ancioes')"></label>
     <label>Aparece no quadro até <input id="vsAte" type="date" value="${esc(c.ate||'')}" style="width:auto" onchange="vsEd.ate=this.value"></label><span class="vazio" style="font-size:13px;align-self:end">(vazio = até o domingo)</span></div>
    <label style="display:block;margin-top:8px">🔗 Link do Zoom (aparece no domingo, na Reunião de Campo) <input class="vs-zoomin" value="${esc(c.zoom||'')}" placeholder="https://zoom.us/j/..." oninput="vsEd.zoom=this.value;document.querySelectorAll('.vs-zoomin').forEach(e=>{if(e!==this)e.value=this.value})"></label>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
