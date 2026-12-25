@@ -403,7 +403,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261225n';
+const VERSAO='20261225o';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -927,10 +927,10 @@ const QUADRO_ABAS=[['anuncios','Anúncios Gerais'],['pesquisa','📝 Pesquisa',(
   ['discurso','Discurso Público'],['vida','Vida e Ministério'],['limpeza','Limpeza do Salão'],['indicadores','Indicadores / Som e Palco'],['zoom','Reunião pelo Zoom']];
 const quadroAnc=()=>MODO==='anciao';
 let quadroUlt='anuncios';
-// Na primeira página (Serviço de Campo / Território) o aviso amarelo aparece em cima, sem recarregar o mapa
+// O aviso amarelo aparece em cima de todas as páginas (menos onde ele já está dentro), sem recarregar o mapa
 function avisosTopo(){const p=document.getElementById('painel');if(!p)return;let a=document.getElementById('avisosTopo');
   if(!a){a=document.createElement('div');a.id='avisosTopo';p.parentNode.insertBefore(a,p)}
-  let h='';try{if(abaAtual==='territorios'&&document.getElementById('site').classList.contains('ativa'))h=alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()}catch(e){}
+  let h='';try{if(!['anuncios','discurso','vida','indicadores','pesquisa','pesqlivre','enquete','visita'].includes(abaAtual)&&document.getElementById('site').classList.contains('ativa'))h=alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()}catch(e){}
   if(a.innerHTML!==h)a.innerHTML=h}
 // Aviso amarelo no botão "📋 Quadro de anúncios" (anciãos) quando há pesquisa, enquete ou visita do SC ainda não vista
 function avisosQuadro(){const l=[];try{if(pesqAlerta())l.push('p')}catch(e){}try{if(plAlerta())l.push('l')}catch(e){}try{if(enqAlerta())l.push('e')}catch(e){}try{if(vsAlerta())l.push('v')}catch(e){}return l.length}
@@ -944,8 +944,8 @@ function abrirAba(aba,aberta){if(aba==='quadro')aba=quadroUlt;abaAtual=aba;
   pesqBadge();enqBadge();plBadge();vsBadge();quadroBadge();
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
-  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}return}
-  p.innerHTML=(aba==='territorios'?'':BTN_VOLTA)+(noQuadro?barraQuadro(aba):'')+ABAS[aba](aberta);
+  if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}avisosTopo();return}
+  p.innerHTML=(aba==='territorios'?'':BTN_VOLTA)+(noQuadro?barraQuadro(aba):'')+ABAS[aba](aberta);avisosTopo();
 }
 document.querySelectorAll('#abas button').forEach(b=>b.onclick=()=>{abrirAba(b.dataset.aba,false);window.scrollTo({top:0,behavior:'smooth'})});
 
