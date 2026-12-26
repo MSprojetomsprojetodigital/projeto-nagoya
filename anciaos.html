@@ -403,7 +403,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261227a';
+const VERSAO='20261227b';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -467,6 +467,7 @@ async function nvEntra(nome,num){if(!NV.ok||!nome||!num)return null;const c=cred
 function nvVigiaEu(u){try{NV.db.ref('portal/uids/'+u.uid).on('value',s=>{const v=s.val();if(!v||!NV.eu||NV.eu.pid!==v.pid)return;
   const mudouTerr=!!NV.eu.bloqTerr!==!!v.bloqTerr;Object.assign(NV.eu,v);
   if(v.negado){sair();return}
+  if(mudouTerr){const bt=document.querySelector('#abas button[data-aba="territorios"]');if(bt)bt.textContent=terrBloqEu()?'Serviço de Campo':'Serviço de Campo / Território'}
   if(mudouTerr&&abaAtual==='territorios')abrirAba('territorios',false)})}catch(e){}}
 /* Se outra pessoa entrar neste mesmo navegador (outra aba), a conta do Firebase troca para todas as abas.
    Aqui a aba antiga percebe e pede para entrar de novo, em vez de dar "Permission denied" ao salvar. */
@@ -882,7 +883,7 @@ document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='En
 /* ===== Abas dos publicadores ===== */
 const prep = t => `<span class="prep" onclick="alert('Aqui abre a Preparação (login de quem prepara) — passo seguinte.')">${t}</span>`;
 const ABAS={
-  territorios:()=>`<div class="terr-aviso">Programação do serviço de campo e mapa do território. Se não aparecer abaixo, <a href="${URL_TERRITORIO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>
+  territorios:()=>`${terrBloqEu()?'':`<div class="terr-aviso">Programação do serviço de campo e mapa do território. Se não aparecer abaixo, <a href="${URL_TERRITORIO}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}
      <div class="terr-frame"><iframe src="${vq(URL_TERRITORIO)}" title="Serviço de campo e território" loading="lazy" onload="terrLimitado(this)"></iframe></div>`,
   relatorio:()=>frameRel('formulario-publicador.html','Relatório de Serviço — enviar o relatório do mês'),
   fora:()=>telaFora(),
@@ -940,6 +941,7 @@ function avisosQuadro(){const l=[];try{if(pesqAlerta())l.push('p')}catch(e){}try
 function quadroBadge(){avisosTopo();const b=document.querySelector('#abas button.quadro-anc');if(!b)return;const n=avisosQuadro();b.innerHTML='📋 Quadro de anúncios'+(n?` <span class="badge" style="background:#f59e0b;color:#1a1a1a">${n}</span>`:'')}
 function barraQuadro(aba){return `<div class="quadro-sub">${QUADRO_ABAS.filter(q=>!q[2]||q[2]()).map(([k,t])=>`<button class="${k===aba?'ativa':''}" onclick="abrirAba('${k}');window.scrollTo({top:0,behavior:'smooth'})">${esc(t)}</button>`).join('')}</div>`}
 function abrirAba(aba,aberta){if(aba==='quadro')aba=quadroUlt;abaAtual=aba;
+  {const bt=document.querySelector('#abas button[data-aba="territorios"]');if(bt){const t=terrBloqEu()?'Serviço de Campo':'Serviço de Campo / Território';if(bt.textContent!==t)bt.textContent=t}}
   const noQuadro=quadroAnc()&&QUADRO_ABAS.some(q=>q[0]===aba);if(noQuadro)quadroUlt=aba;
   document.body.classList.toggle('modo-quadro-anc',quadroAnc());
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',noQuadro?b.dataset.aba==='quadro':b.dataset.aba===aba));
@@ -2432,8 +2434,9 @@ function salvaTerr(a){if(NV.on){Object.values(NVP).forEach(p=>p.bloqTerr=a.inclu
 function bloqTerr(n){const a=terrBloq();if(!a.includes(n)){a.push(n);salvaTerr(a)}abrirAba('ancioes');msg('msgNovo',`🚫 Território bloqueado para ${n}. A pessoa ainda vê a programação e o local de encontro.`)}
 function liberaTerr(n){salvaTerr(terrBloq().filter(x=>x!==n));abrirAba('ancioes');msg('msgNovo',`✔ Território liberado para ${n}.`,1)}
 // o que some para quem está com o território bloqueado: abas Territórios/Mapa, a lista "Todos os territórios", o nome do território na programação e os botões Trocar
-const CSS_BLOQ_TERR='.nv [data-v="vi"],.nv [data-v="vm"],.nv [data-v="vt"],#tbt,#tbx,#vi,#vm,#vt,#vplista,.trb,.atr,#vp .lk2{display:none!important}';
-function terrLimitado(f){if(!(MODO==='pub'&&(NV.eu?NV.eu.bloqTerr:terrBloq().includes(quemLogado()))))return;
+const CSS_BLOQ_TERR='.nv [data-v="vi"],.nv [data-v="vm"],.nv [data-v="vt"],#tbt,#tbx,#vi,#vm,#vt,#vplista,.trb,.atr,#vp .lk2{display:none!important}.hd1{visibility:hidden;position:relative;white-space:nowrap}.hd1::after{content:"Serviço de Campo";visibility:visible;position:absolute;left:0;top:0}';
+const terrBloqEu=()=>MODO==='pub'&&!!(NV.eu?NV.eu.bloqTerr:terrBloq().includes(quemLogado()));
+function terrLimitado(f){if(!terrBloqEu())return;
   let n=0;const t=setInterval(()=>{n++;let w,d;try{w=f.contentWindow;d=f.contentDocument}catch(e){return clearInterval(t)}
     if(d&&!d.getElementById('estiloBloqTerr')){const st=d.createElement('style');st.id='estiloBloqTerr';
       st.textContent=CSS_BLOQ_TERR;(d.head||d.documentElement).appendChild(st)}
