@@ -1431,7 +1431,7 @@ window.MODO="ver";
  // Território bloqueado na Lista do login: só a programação e o local de encontro (vale também pelo link direto, e muda na hora)
  function vigiaBloq(u){var bl=false,t=null,orig=null;
   function aplica(){var st=document.getElementById("estiloBloqTerr");
-   if(bl&&!st){st=document.createElement("style");st.id="estiloBloqTerr";st.textContent='.nv [data-v="vi"],.nv [data-v="vm"],.nv [data-v="vt"],#tbt,#tbx,#vi,#vm,#vt{display:none!important}';document.head.appendChild(st);}
+   if(bl&&!st){st=document.createElement("style");st.id="estiloBloqTerr";st.textContent='.nv [data-v="vi"],.nv [data-v="vm"],.nv [data-v="vt"],#tbt,#tbx,#vi,#vm,#vt,#vplista,.trb,.atr,#vp .lk2{display:none!important}';document.head.appendChild(st);}
    if(!bl&&st)st.remove();
    clearInterval(t);t=setInterval(function(){if(typeof window.sv!=="function")return;clearInterval(t);
     if(bl&&!orig){orig={sv:window.sv,openT:window.openT};window.sv=function(v){return orig.sv(["vi","vm","vt"].indexOf(v)>=0?"vp":v);};window.openT=function(){};try{orig.sv("vp");}catch(e){}}
