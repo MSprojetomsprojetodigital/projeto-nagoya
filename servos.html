@@ -227,6 +227,7 @@ body.claro .negado{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .cartao-pub .aviso{margin-top:8px;font-size:13px;color:#334}
 @media print{.cartoes{grid-template-columns:1fr 1fr;gap:8mm}.cartao-pub{border-color:#000}}
 .olho-wrap{position:relative;display:block}
+.limpa-data{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 4px;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--sub);font-size:14px;cursor:pointer;vertical-align:middle;padding:0;flex:0 0 auto}.limpa-data:hover{color:#ef4444;border-color:#ef4444}
 .olho-wrap>input{padding-right:52px!important}
 .olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;font-size:20px;cursor:pointer;opacity:.75;border-radius:8px}
 .olho:hover{opacity:1;background:#ffffff14}
@@ -403,7 +404,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261227e';
+const VERSAO='20261227f';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -2860,8 +2861,15 @@ function poeOlhos(raiz){
     w.appendChild(b);
   });
 }
-poeOlhos();
-new MutationObserver(()=>poeOlhos()).observe(document.body,{childList:true,subtree:true});
+/* ===== Datas: botão ✕ ao lado para apagar (no celular o calendário não tem como apagar) ===== */
+function poeLimpaData(raiz){
+  (raiz||document).querySelectorAll('input[type=date]:not([data-limpa])').forEach(i=>{
+    i.dataset.limpa='1';const b=document.createElement('button');b.type='button';b.className='limpa-data';b.textContent='✕';b.title='Apagar a data';b.setAttribute('aria-label','Apagar a data');
+    b.onclick=ev=>{ev.preventDefault();if(!i.value)return;i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))};
+    i.insertAdjacentElement('afterend',b)});
+}
+poeOlhos();poeLimpaData();
+new MutationObserver(()=>{poeOlhos();poeLimpaData()}).observe(document.body,{childList:true,subtree:true});
 
 /* ===== Editor dos anúncios: fonte, tamanho, negrito, cores ===== */
 function edCmd(c,v){const ed=document.getElementById('aTexto');ed.focus();try{document.execCommand('styleWithCSS',false,true)}catch(e){}document.execCommand(c,false,v||null)}
