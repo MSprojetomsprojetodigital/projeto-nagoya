@@ -350,7 +350,7 @@ body.claro .tema-btn{background:#e4f0fd}
 <!-- 3. SITE -->
 <section id="site" class="tela">
   <header>
-    <div style="display:flex;align-items:center;gap:12px"><canvas id="globo2" width="140" height="140" class="globo-mini" aria-hidden="true"></canvas><div><h1>Congregação Nagoya de Língua Portuguesa</h1><small>TERRITÓRIO · ANÚNCIOS · REUNIÕES</small></div></div>
+    <div style="display:flex;align-items:center;gap:12px"><canvas id="globo2" width="140" height="140" class="globo-mini" aria-hidden="true"></canvas><div><h1>Congregação Nagoya de Língua Portuguesa</h1><small id="subTit">TERRITÓRIO · ANÚNCIOS · REUNIÕES</small></div></div>
     <div class="usuario"><button class="tema-btn" onclick="trocaTema()" id="temaBtn"></button> &nbsp;<span id="quem"></span> &nbsp;<button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="sair()">Sair</button></div>
   </header>
   <div class="topo-fixo">
@@ -403,7 +403,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261227b';
+const VERSAO='20261227c';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -468,6 +468,7 @@ function nvVigiaEu(u){try{NV.db.ref('portal/uids/'+u.uid).on('value',s=>{const v
   const mudouTerr=!!NV.eu.bloqTerr!==!!v.bloqTerr;Object.assign(NV.eu,v);
   if(v.negado){sair();return}
   if(mudouTerr){const bt=document.querySelector('#abas button[data-aba="territorios"]');if(bt)bt.textContent=terrBloqEu()?'Serviço de Campo':'Serviço de Campo / Território'}
+  if(mudouTerr){const st=document.getElementById('subTit');if(st)st.textContent=terrBloqEu()?'SERVIÇO DE CAMPO · ANÚNCIOS · REUNIÕES':'TERRITÓRIO · ANÚNCIOS · REUNIÕES'}
   if(mudouTerr&&abaAtual==='territorios')abrirAba('territorios',false)})}catch(e){}}
 /* Se outra pessoa entrar neste mesmo navegador (outra aba), a conta do Firebase troca para todas as abas.
    Aqui a aba antiga percebe e pede para entrar de novo, em vez de dar "Permission denied" ao salvar. */
@@ -942,6 +943,7 @@ function quadroBadge(){avisosTopo();const b=document.querySelector('#abas button
 function barraQuadro(aba){return `<div class="quadro-sub">${QUADRO_ABAS.filter(q=>!q[2]||q[2]()).map(([k,t])=>`<button class="${k===aba?'ativa':''}" onclick="abrirAba('${k}');window.scrollTo({top:0,behavior:'smooth'})">${esc(t)}</button>`).join('')}</div>`}
 function abrirAba(aba,aberta){if(aba==='quadro')aba=quadroUlt;abaAtual=aba;
   {const bt=document.querySelector('#abas button[data-aba="territorios"]');if(bt){const t=terrBloqEu()?'Serviço de Campo':'Serviço de Campo / Território';if(bt.textContent!==t)bt.textContent=t}}
+  {const st=document.getElementById('subTit');if(st){const t=terrBloqEu()?'SERVIÇO DE CAMPO · ANÚNCIOS · REUNIÕES':'TERRITÓRIO · ANÚNCIOS · REUNIÕES';if(st.textContent!==t)st.textContent=t}}
   const noQuadro=quadroAnc()&&QUADRO_ABAS.some(q=>q[0]===aba);if(noQuadro)quadroUlt=aba;
   document.body.classList.toggle('modo-quadro-anc',quadroAnc());
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',noQuadro?b.dataset.aba==='quadro':b.dataset.aba===aba));
