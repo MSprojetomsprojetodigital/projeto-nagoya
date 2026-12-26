@@ -403,7 +403,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261227c';
+const VERSAO='20261227d';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -864,7 +864,7 @@ function loginResp(){if(!NV.ok)return alert('A nuvem não carregou. Verifique a 
   const m=document.createElement('div');m.id='modalResp';m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:70;padding:20px';
   m.innerHTML=`<div class="caixa"><h2>🔑 Entrar como responsável</h2><p style="font-size:14px;color:var(--sub)">E-mail e senha da conta do responsável no Firebase.</p>
    <label>E-mail</label><input id="rEmail" type="email" autocomplete="username" style="margin-bottom:8px">
-   <label>Senha</label><div style="position:relative"><input id="rSenha" type="password" autocomplete="current-password" style="padding-right:48px">
+   <label>Senha</label><div style="position:relative"><input id="rSenha" type="password" data-olho="1" autocomplete="current-password" style="padding-right:48px">
    <button type="button" onclick="const i=document.getElementById('rSenha');i.type=i.type==='password'?'text':'password';this.textContent=i.type==='password'?'👁':'🙈'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;cursor:pointer">👁</button></div>
    <div class="erro" id="erroResp"></div>
    <div style="display:flex;gap:10px;margin-top:10px"><button class="btn cinza" style="flex:1" onclick="document.getElementById('modalResp').remove()">Cancelar</button>
