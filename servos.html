@@ -353,7 +353,7 @@ body.claro .tema-btn{background:#e4f0fd}
 <section id="site" class="tela">
   <header>
     <div style="display:flex;align-items:center;gap:12px"><canvas id="globo2" width="140" height="140" class="globo-mini" aria-hidden="true"></canvas><div><h1>Congregação Nagoya de Língua Portuguesa</h1><small id="subTit">TERRITÓRIO · ANÚNCIOS · REUNIÕES</small></div></div>
-    <div class="usuario"><button class="tema-btn" onclick="trocaTema()" id="temaBtn"></button> &nbsp;<span id="quem"></span> &nbsp;<button type="button" id="relogio" title="Se ficar sem mexer, o site fecha sozinho quando chegar a zero. Mexendo, volta para 30 minutos." onclick="sessRenova()" style="display:none"></button> <button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="sair()">✕ Fechar</button></div>
+    <div class="usuario"><button class="tema-btn" onclick="trocaTema()" id="temaBtn"></button> &nbsp;<span id="quem"></span> &nbsp;<button type="button" id="relogio" title="Se ficar sem mexer, o site fecha sozinho quando chegar a zero. Mexendo, volta para 30 minutos." onclick="sessRenova()" style="display:none"></button> <button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="fechar()" title="Fecha o site. Na próxima vez só pede a senha.">✕ Fechar</button> <button class="btn cinza" style="padding:6px 10px;font-size:12px;opacity:.8" onclick="sair()" title="Sai e esquece você neste aparelho. Na próxima vez pede o ID, a senha e o número pessoal.">Sair</button></div>
   </header>
   <div class="topo-fixo">
   <nav id="abas">
@@ -405,7 +405,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228h';
+const VERSAO='20261228i';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -768,7 +768,7 @@ desenha();
 
 /* ===== Navegação ===== */
 function mostra(id){document.querySelectorAll('.tela').forEach(t=>t.classList.remove('ativa'));document.getElementById(id).classList.add('ativa')}
-function abrirLogin(){mostra('login');preparaLogin();const f=document.getElementById(ls('adm_'+MODO)&&MODO!=='pub'?'senha':'nome');f&&f.focus()}
+function abrirLogin(){mostra('login');preparaLogin();const f=document.getElementById(ls('adm_'+MODO)?'senha':'nome');f&&f.focus()}
 /* ===== Bloqueio após 3 erros ===== */
 const MAX_ERROS=3;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
@@ -793,7 +793,12 @@ document.addEventListener('input',ev=>{if(ev.target&&ev.target.closest&&ev.targe
 /* ===== 3 links: index.html = publicadores · servos.html = servos ministeriais · anciaos.html = anciãos ===== */
 const MODO=/servos\.html$/i.test(location.pathname)?'servo':/anciaos\.html$/i.test(location.pathname)?'anciao':'pub';
 function preparaLogin(){
-  if(MODO==='pub')return;
+  if(MODO==='pub'){const id=ls('adm_pub'),qs=document.getElementById('quemSalvo');
+    ['lblNome','nome','lblNasc','nasc'].forEach(i=>{const el=document.getElementById(i);if(!el)return;const w=el.closest('.olho-wrap');(w||el).style.display=id?'none':''});
+    if(id){document.getElementById('textoLogin').textContent='Digite a senha.';qs.style.display='';
+      qs.innerHTML=`Entrando como <b>${esc(id)}</b> · <a href="#" style="color:var(--sub);font-size:13px" onclick="ls('adm_pub',null);try{if(NV.ok&&NV.user)NV.auth.signOut()}catch(e){}preparaLogin();return false">Não é você?</a>`}
+    else{qs.style.display='none';document.getElementById('textoLogin').textContent='Digite seu ID, a senha e o seu número pessoal.'}
+    return}
   const id=ls('adm_'+MODO),nm=MODO==='anciao'?'Anciãos':'Servos ministeriais';
   document.getElementById('tituloLogin').textContent=nm;
   document.title=nm+' — Congregação Nagoya de Língua Portuguesa';
@@ -809,18 +814,24 @@ function preparaLogin(){
 async function entrar(){
   // número digitado no lugar do nome (ID): avisa e não conta como erro
   {const ni=document.getElementById('nome');if(ni&&!ls('adm_'+MODO)&&/^[\d\s\-]+$/.test(ni.value.trim())&&ni.value.trim()){const e=document.getElementById('erroLogin');if(e)e.textContent='No campo ID digite o seu NOME (igual na mensagem que você recebeu), não o número. A senha e o número pessoal vão nos campos de baixo.';ni.value='';ni.focus();return}}
-  {const nb=nomeDig();if(await bloqNuvem(nb))return mostraTrava(true)}
+  {const nb=ls('adm_'+MODO)||nomeDig();if(await bloqNuvem(nb))return mostraTrava(true)}
   if(MODO!=='pub')return entrarPapel();
-  {const nome=document.getElementById('nome').value.trim(),s=document.getElementById('senha').value,d=document.getElementById('nasc').value.replace(/\D/g,''),e=document.getElementById('erroLogin');
-   const u=await nvEntra(nome,d);
+  {const salvo=ls('adm_pub'),nome=document.getElementById('nome').value.trim(),s=document.getElementById('senha').value,d=document.getElementById('nasc').value.replace(/\D/g,''),e=document.getElementById('erroLogin');
+   let u;
+   if(salvo&&NV.ok){const eu0=NV.user&&!NV.dono?await nvMeu(NV.user):null;
+     // o aparelho lembra o nome, mas a conta não está mais aberta: pede o ID e o número de novo, sem contar erro
+     if(!eu0||semAcento(eu0.nome||'')!==semAcento(salvo)){ls('adm_pub',null);preparaLogin();document.getElementById('nome').value=salvo;
+       e.textContent='Para entrar de novo, digite também o seu número pessoal.';document.getElementById('nasc').focus();return}
+     u=NV.user}
+   else u=await nvEntra(nome,d);
    if(u){const eu=await nvMeu(u);
      if(eu&&await nvSenhaOk('pub',s,SENHA_PUB)){
        if(eu.negado){await NV.auth.signOut();e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
        NV.eu=eu;NV.uidSessao=u.uid;nvVigiaEu(u);nvPapelLocal();nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
-       document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);sessGrava(u.uid);return}
-     try{await NV.auth.signOut()}catch(x){}}}
+       ls('adm_pub',eu.nome);document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);sessGrava(u.uid);return}
+     if(!salvo)try{await NV.auth.signOut()}catch(x){}}}
   // Toda vez: ID (nome) + senha geral de 6 números + 2ª senha = código de 8 números da pessoa
-  const n=nomeDig(),s=document.getElementById('senha').value,
+  const n=ls('adm_pub')||nomeDig(),s=document.getElementById('senha').value,
         d=document.getElementById('nasc').value.replace(/\D/g,''),e=document.getElementById('erroLogin');
   if(estaBloq(n))return mostraTrava(true);
   if(NV.ok||!n||!SENHA_PUB||SENHA_PUB!==s||d!==CODIGOS[n]){   // a conta não entrou na nuvem = erro
@@ -897,7 +908,7 @@ function sessOuveFrames(){document.querySelectorAll('iframe').forEach(f=>{try{se
 function sessPara(){clearInterval(sessTimer);sessTimer=null;const el=document.getElementById('relogio');if(el)el.style.display='none'}
 function sessRelogio(){clearInterval(sessTimer);const el=document.getElementById('relogio');
   const tick=()=>{const x=sessLe();
-    if(!x){sessPara();if(document.getElementById('site').classList.contains('ativa')){sair();const e=document.getElementById('erroLogin');if(e)e.textContent='⏱ O site ficou 30 minutos sem uso e fechou sozinho. Entre de novo.'}return}
+    if(!x){sessPara();if(document.getElementById('site').classList.contains('ativa')){fechar();const e=document.getElementById('erroLogin');if(e)e.textContent='⏱ O site ficou 30 minutos sem uso e fechou sozinho. Entre de novo.'}return}
     sessOuveFrames();const r=Math.max(0,Math.ceil((x.ate-Date.now())/1000));
     el.textContent='⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');el.style.display='';el.classList.toggle('fim',r<=120)};
   tick();sessTimer=setInterval(tick,1000)}
@@ -912,7 +923,10 @@ async function sessRestaura(u){if(sessTentou)return;sessTentou=true;const x=sess
     papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];if(eu.papel==='anciao')nvAtivaAnc();
     document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes')}
   sessRelogio()}
-function sair(){ls('sessao_'+MODO,null);sessPara();NV.uidSessao=null;loginAberto=false;if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
+// ✕ Fechar: o aparelho lembra a pessoa; na próxima vez só pede a senha.
+// Sair: esquece a pessoa neste aparelho; na próxima vez pede o ID, a senha e o número pessoal.
+function sair(){ls('adm_'+MODO,null);try{if(NV.ok&&NV.user)NV.auth.signOut()}catch(e){}if(MODO==='pub')NV.dados=false;fechar()}
+function fechar(){ls('sessao_'+MODO,null);sessPara();NV.uidSessao=null;loginAberto=false;if(MODO==='pub')NV.dados=false;NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
