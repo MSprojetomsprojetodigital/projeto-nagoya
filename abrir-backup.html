@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Abrir backup — Congregação Nagoya</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b1220;color:#e5e7eb;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;padding:20px}
+.c{background:#111a2e;border:1px solid #24314f;border-radius:16px;padding:24px;max-width:460px;width:100%}
+h1{font-size:20px;margin:0 0 6px}p{color:#9ca3af;font-size:14px;line-height:1.45}
+label{display:block;font-size:13px;color:#9ca3af;margin:12px 0 4px}
+input[type=password]{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff}
+#zona{border:2px dashed #334155;border-radius:12px;padding:18px;text-align:center;cursor:pointer;color:#9ca3af;font-size:14px}
+#zona.on{border-color:#4ade80;color:#e5e7eb}
+button{width:100%;padding:12px;font-size:16px;border:0;border-radius:10px;background:#15803d;color:#fff;font-weight:600;cursor:pointer;margin-top:12px}
+button:disabled{opacity:.6}#e{color:#f87171;font-size:14px;min-height:18px;margin-top:8px}
+</style></head>
+<body><div class="c">
+<h1>🔒 Abrir backup do site da congregação</h1>
+<p>Escolha o arquivo <b>.backup</b> e digite a senha do arquivo (a que foi criada na hora do backup). Funciona sem internet.</p>
+<label>1. Arquivo do backup</label>
+<div id="zona">📁 Toque aqui para escolher o arquivo .backup<br><small>ou arraste o arquivo para cá</small></div>
+<input id="arq" type="file" accept=".backup" hidden>
+<label>2. Senha do arquivo</label>
+<input id="s" type="password" placeholder="Senha do arquivo">
+<button id="b">🔓 Abrir</button>
+<div id="e"></div><div id="ok"></div>
+</div>
+<script>
+let ARQ=null;const $=i=>document.getElementById(i),z=$('zona');
+function escolhe(f){if(!f)return;ARQ=f;z.classList.add('on');z.innerHTML='📄 '+f.name.replace(/[<>&]/g,'')+'<br><small>'+(f.size/1048576).toFixed(1)+' MB · toque para trocar</small>';$('s').focus()}
+z.onclick=()=>$('arq').click();$('arq').onchange=e=>escolhe(e.target.files[0]);
+z.ondragover=e=>{e.preventDefault();z.classList.add('on')};z.ondrop=e=>{e.preventDefault();escolhe(e.dataTransfer.files[0])};
+const u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function abrir(){const e=$('e');$('ok').innerHTML='';
+  if(!ARQ){e.textContent='Escolha o arquivo .backup primeiro.';return}
+  if(!$('s').value){e.textContent='Digite a senha do arquivo.';$('s').focus();return}
+  e.style.color='#9ca3af';e.textContent='⏳ Abrindo… (pode levar alguns segundos)';$('b').disabled=true;
+  try{const buf=new Uint8Array(await ARQ.arrayBuffer());
+    let n1=buf.indexOf(10),n2=n1<0?-1:buf.indexOf(10,n1+1);
+    const td=new TextDecoder();if(n1<0||n2<0||td.decode(buf.subarray(0,n1))!=='NAGOYA-BACKUP-1')throw{tipo:'arq'};
+    const M=JSON.parse(td.decode(buf.subarray(n1+1,n2))),c=crypto.subtle;
+    const base=await c.importKey('raw',new TextEncoder().encode($('s').value),'PBKDF2',false,['deriveKey']);
+    const k=await c.deriveKey({name:'PBKDF2',salt:u(M.s),iterations:M.n,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    let claro;try{claro=await c.decrypt({name:'AES-GCM',iv:u(M.i)},k,buf.subarray(n2+1))}catch(x){throw{tipo:'senha'}}
+    const blob=new Blob([claro],{type:'application/json'}),url=URL.createObjectURL(blob);
+    e.textContent='';$('s').value='';
+    $('ok').innerHTML='<p style="color:#4ade80">✔ Senha certa. Backup feito em '+String(M.d||'').replace(/[<>&]/g,'')+' ('+(blob.size/1048576).toFixed(1)+' MB).</p>'+
+      '<a href="'+url+'" download="'+String(M.f||'backup').replace(/[^\w\-]/g,'')+'.json"><button type="button">💾 Baixar os dados (.json)</button></a>'+
+      '<p style="font-size:12px">⚠️ O arquivo .json baixado fica aberto (sem senha). Use só para restaurar o site e apague depois.</p>';
+  }catch(x){e.style.color='#f87171';e.textContent=x&&x.tipo==='senha'?'Senha incorreta.':x&&x.tipo==='arq'?'Este arquivo não é um backup do site (.backup).':'Não foi possível abrir: '+(x&&x.message||x);
+    if(x&&x.tipo==='senha'){$('s').value='';$('s').focus()}}
+  finally{$('b').disabled=false}}
+$('b').onclick=abrir;$('s').addEventListener('keydown',ev=>{if(ev.key==='Enter')abrir()});
+</script></body></html>
