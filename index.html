@@ -404,7 +404,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261227h';
+const VERSAO='20261227i';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -456,13 +456,14 @@ const pidDe=n=>semAcento(n).replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'
 function credDe(nome,num){const h=sha256('ng|'+semAcento(nome)+'|'+String(num).trim());return{email:'u'+h.slice(0,24)+'@portal-nagoya.app',senha:'Ng'+h.slice(24,48)}}
 const hSenha=(p,val)=>sha256('papel|'+p+'|'+val);
 const PAPEL={};            // nome → 'pub' | 'servo' | 'anciao'
-let NVP={};                // portal/pessoas (só quando um ancião está na nuvem)
+let NVP={},ENVIADOS={};                // portal/pessoas (só quando um ancião está na nuvem)
 const NV={ok:false,on:false,app:null,auth:null,db:null,user:null,dono:false,eu:null,criando:false};
 const nvRef=p=>NV.db.ref('portal'+(p?'/'+p:''));
 (function(){try{if(typeof firebase==='undefined'||!window.CONFIG_FIREBASE)return;
   NV.app=firebase.apps.length?firebase.app():firebase.initializeApp(window.CONFIG_FIREBASE);
   NV.auth=NV.app.auth();NV.db=NV.app.database();NV.ok=true;
-  NV.auth.onAuthStateChanged(u=>{NV.user=u&&!u.isAnonymous?u:null;nvConfereSessao(u);NV.dono=!!u&&u.uid===window.CONFIG_DONO_UID;try{preparaLogin()}catch(e){}})}catch(e){NV.ok=false}})();
+  NV.auth.onAuthStateChanged(u=>{NV.user=u&&!u.isAnonymous?u:null;nvConfereSessao(u);if(NV.user&&!NV.user.isAnonymous&&NV.user.uid!==window.CONFIG_DONO_UID)try{NV.db.ref('portal/uids/'+NV.user.uid+'/entrou').set(Date.now()).catch(()=>{})}catch(e){} // marca que a pessoa já entrou no site (aparece na Lista do login)
+   NV.dono=!!u&&u.uid===window.CONFIG_DONO_UID;try{preparaLogin()}catch(e){}})}catch(e){NV.ok=false}})();
 async function nvEntra(nome,num){if(!NV.ok||!nome||!num)return null;const c=credDe(nome,num);
   try{const r=await NV.auth.signInWithEmailAndPassword(c.email,c.senha);return r.user}catch(e){return null}}
 function nvVigiaEu(u){try{NV.db.ref('portal/uids/'+u.uid).on('value',s=>{const v=s.val();if(!v||!NV.eu||NV.eu.pid!==v.pid)return;
@@ -480,6 +481,7 @@ async function nvSenhaOk(p,val,local){try{const h=(await nvRef('senhas/'+p).once
 const papelServe=(p,modo)=>modo==='pub'||(modo==='servo'?(p==='servo'||p==='anciao'):p==='anciao');
 /* Ancião (ou o dono) na nuvem: a Lista do login, os superintendentes, as senhas e a chave mestre passam a vir do Firebase */
 function nvAtivaAnc(){if(!NV.ok||NV.on)return;NV.on=true;
+  try{NV.db.ref('portal/anc/enviados').on('value',s=>{ENVIADOS=s.val()||{};if(abaAtual==='ancioes'&&ancSub==='login'&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))abrirAba('ancioes')},()=>{})}catch(e){}
   nvRef('pessoas').on('value',s=>{NVP=s.val()||{};PUBLICADORES.length=0;for(const k in CODIGOS)delete CODIGOS[k];
     Object.values(NVP).forEach(p=>{PUBLICADORES.push(p.nome);CODIGOS[p.nome]=p.numero;PAPEL[p.nome]=p.papel||'pub'});
     if(!NV.espelhado){NV.espelhado=true;nvEspelho();nvVigiaS21()}
@@ -499,7 +501,7 @@ function nvSync(){if(!NV.on)return Promise.resolve();const novo={},upd={};
   for(const pid in NVP)if(!novo[pid]&&NVP[pid].uid)upd['uids/'+NVP[pid].uid]=null;
   for(const pid in novo){const p=novo[pid];
     if(p.uid&&p.contaNum!==p.numero){upd['uids/'+p.uid]=null;delete p.uid;delete p.contaNum}
-    if(p.uid)upd['uids/'+p.uid]={pid,nome:p.nome,papel:p.papel,negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP}}
+    if(p.uid)Object.entries({pid,nome:p.nome,papel:p.papel,negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP}).forEach(([k,v])=>upd['uids/'+p.uid+'/'+k]=v)}  // campo a campo: não apaga o 'entrou'
   upd.pessoas=novo;upd.supers={titular:SUPERS.titular.nome||null,subst:SUPERS.subst.nome||null};NVP=novo;
   const apagar=Object.keys(upd).filter(k=>k.startsWith('uids/')&&upd[k]===null).map(k=>k.slice(5));
   return nvRef().update(upd).then(()=>nvEspelho(apagar)).then(nvCriaContas).catch(e=>{alert('Não foi possível salvar na nuvem: '+(e&&e.message||e)+'\n\nA mudança NÃO foi salva. A lista vai voltar a mostrar o que está guardado na nuvem.');
@@ -2507,7 +2509,19 @@ function telaCartoes(){const lista=[...PUBLICADORES].sort((a,b)=>a.localeCompare
    <p style="font-size:13px;color:var(--sub);margin-top:8px">Marque só quem você quer imprimir, por exemplo quem acabou de ser acrescentado. As desmarcadas ficam apagadas e não saem na impressão.</p>
    <p style="font-size:12px;color:var(--sub);margin-top:8px">Se a impressão não abrir aqui na pré-visualização, ela funciona no site publicado.</p></div>
    <div id="cartoesPrint"><div class="cartoes">${lista.map(cartaoHTML).join('')}</div></div>`}
-function telaAcessos(){
+// Lista do login: quem já recebeu a mensagem (marcado pelo ancião) e quem já entrou no site (gravado sozinho no primeiro acesso)
+let NVU={};function nvVigiaUids(){if(nvVigiaUids.f||!NV.on)return;nvVigiaUids.f=1;try{NV.db.ref('portal/uids').on('value',s=>{NVU=s.val()||{};if(abaAtual==='ancioes'&&ancSub==='login'&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||''))abrirAba('ancioes')},()=>{})}catch(e){}}
+const entrouEm=n=>{const u=NVP[pidDe(n)]&&NVP[pidDe(n)].uid;return u&&NVU[u]&&NVU[u].entrou||0};
+const fmtEntrou=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function marcaEnviado(n,on){try{NV.db.ref('portal/anc/enviados/'+pidDe(n)).set(on?Date.now():null)}catch(e){}}
+let filtroLogin='';
+function resumoEnvio(){if(!NV.on)return '';const t=PUBLICADORES.filter(n=>!ehSuper(n)),env=t.filter(n=>ENVIADOS[pidDe(n)]),ent=t.filter(n=>entrouEm(n)),falta=t.filter(n=>!ENVIADOS[pidDe(n)]&&!entrouEm(n));
+  const b=(k,txt)=>`<button class="btn ${filtroLogin===k?'':'cinza'} mini" onclick="filtroLogin='${k}';abrirAba('ancioes')">${txt}</button>`;
+  return `<div style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px">
+   <b>📨 Envio das mensagens</b> — ${t.length} nomes · 📨 enviados: <b>${env.length}</b> · ✅ já entraram no site: <b>${ent.length}</b> · ⏳ falta enviar: <b style="color:#f59e0b">${falta.length}</b>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${b('','Todos')}${b('falta','⏳ Falta enviar')}${b('naoentrou','Ainda não entraram')}${b('entrou','✅ Já entraram')}</div>
+   ${filtroLogin==='falta'&&falta.length?`<div style="font-size:14px;margin-top:8px">${falta.map(esc).join(' · ')}</div>`:''}</div>`}
+function telaAcessos(){nvVigiaUids();
   if(verCartoes)return telaCartoes();
   const bl=idsBloq(),log=logBloq(),novos=log.filter(x=>!x.visto);
   const quandoDe=n=>{const b=Object.values(BLQ).find(x=>x.nome===n);return b?new Date(b.quando).toISOString():null};
@@ -2522,10 +2536,13 @@ function telaAcessos(){
    ${NV.on?`<div style="margin:10px 0;padding:10px;border:1px dashed var(--line);border-radius:10px"><button class="btn" onclick="nvImportaS21()">📥 Importar nomes do S-21</button>
      <span style="font-size:13px;color:var(--sub);margin-left:6px">Traz todos os nomes do Relatório, com a função marcada no S-21 (ancião / servo).</span><div id="msgImp" style="margin-top:6px;font-size:14px"></div></div>`:''}
    <p style="color:var(--sub);font-size:14px;margin:6px 0 10px">Todos os nomes (ID) que podem entrar no site. <b>Bloquear</b> nega o acesso da pessoa. Depois de 3 erros no login, o ID também fica bloqueado até um ancião desbloquear aqui. No site real, os nomes vêm dos cartões S-21.</p>
+   ${resumoEnvio()}
    <div class="s3wrap"><table class="s3" style="min-width:0"><thead><tr><th style="text-align:left;padding-left:12px">Nome (ID)</th><th>Número pessoal</th><th>Situação</th><th>Mudou de<br>congregação</th></tr></thead><tbody>
-   ${[...PUBLICADORES].sort((a,b)=>bl.includes(b)-bl.includes(a)||negados().includes(b)-negados().includes(a)||a.localeCompare(b)).map(n=>`<tr class="${bl.includes(n)?'linha-bloq':negados().includes(n)?'linha-neg':''}"><td class="nome">${esc(n)}${ehSuper(n)?`<br><span class="tag" style="margin-left:0">${rotSuper(n)}</span>`
+   ${[...PUBLICADORES].filter(n=>!filtroLogin||(filtroLogin==='falta'?!ENVIADOS[pidDe(n)]&&!entrouEm(n):filtroLogin==='entrou'?!!entrouEm(n):!entrouEm(n))).sort((a,b)=>bl.includes(b)-bl.includes(a)||negados().includes(b)-negados().includes(a)||a.localeCompare(b)).map(n=>`<tr class="${bl.includes(n)?'linha-bloq':negados().includes(n)?'linha-neg':''}"><td class="nome">${esc(n)}${ehSuper(n)?`<br><span class="tag" style="margin-left:0">${rotSuper(n)}</span>`
        :`<br><select style="margin-top:6px;padding:4px 6px;font-size:13px;width:auto" onchange="setPapel('${esc(n)}',this.value)">${[['pub','Publicador'],['servo','Servo ministerial'],['anciao','Ancião']].map(([k,t])=>`<option value="${k}" ${(PAPEL[n]||'pub')===k?'selected':''}>${t}</option>`).join('')}</select>`}
-       ${NV.on?`<br><span style="font-size:11px;color:var(--sub)">${NVP[pidDe(n)]&&NVP[pidDe(n)].uid?'conta ✔':'⏳ criando conta…'}</span>`:''}</td>
+       ${NV.on?`<br><span style="font-size:11px;color:var(--sub)">${NVP[pidDe(n)]&&NVP[pidDe(n)].uid?'conta ✔':'⏳ criando conta…'}</span>
+        <br><label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;cursor:pointer"><input type="checkbox" style="width:18px;height:18px" ${ENVIADOS[pidDe(n)]?'checked':''} onchange="marcaEnviado('${esc(n)}',this.checked)"> 📨 Mensagem enviada</label>
+        <br><span style="font-size:12px;${entrouEm(n)?'color:var(--verde)':'color:var(--sub)'}">${entrouEm(n)?'✅ Já entrou no site ('+fmtEntrou(entrouEm(n))+')':'— ainda não entrou'}</span>`:''}</td>
      <td><span class="codigo">${CODIGOS[n]}</span><br><button class="btn cinza mini" onclick="if(confirmaNovo('${esc(n)}'))abrirAba('ancioes')">Novo código</button> <button class="btn cinza mini" onclick="abreCartoes('${esc(n)}')">🖨️ Mensagem</button></td>
      <td>${negados().includes(n)?`<span style="color:#f97316;font-size:14px">⛔ Acesso negado</span><br><button class="btn mini" onclick="liberaNeg('${esc(n)}')">Liberar acesso</button>`
         :bl.includes(n)?`<span style="color:#ef4444">🔒 Bloqueado</span><br><button class="btn mini" onclick="desbloqID('${esc(n)}')">Desbloquear</button>`
