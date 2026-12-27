@@ -184,7 +184,7 @@
 .ind-cel-lista button.apagar{color:var(--alerta)}
 .ind-dlg label{display:block;margin:0 0 .7rem}
 .ind-dlg label span{display:block;font-size:.85rem;color:var(--suave);margin:0 0 .2rem}
-.ind-dlg input[type=date],.ind-dlg input[type=time]{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid #33497f;border-radius:9px;font:inherit;background:#0b1731;color:#e8eefc}
+.ind-dlg input[type=date],.ind-dlg input[type=time]{width:100%;box-sizing:border-box;padding:.5rem .6rem;border:1px solid #33497f!important;border-radius:9px;font:inherit;background:#0b1731!important;color:#e8eefc!important;-webkit-text-fill-color:#e8eefc;color-scheme:dark;opacity:1}
 .ind-etq.visita{background:#4a3a0d!important;color:#fde68a!important}
 .ind-sec{margin:.75rem 0 .1rem;font-size:.75rem;font-weight:700;letter-spacing:.09em;color:#93c5fd}
 .ind-reu.fim .ind-sec{color:#86efac}
