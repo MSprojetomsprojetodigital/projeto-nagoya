@@ -404,7 +404,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228a';
+const VERSAO='20261228b';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1887,10 +1887,10 @@ async function contasCarrega(){if(nvSessao()&&(nvPapel()==='anciao'||nvPapel()==
   if(ancSub==='contas')abrirAba('ancioes')}
 async function contasSalva(d){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').put(d);t.oncomplete=ok})}
 async function contasApagaDB(id){const db=await abreDBContas();return new Promise(ok=>{const t=db.transaction('docs','readwrite');t.objectStore('docs').delete(id);t.oncomplete=ok})}
-const PERM=12,AUDF=13; // pastas "Registro Permanente" e "Auditorias": uma só cada, valem para todos os anos e nunca são apagadas sozinhas
-const pastaEspecial=m=>m===PERM||m===AUDF;
+const PERM=12,AUDF=13,RESOL=14; // pastas "Resoluções" e "Registro Permanente" e "Auditorias": uma só cada, valem para todos os anos e nunca são apagadas sozinhas
+const pastaEspecial=m=>m===PERM||m===AUDF||m===RESOL;
 function contasDoMes(a,m){return (CONTAS_DOCS||[]).filter(d=>d.mes===m&&(pastaEspecial(m)||d.ano===a)).sort((x,y)=>pastaEspecial(m)?(y.ano-x.ano)||(x.id-y.id):x.id-y.id)}
-const nomePasta=m=>m===PERM?'📌 Registro Permanente':m===AUDF?'🔍 Auditorias':MESES_CT[m];
+const nomePasta=m=>m===PERM?'📌 Registro Permanente':m===AUDF?'🔍 Auditorias':m===RESOL?'📜 Resoluções':MESES_CT[m];
 // Os documentos que antes estavam marcados como auditoria dentro dos meses vão para a pasta Auditorias
 /* Auditorias (S-25b): a cada 3 meses, pelos trimestres do ano de serviço (set–ago).
    Ano de serviço 2027 = setembro de 2026 a agosto de 2027. */
@@ -2025,11 +2025,11 @@ function telaContas(){
   if(contasMes===null){
     const anc=papel==='anciao';
     const qp=contasDoMes(contasAno,PERM).length;
-    const cartaoEsp=(m,txt)=>{const q=contasDoMes(contasAno,m).length;return `<button class="cartao" style="cursor:pointer;text-align:center;padding:14px 8px;margin:0;width:100%;font:inherit;color:inherit;border:2px solid ${m===PERM?'var(--ouro)':'#7c3aed'}" onclick="contasMes=${m};abrirAba('ancioes')">
+    const cartaoEsp=(m,txt)=>{const q=contasDoMes(contasAno,m).length;return `<button class="cartao" style="cursor:pointer;text-align:center;padding:14px 8px;margin:0;width:100%;font:inherit;color:inherit;border:2px solid ${m===PERM?'var(--ouro)':m===RESOL?'#0d9488':'#7c3aed'}" onclick="contasMes=${m};abrirAba('ancioes')">
        <div style="font-size:30px">${q?'📂':'📁'}</div><div style="font-weight:700;margin-top:4px">${nomePasta(m)}</div>
        <div class="vazio" style="font-size:13px">${q?q+' documento'+(q>1?'s':''):'vazia'} · ${txt}</div></button>`};
     const velhas=audNosMeses().length;
-    return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 10px">${cartaoEsp(PERM,'todos os anos, nunca é apagada sozinha')}${cartaoEsp(AUDF,'a cada 3 meses, por trimestre')}</div>
+    return topo+(anc?contasCaixaEnvio(mi,ma):'')+`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0 0 10px">${cartaoEsp(PERM,'todos os anos, nunca é apagada sozinha')}${cartaoEsp(AUDF,'a cada 3 meses, por trimestre')}${cartaoEsp(RESOL,'todos os anos, nunca é apagada sozinha')}</div>
       ${velhas?`<div class="cartao" style="border:2px dashed #7c3aed;padding:12px 14px">${velhas} documento${velhas>1?'s':''} que estava${velhas>1?'m':''} marcado${velhas>1?'s':''} como auditoria ainda ${velhas>1?'estão':'está'} dentro dos meses.
         <button class="btn" style="margin-top:8px;background:#7c3aed;color:#fff" onclick="contasMoveAud()">🔍 Mover para a pasta Auditorias</button></div>`:''}
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${MESES_CT.map((n,m)=>{const q=contasDoMes(contasAno,m).length,k=contasAno+'-'+m,mk=CONTAS_SEL.has(k);
