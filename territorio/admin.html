@@ -492,7 +492,27 @@ function cst(c){var m=CM[CC[c]];return m?"background:"+m[0]+";color:"+m[1]:"";}
 function mq(jp,en){var q=un(jp||en).trim();if(jp&&q&&!/[県市]/.test(q)&&/区/.test(q))q="愛知県名古屋市"+q;return q;}
 function pin(x){var L=un(x[11]||"").trim();if(/^https?:\/\//.test(L))return esc(L);return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq(x[6],x[4]));}
 function dmy(t){var d=new Date(t);return("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear();}
-function save(tid){PUBD=true;var s=S[tid],v=JSON.stringify({g:s.g,h:s.h,vh:s.vh,ar:s.ar,u:s.u||[]});LAST[tid]=v;try{if(DB)DB.doc("territorios/t"+tid).set({data:v}).catch(function(e){alert("Não foi possível salvar ("+(e.code||e)+"). Avise o responsável.");});else localStorage.setItem("t"+tid,v);}catch(e){}}
+function save(tid,modo){PUBD=true;var s=S[tid];if(!s)return;var v=JSON.stringify({g:s.g,h:s.h,vh:s.vh,ar:s.ar,u:s.u||[]});LAST[tid]=v;
+ if(!DB){try{localStorage.setItem("t"+tid,v);}catch(e){}return;}
+ if(modo==="tudo"||!DB.runTransaction){DB.doc("territorios/t"+tid).set({data:v}).catch(function(e){alert("Não foi possível salvar ("+(e.code||e)+"). Avise o responsável.");});return;}
+ // Grava juntando com a versão mais nova da nuvem: as datas/condições das portas e o histórico de visitas de outras
+ // pessoas nunca são apagados por um aparelho com a página aberta há muito tempo (dados velhos).
+ //  modo "u": só o histórico de uso (início/fim) · modo "h": só o registro de mudanças · sem modo: portas/grupos (estrutura)
+ var ref=DB.doc("territorios/t"+tid),novo=null;
+ DB.runTransaction(function(tr){return tr.get(ref).then(function(sn){
+   var o=null;try{o=sn.exists?JSON.parse(sn.data().data||"null"):null;}catch(e){o=null;}
+   if(!o||Array.isArray(o)||!o.g){novo=v;tr.set(ref,{data:novo});return;}
+   var L=JSON.parse(v);
+   if(modo==="u"){o.u=L.u;}
+   else if(modo==="h"){o.h=L.h;}
+   else{var mk={};o.g.forEach(function(g){(g.r||[]).forEach(function(r){if(r[10])mk[r[10]]=r;});});
+     L.g.forEach(function(g){(g.r||[]).forEach(function(r){var c=r[10]&&mk[r[10]];if(c){r[0]=c[0];r[1]=c[1];}});});
+     var vh=o.vh||{};Object.keys(L.vh||{}).forEach(function(k){var a=vh[k]||[],ts={};a.forEach(function(e){ts[e.t+"|"+e.d+"|"+e.c]=1;});(L.vh[k]||[]).forEach(function(e){if(!ts[e.t+"|"+e.d+"|"+e.c])a.push(e);});a.sort(function(x,y){return x.t-y.t;});vh[k]=a;});
+     var hs={},h=[];(L.h||[]).concat(o.h||[]).forEach(function(e){var c=e.t+"|"+(e.k||"")+"|"+(e.pr||"")+"|"+(e.po||"");if(!hs[c]){hs[c]=1;h.push(e);}});h.sort(function(x,y){return y.t-x.t;});
+     o={g:L.g,h:h,vh:vh,ar:L.ar,u:o.u||L.u||[]};}
+   novo=JSON.stringify(o);tr.set(ref,{data:novo});});})
+ .then(function(){if(novo&&novo!==LAST[tid]){LAST[tid]=novo;load(tid,novo);if(tid===CUR||ADM)render();}})
+ .catch(function(e){alert("Não foi possível salvar ("+(e.code||e)+"). Confira a internet e tente de novo.");});}
 // Data ou condição de UMA porta: lê a versão mais nova da nuvem e muda só essa porta (transação).
 // Assim, duas pessoas no mesmo território ao mesmo tempo não apagam a data uma da outra.
 function savePorta(tid,k,ci,val){PUBD=true;if(!DB||!DB.runTransaction||!k){save(tid);return;}
@@ -500,10 +520,10 @@ function savePorta(tid,k,ci,val){PUBD=true;if(!DB||!DB.runTransaction||!k){save(
  DB.runTransaction(function(tr){return tr.get(ref).then(function(sn){
    var o=null;try{o=sn.exists?JSON.parse(sn.data().data||"null"):null;}catch(e){o=null;}
    var x=null;if(o&&!Array.isArray(o)&&o.g)o.g.forEach(function(g){(g.r||[]).forEach(function(r){if(r[10]===k)x=r;});});
-   if(!x){var s=S[tid];novo=JSON.stringify({g:s.g,h:s.h,vh:s.vh,ar:s.ar,u:s.u||[]});tr.set(ref,{data:novo});return;}  // porta ainda não está na nuvem: grava o território todo, como antes
+   if(!x){novo=null;return;}  // porta ainda não está na nuvem (porta nova): grava depois juntando com a nuvem
    x[ci]=val;o.vh=o.vh||{};(o.vh[k]=o.vh[k]||[]).push({t:Date.now(),d:x[0],c:x[1]});
    novo=JSON.stringify(o);tr.set(ref,{data:novo});});})
- .then(function(){if(novo&&novo!==LAST[tid]){LAST[tid]=novo;load(tid,novo);if(tid===CUR||ADM)render();}})
+ .then(function(){if(novo===null){save(tid);return;}if(novo&&novo!==LAST[tid]){LAST[tid]=novo;load(tid,novo);if(tid===CUR||ADM)render();}})
  .catch(function(e){alert("Não foi possível salvar ("+(e.code||e)+"). Confira a internet e tente de novo.");});}
 function saveGen(){var v=JSON.stringify({rs:RS,area:AREA,dl:DL,le:LE,tg:window.TG||{},gx:window.GX||[],zid:window.ZID||"860 418 5501",rsn:window.RSN||[],pc:window.PC||{},mc2:window.MC||{},gn:window.GN||{},rk:window.RK||[]});LAST.gen=v;try{if(gen)gen.set({data:v});else localStorage.setItem("tgeral",v);}catch(e){}}
 function saveCfg(){try{if(cfg){cfg.set({pin:PH,master:MK});if(window.FB_DB)FB_DB.doc("territorios/pin").set({pin:PH||null});}else{localStorage.setItem("t7pin",PH||"");localStorage.setItem("t7mk",MK||"");}}catch(e){}}
@@ -764,7 +784,7 @@ function doReset(){
    if(recente(x[0])){nk++;kept.push({tid:tid,g:un(g.n||""),pr:un(x[2]),po:un(x[3]),en:un(x[4]),d:x[0],c:x[1]||""});return true;}
    x[0]="";x[1]="";return true;
   });});
-  save(tid);});
+  save(tid,'tudo');});
  window.RK=window.RK||[];RK.unshift({t:t,n:nk,p:kept});if(RK.length>12)RK.length=12;
  RS.unshift(t);RC=0;saveGen();render();
  var m=document.getElementById("rsm");if(m)m.textContent="Reset feito. Datas e condições apagadas, histórico guardado."+(nk?" "+nk+" porta(s) visitada(s) nos últimos "+RKEEP+" dias foram mantidas.":"")+(nr?" "+nr+" porta(s) vazia(s), inexistente(s) ou de outro idioma foram para Portas retiradas no reset.":"");
@@ -1301,11 +1321,11 @@ window.MODO="admin";
  window.usoHooks=function(){if(window.__usoH)return;window.__usoH=1;
   var _tl=trLog;trLog=function(e){_tl(e);try{var f=e.from,t=e.to,k=e.k;
    if(e.undo){var sf=S[f],st=S[t],mud={};if(sf&&sf.u&&sf.u[0]&&!sf.u[0].f&&sf.u[0].i===k){sf.u.shift();mud[f]=1;}
-    if(st&&st.u&&st.u[0]&&st.u[0].f===k&&!usAberto(t)){var u=st.u[0];delete u.f;delete u.mf;delete u.bf;delete u.n;delete u.tot;delete u.p;mud[t]=1;}Object.keys(mud).forEach(save);return;}
-   var m={};if(f&&S[f]&&f!==t){var ab=usAberto(f),fim=(ab&&ab.i&&k<ab.i)?hojeISO():k;usFecha(f,fim,"Trocado para "+tlab(t),e.by);m[f]=1;}if(t&&S[t]&&f!==t&&usAbre(t,k,e.by,"Troca de "+(f?tlab(f):"—")))m[t]=1;Object.keys(m).forEach(save);}catch(er){}};
+    if(st&&st.u&&st.u[0]&&st.u[0].f===k&&!usAberto(t)){var u=st.u[0];delete u.f;delete u.mf;delete u.bf;delete u.n;delete u.tot;delete u.p;mud[t]=1;}Object.keys(mud).forEach(function(t){save(t,'u');});return;}
+   var m={};if(f&&S[f]&&f!==t){var ab=usAberto(f),fim=(ab&&ab.i&&k<ab.i)?hojeISO():k;usFecha(f,fim,"Trocado para "+tlab(t),e.by);m[f]=1;}if(t&&S[t]&&f!==t&&usAbre(t,k,e.by,"Troca de "+(f?tlab(f):"—")))m[t]=1;Object.keys(m).forEach(function(t){save(t,'u');});}catch(er){}};
   document.addEventListener("change",function(e){var el=e.target;if(!el.dataset||!el.dataset.k||!CUR||!S[CUR])return;if(!(el.classList.contains("cs")||el.closest&&el.closest("td.dt")))return;
    setTimeout(function(){var tid=CUR,mud=false,pe=pendentes(tid);if(!usAberto(tid)&&pe.p.length>0&&pe.p.length<pe.tot){var d=hojeISO();mud=usAbre(tid,d,"","Primeira porta marcada")||mud;}
-    if(usAberto(tid)&&pe.p.length===0){mud=usFecha(tid,hojeISO(),"Concluído — todas as portas feitas","")||mud;}if(mud)save(tid);},50);});};
+    if(usAberto(tid)&&pe.p.length===0){mud=usFecha(tid,hojeISO(),"Concluído — todas as portas feitas","")||mud;}if(mud)save(tid,'u');},400);});};
  window.usFechaTodosReset=function(por){Object.keys(S).forEach(function(tid){if(usAberto(tid)){usFecha(tid,hojeISO(),"Reset dos territórios",por);}});};
  function usLimpa(L){var r=[];L.forEach(function(x){if(x.i&&x.i===x.f&&x.mi==="Primeira porta marcada"&&/^Concluído — todas/.test(x.mf||"")&&!x.n)return;r.push(x);});
   for(var j=0;j<r.length-1;j++){var x=r[j],y=r[j+1];if(!x.i&&y.i&&y.f===x.f){r[j]=Object.assign({},y,{mf:x.mf||y.mf,bf:x.bf||y.bf,n:x.n,tot:x.tot,p:x.p});r.splice(j+1,1);}}return r;}
@@ -1322,8 +1342,8 @@ window.MODO="admin";
      return'<tr><td>'+fdt(x.i)+(x.mi?'<br><span class="hn">'+esc(x.mi)+'</span>':'')+'</td><td>'+fdt(x.f)+'</td><td>'+dias+'</td><td>'+esc(x.mf||"")+(x.bf?'<br><span class="hn">por '+esc(x.bf)+'</span>':'')+'</td><td>'+(x.n?'<details><summary><b>'+x.n+'</b> de '+(x.tot||"?")+'</summary><ul class="usl">'+(x.p||[]).map(function(p){return'<li>'+esc(p)+'</li>';}).join("")+'</ul></details>':'<span class="pcp">Todas feitas</span>')+'</td></tr>';}).join("")+'</table>';}
    else h+='<p class="hn">Nenhum período terminado ainda.</p>';h+='</div>';});});
   b.innerHTML=h;};
- document.addEventListener("click",function(e){var d=e.target.dataset||{};if(d.usi){if(usAbre(d.usi,hojeISO(),"","Começado manualmente")){save(d.usi);renderAdm();}}
-  if(d.usf){if(usFecha(d.usf,hojeISO(),"Encerrado manualmente","")){save(d.usf);renderAdm();}}});
+ document.addEventListener("click",function(e){var d=e.target.dataset||{};if(d.usi){if(usAbre(d.usi,hojeISO(),"","Começado manualmente")){save(d.usi,'u');renderAdm();}}
+  if(d.usf){if(usFecha(d.usf,hojeISO(),"Encerrado manualmente","")){save(d.usf,'u');renderAdm();}}});
  // ---------- botão Finalizar território (no fim da página do território) ----------
  window.finalBar=function(){var vt=document.getElementById("vt");if(!vt)return;
   function poe(){if(!CUR||!S[CUR]||vt.hidden)return;var w=vt.querySelector(".wrap")||vt;if(w.querySelector(".fimbar"))return;var a=usAberto(CUR),pe=pendentes(CUR),ja=(function(){try{return localStorage.getItem("tlang")==="ja";}catch(e){return false;}})();
@@ -1499,7 +1519,7 @@ window.MODO="admin";
    if(d.hpok){e.stopPropagation();var bx4=t.closest(".apx"),pn=bx4.querySelector(".app").value.trim();
     if(!PH||await hash(pn)!==PH){bx4.querySelector(".apm").textContent=" Senha incorreta.";return;}
     var tudo=d.hpok==="*",set={};if(!tudo)d.hpok.split(",").forEach(function(k){set[k]=1;});
-    Object.keys(S).forEach(function(tid){var h=S[tid].h||[],nh=tudo?[]:h.filter(function(x){return!set[tid+"|"+x.t];});if(nh.length!==h.length){S[tid].h=nh;save(tid);}});
+    Object.keys(S).forEach(function(tid){var h=S[tid].h||[],nh=tudo?[]:h.filter(function(x){return!set[tid+"|"+x.t];});if(nh.length!==h.length){S[tid].h=nh;save(tid,'h');}});
     renderAdm();return;}
   },true);
   function nz(x){return String(x||"").toLowerCase().normalize("NFKC").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[\s\-ー－・,.]/g,"");}
