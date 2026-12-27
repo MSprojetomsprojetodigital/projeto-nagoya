@@ -404,7 +404,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261227j';
+const VERSAO='20261227k';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1024,7 +1024,7 @@ function telaAnciaos(){
     <input id="kLogin" type="password" inputmode="numeric" maxlength="6" style="text-align:center;font-size:22px;letter-spacing:8px" onkeydown="if(event.key==='Enter')abreListaLogin()">
     <div class="erro" id="erroKLogin"></div><button class="btn" style="width:100%" onclick="abreListaLogin()">Abrir</button></div>`;
     return `<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn cinza" style="padding:9px 16px" onclick="fechaListaLogin()">🔒 Fechar a Lista do login</button></div>`+telaAcessos()}
-  if(ancSub==='secretario')return blocoJwhub()+telaS147()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
+  if(ancSub==='secretario')return blocoBackup()+blocoJwhub()+telaS147()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
   if(ancSub==='servico')return (NV.on?`<div class="cartao" style="padding:12px 16px"><button class="btn" onclick="terrMigrar()">📥 Copiar os territórios do site antigo</button> <span style="font-size:13px;color:var(--sub)">Uma vez só (ou de novo antes de lançar). O site antigo não muda.</span><div id="msgTerrMig" style="margin-top:6px;font-size:14px"></div></div>`:'')+`<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq(URL_TERRITORIO_ADMIN)}" title="Territórios — Anciãos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
@@ -1382,6 +1382,35 @@ function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-
 
 
 
+
+/* ===== Backup do site inteiro (Secretário): baixa um arquivo .json com tudo o que está na nuvem ===== */
+const BK_RTDB=['membros','config','s3','relatorios','s88','s21','inativos','contatos','remocoes','visitas61','acesso',
+  'portal/pessoas','portal/supers','portal/privado','portal/senhas','portal/uids','portal/geral','portal/anc','portal/anuncios','portal/contas','portal/visita','portal/bloqLogin','portal/enqResp'];
+const BK_FS=['territorios','dp_programacao','dp_config','dp_notas','dp_inscricoes','vm_config','vm_semanas','vm_apostila','vm_designacoes','vm_privado','vm_entrada','vm_s89',
+  'ag_anuncios','ag_arquivos','ind_programacao','ind_config','ind_nomes','ind_celebracao','portal_uids'];
+function bkValor(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(bkValor);
+  if(typeof v.toMillis==='function')return {__tipo:'data',ms:v.toMillis()};if(typeof v.toBase64==='function')return {__tipo:'bytes',b64:v.toBase64()};
+  if(v.latitude!==undefined&&v.longitude!==undefined&&Object.keys(v).length===2)return v;const o={};for(const k in v)o[k]=bkValor(v[k]);return o}
+async function fazBackup(){const m=t=>{const e=document.getElementById('msgBk');if(e)e.textContent=t};
+  if(!NV.on||!NV.user)return m('Entre pela nuvem (responsável) para fazer o backup.');
+  const b=document.getElementById('btBk');if(b)b.disabled=true;
+  const bk={site:'Congregação Nagoya de Língua Portuguesa (projeto-nagoya)',feito:new Date().toISOString(),por:(NV.eu&&NV.eu.nome)||(NV.dono?'Responsável':''),realtime:{},firestore:{},semAcesso:[]};
+  try{let i=0;for(const k of BK_RTDB){i++;m(`⏳ Copiando ${i}/${BK_RTDB.length+BK_FS.length}: ${k}…`);
+      try{const v=(await NV.db.ref(k).once('value')).val();if(v!==null)bk.realtime[k]=v}catch(e){bk.semAcesso.push(k)}}
+    const fs=nvFs();for(const c of BK_FS){i++;m(`⏳ Copiando ${i}/${BK_RTDB.length+BK_FS.length}: ${c}…`);
+      try{const q=await fs.collection(c).get();if(!q.empty){bk.firestore[c]={};q.forEach(d=>bk.firestore[c][d.id]=bkValor(d.data()))}}catch(e){bk.semAcesso.push(c)}}
+    const txt=JSON.stringify(bk),blob=new Blob([txt],{type:'application/json'}),a=document.createElement('a'),d=new Date(),z=n=>String(n).padStart(2,'0');
+    a.href=URL.createObjectURL(blob);a.download=`backup-site-nagoya-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+    const mb=(blob.size/1048576).toFixed(1);
+    m(`✔ Backup pronto (${mb} MB): ${Object.keys(bk.realtime).length+Object.keys(bk.firestore).length} partes copiadas.`+(bk.semAcesso.length?` ⚠️ Sem acesso a: ${bk.semAcesso.join(', ')} — faça o backup entrando como responsável.`:' Guarde o arquivo num lugar seguro (pendrive, Google Drive).'));
+    try{ls('ultimoBackup',d.toISOString());}catch(e){}}
+  catch(e){m('Não foi possível fazer o backup: '+(e.message||e))}
+  finally{if(b)b.disabled=false}}
+function blocoBackup(){const u=ls('ultimoBackup');return `<div class="cartao" style="padding:12px 16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <button class="btn" id="btBk" style="background:#15803d;color:#fff" onclick="fazBackup()">💾 Fazer backup do site inteiro</button>
+  <span style="font-size:13px;color:var(--sub)">Baixa um arquivo com tudo: login, relatórios, S-21, S-88, territórios, discursos, Vida e Ministério, anúncios, contas, cartas e documentos.${u?' Último backup neste aparelho: '+new Date(u).toLocaleString('pt-BR')+'.':''}</span></div>
+  <div id="msgBk" style="margin-top:6px;font-size:14px"></div>
+  <p style="font-size:12px;color:var(--sub);margin:6px 0 0">🔒 O arquivo tem dados pessoais e senhas: guarde só com você, nunca envie para ninguém.</p></div>`}
 /* ===== Programação da visita do superintendente de circuito (A3)
    portal/geral/visita (anciãos) · portal/geral/visitaResp (cada irmão põe e tira o próprio nome) */
 let VS=null,VS_RESP={},vsEd=null,vsVer=true;
