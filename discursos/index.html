@@ -1904,12 +1904,12 @@ function vmSemanaHtml(s){
   return `<div class="vm-semana${atual ? " atual" : ""}">${s.visita ? `<p class="vm-visita">${VM_VISITA_TITULO}</p>` : ""}<h3>${esc(String(s.data || "").toUpperCase())} | ${esc(s.leitura)}${s.obs ? `<span class="obs">${esc(s.obs)}</span>` : ""}</h3>`
     + (!vmTemNomes(s) ? `</div>` : `<table class="vm-tab"><colgroup><col style="width:.45rem"><col style="width:3.4rem"><col><col style="width:24%"><col style="width:24%"></colgroup><tbody>${linhas}</tbody></table></div>`);
 }
-// Rótulo na lista de semanas: sem nada se já tem nomes; a observação (ex.: Assembleia de Circuito) se houver; senão "(sem nomes)"
+// Rótulo na lista de semanas: ✔ quando já tem nomes; a observação (ex.: Assembleia de Circuito) se houver
 function vmRotuloSemana(s){
   const d = S.vmDes[s.id];
-  if (d && d.presidente) return "";
   const obs = String((d && d.observacao) || "").trim();
-  return obs ? ` (${esc(obs)})` : " (sem nomes)";
+  // as semanas já preparadas (com nomes) ganham ✔; as outras ficam sem marca
+  return (obs ? ` (${esc(obs)})` : "") + (d && d.presidente ? "  ✔" : "");
 }
 // Só entram no quadro as semanas que já têm nomes (ou uma observação, como Assembleia de Circuito)
 const vmTemNomes = s => (s.linhas || []).some(l => [l.nome, l.estudante].some(n => { n = String(n || "").trim(); return n && !n.startsWith("("); }));
