@@ -513,7 +513,8 @@ dialog .acoes{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem}
 
   <section id="v-fora" hidden>
     <p class="ajuda">Oradores da congregação que vão fazer discurso em outra congregação. Aparece no quadro de anúncios, embaixo da programação, a partir da data de hoje. <span class="estado" id="estado-fora" aria-live="polite"></span></p>
-    <div class="barra">
+    <!-- link antigo: não é mais necessário (anciãos e servos colocam pelo portal, aba Discurso fora) -->
+    <div class="barra" style="display:none">
       <div class="grow"><strong>Link para os anciãos e servos ministeriais</strong>
         <p class="ajuda" style="margin:.2rem 0 0">Envie este link. Eles colocam o próprio discurso fora, e aparece aqui, no quadro de anúncios e na lista abaixo.</p>
         <code id="link-fora" style="display:block;margin-top:.4rem;word-break:break-all"></code></div>
