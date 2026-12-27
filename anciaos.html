@@ -40,6 +40,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);ba
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
 header h1{font-size:20px;letter-spacing:.6px;word-spacing:3px;line-height:1.35}header small{display:block;color:var(--sub);font-size:12px;letter-spacing:3px;word-spacing:4px;margin-top:6px}
 .usuario{font-size:14px;color:var(--sub)}
+#relogio{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);cursor:pointer;vertical-align:middle}#relogio.fim{color:#fff;background:#b91c1c;border-color:#b91c1c}
 .globo-site{text-align:center;padding:10px 0 30px}
 .globo-mini{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 6px #4aa3ff88)}
 @media (max-width:700px){.globo-mini{width:40px;height:40px}}
@@ -352,7 +353,7 @@ body.claro .tema-btn{background:#e4f0fd}
 <section id="site" class="tela">
   <header>
     <div style="display:flex;align-items:center;gap:12px"><canvas id="globo2" width="140" height="140" class="globo-mini" aria-hidden="true"></canvas><div><h1>Congregação Nagoya de Língua Portuguesa</h1><small id="subTit">TERRITÓRIO · ANÚNCIOS · REUNIÕES</small></div></div>
-    <div class="usuario"><button class="tema-btn" onclick="trocaTema()" id="temaBtn"></button> &nbsp;<span id="quem"></span> &nbsp;<button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="sair()">Sair</button></div>
+    <div class="usuario"><button class="tema-btn" onclick="trocaTema()" id="temaBtn"></button> &nbsp;<span id="quem"></span> &nbsp;<button type="button" id="relogio" title="Se ficar sem mexer, o site fecha sozinho quando chegar a zero. Mexendo, volta para 30 minutos." onclick="sessRenova()" style="display:none"></button> <button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="sair()">✕ Fechar</button></div>
   </header>
   <div class="topo-fixo">
   <nav id="abas">
@@ -404,7 +405,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228g';
+const VERSAO='20261228h';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -463,7 +464,7 @@ const nvRef=p=>NV.db.ref('portal'+(p?'/'+p:''));
   NV.app=firebase.apps.length?firebase.app():firebase.initializeApp(window.CONFIG_FIREBASE);
   NV.auth=NV.app.auth();NV.db=NV.app.database();NV.ok=true;
   NV.auth.onAuthStateChanged(u=>{NV.user=u&&!u.isAnonymous?u:null;nvConfereSessao(u);if(NV.user&&!NV.user.isAnonymous&&NV.user.uid!==window.CONFIG_DONO_UID)try{NV.db.ref('portal/uids/'+NV.user.uid+'/entrou').set(Date.now()).catch(()=>{})}catch(e){} // marca que a pessoa já entrou no site (aparece na Lista do login)
-   NV.dono=!!u&&u.uid===window.CONFIG_DONO_UID;try{preparaLogin()}catch(e){}})}catch(e){NV.ok=false}})();
+   NV.dono=!!u&&u.uid===window.CONFIG_DONO_UID;try{preparaLogin()}catch(e){}try{sessRestaura(u)}catch(e){}})}catch(e){NV.ok=false}})();
 async function nvEntra(nome,num){if(!NV.ok||!nome||!num)return null;const c=credDe(nome,num);
   try{const r=await NV.auth.signInWithEmailAndPassword(c.email,c.senha);return r.user}catch(e){return null}}
 function nvVigiaEu(u){try{NV.db.ref('portal/uids/'+u.uid).on('value',s=>{const v=s.val();if(!v||!NV.eu||NV.eu.pid!==v.pid)return;
@@ -816,7 +817,7 @@ async function entrar(){
      if(eu&&await nvSenhaOk('pub',s,SENHA_PUB)){
        if(eu.negado){await NV.auth.signOut();e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
        NV.eu=eu;NV.uidSessao=u.uid;nvVigiaEu(u);nvPapelLocal();nvAtivaDados();ls('errosLogin',null);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
-       document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);return}
+       document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);sessGrava(u.uid);return}
      try{await NV.auth.signOut()}catch(x){}}}
   // Toda vez: ID (nome) + senha geral de 6 números + 2ª senha = código de 8 números da pessoa
   const n=nomeDig(),s=document.getElementById('senha').value,
@@ -847,7 +848,7 @@ async function entrarPapel(){
       if(eu.negado){await NV.auth.signOut();ls('adm_'+MODO,null);e.innerHTML='<div class="negado">⛔ Seu acesso foi negado.</div>';return}
       NV.eu=eu;NV.uidSessao=u.uid;nvPapelLocal();nvAtivaDados();ls('errosLogin',null);ls('adm_'+MODO,eu.nome);e.textContent='';['senha','nasc'].forEach(i=>document.getElementById(i).value='');
       papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];if(eu.papel==='anciao')nvAtivaAnc();
-      document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes');return}
+      document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes');sessGrava(u.uid);return}
     if(u&&eu&&!papelServe(eu.papel,MODO)){await NV.auth.signOut();ls('adm_'+MODO,null);e.textContent='Este link não é para a sua função. Use o link que os anciãos passaram para você.';return}
     if(u&&!salvo){try{await NV.auth.signOut()}catch(x){}}}
   const n=salvo||nomeDig(),s=document.getElementById('senha').value;
@@ -881,8 +882,37 @@ function loginResp(){if(!NV.ok)return alert('A nuvem não carregou. Verifique a 
   document.getElementById('okResp').onclick=vai;document.getElementById('rSenha').addEventListener('keydown',ev=>{if(ev.key==='Enter')vai()})}
 if(/[?&]responsavel/.test(location.search))setTimeout(()=>{try{abrirLogin()}catch(e){}if(MODO==='anciao')(NV.dono?entrarDono():loginResp())},1200);
 function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub='corpo';NV.eu={nome:'Responsável',papel:'anciao',coordDP:true};NV.uidSessao=NV.auth.currentUser&&NV.auth.currentUser.uid;nvPapelLocal();nvAtivaAnc();nvAtivaDados();
-  document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes')}
-function sair(){NV.uidSessao=null;loginAberto=false;if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
+  document.getElementById('quem').textContent='👤 Responsável';mostra('site');abrirAba('ancioes');if(NV.uidSessao)sessGrava(NV.uidSessao)}
+
+/* ---- Sessão: a pessoa continua dentro (mesmo se recarregar ou trocar de app) até tocar em ✕ Fechar.
+   Enquanto estiver mexendo, continua aberto; se ficar 30 min sem mexer, fecha sozinho. ---- */
+const SESS_MIN=30;let sessTimer=null,sessTentou=false;
+function sessLe(){try{const x=JSON.parse(ls('sessao_'+MODO)||'null');return x&&x.ate>Date.now()?x:null}catch(e){return null}}
+function sessGrava(uid){ls('sessao_'+MODO,JSON.stringify({uid,ate:Date.now()+SESS_MIN*60000}));sessRelogio()}
+function sessRenova(){const x=sessLe();if(x)sessGrava(x.uid)}
+let sessUlt=0;function sessMexeu(){const t=Date.now();if(t-sessUlt<5000)return;sessUlt=t;const x=sessLe();if(x&&document.getElementById('site').classList.contains('ativa')){x.ate=t+SESS_MIN*60000;ls('sessao_'+MODO,JSON.stringify(x))}}
+function sessOuve(d){if(!d||d.__sessOuve)return;d.__sessOuve=1;['pointerdown','keydown','scroll','touchstart','input','wheel'].forEach(ev=>d.addEventListener(ev,sessMexeu,{passive:true,capture:true}))}
+sessOuve(document);
+function sessOuveFrames(){document.querySelectorAll('iframe').forEach(f=>{try{sessOuve(f.contentDocument)}catch(e){}})}
+function sessPara(){clearInterval(sessTimer);sessTimer=null;const el=document.getElementById('relogio');if(el)el.style.display='none'}
+function sessRelogio(){clearInterval(sessTimer);const el=document.getElementById('relogio');
+  const tick=()=>{const x=sessLe();
+    if(!x){sessPara();if(document.getElementById('site').classList.contains('ativa')){sair();const e=document.getElementById('erroLogin');if(e)e.textContent='⏱ O site ficou 30 minutos sem uso e fechou sozinho. Entre de novo.'}return}
+    sessOuveFrames();const r=Math.max(0,Math.ceil((x.ate-Date.now())/1000));
+    el.textContent='⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');el.style.display='';el.classList.toggle('fim',r<=120)};
+  tick();sessTimer=setInterval(tick,1000)}
+async function sessRestaura(u){if(sessTentou)return;sessTentou=true;const x=sessLe();
+  if(!x){ls('sessao_'+MODO,null);return}
+  if(!u||u.uid!==x.uid||document.getElementById('site').classList.contains('ativa'))return;
+  if(u.uid===window.CONFIG_DONO_UID){if(MODO==='anciao'&&NV.dono)entrarDono();return}
+  const eu=await nvMeu(u);if(!eu||eu.negado){ls('sessao_'+MODO,null);return}
+  if(MODO==='pub'){NV.eu=eu;NV.uidSessao=u.uid;nvVigiaEu(u);nvPapelLocal();nvAtivaDados();
+    document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false)}
+  else{if(!papelServe(eu.papel,MODO))return;NV.eu=eu;NV.uidSessao=u.uid;nvPapelLocal();nvAtivaDados();
+    papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];if(eu.papel==='anciao')nvAtivaAnc();
+    document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes')}
+  sessRelogio()}
+function sair(){ls('sessao_'+MODO,null);sessPara();NV.uidSessao=null;loginAberto=false;if(NV.ok&&NV.user&&MODO==='pub'){NV.auth.signOut();NV.dados=false}NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
 /* ===== Abas dos publicadores ===== */
