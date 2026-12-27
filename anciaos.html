@@ -405,7 +405,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228i';
+const VERSAO='20261228j';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1435,6 +1435,10 @@ function bkValor(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v
   if(typeof v.toMillis==='function')return {__tipo:'data',ms:v.toMillis()};if(typeof v.toBase64==='function')return {__tipo:'bytes',b64:v.toBase64()};
   if(v.latitude!==undefined&&v.longitude!==undefined&&Object.keys(v).length===2)return v;const o={};for(const k in v)o[k]=bkValor(v[k]);return o}
 async function fazBackup(){const m=t=>{const e=document.getElementById('msgBk');if(e)e.textContent=t};
+  {const k=document.getElementById('bkChave');   // pede a chave mestre antes de baixar o backup
+   if(!CHAVE_MESTRE)return m('⚠️ A chave mestre ainda não foi criada (na aba 🔑 Senhas).');
+   if(!k||k.value!==CHAVE_MESTRE){m('🔑 Chave mestre incorreta.');if(k){k.value='';k.focus()}return}
+   k.value=''}
   if(!NV.on||!NV.user)return m('Entre pela nuvem (responsável) para fazer o backup.');
   const b=document.getElementById('btBk');if(b)b.disabled=true;
   const bk={site:'Congregação Nagoya de Língua Portuguesa (projeto-nagoya)',feito:new Date().toISOString(),por:(NV.eu&&NV.eu.nome)||(NV.dono?'Responsável':''),realtime:{},firestore:{},semAcesso:[]};
@@ -1450,6 +1454,7 @@ async function fazBackup(){const m=t=>{const e=document.getElementById('msgBk');
   catch(e){m('Não foi possível fazer o backup: '+(e.message||e))}
   finally{if(b)b.disabled=false}}
 function blocoBackup(){const u=ls('ultimoBackup');return `<div class="cartao" style="padding:12px 16px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+  <input id="bkChave" type="password" inputmode="numeric" maxlength="6" placeholder="Chave mestre" autocomplete="off" style="width:200px;margin:0" onkeydown="if(event.key==='Enter')fazBackup()">
   <button class="btn" id="btBk" style="background:#15803d;color:#fff" onclick="fazBackup()">💾 Fazer backup do site inteiro</button>
   <span style="font-size:13px;color:var(--sub)">Baixa um arquivo com tudo: login, relatórios, S-21, S-88, territórios, discursos, Vida e Ministério, anúncios, contas, cartas e documentos.${u?' Último backup neste aparelho: '+new Date(u).toLocaleString('pt-BR')+'.':''}</span></div>
   <div id="msgBk" style="margin-top:6px;font-size:14px"></div>
