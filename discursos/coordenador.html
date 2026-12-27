@@ -299,6 +299,7 @@ dialog .acoes{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem}
 @media (max-width:480px){.vm-propria .vm-propria-tema{grid-column:1/-1}}
 .vm-bol label span,.vm-obs span{display:block;font-size:.78rem;color:var(--suave)}
 .vm-obs{display:block;margin:.6rem 0 0}
+.vm-obs-op{display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 0}.vm-obs-op button{font:inherit;font-size:.82rem;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--linha);background:transparent;color:var(--tinta);cursor:pointer}.vm-obs-op button.on{background:var(--salvia,#4ade80);color:#0b1731;border-color:transparent;font-weight:600}
 .vm-pessoas{width:100%;border-collapse:collapse;font-size:.88rem}
 .vm-pessoas th{font-size:.75rem;color:var(--suave);text-align:center;padding:.3rem .25rem;border-bottom:2px solid var(--linha);vertical-align:bottom}
 .vm-pessoas th:first-child{text-align:left}
@@ -2442,7 +2443,8 @@ function renderVmPrep(){
   const av = vmAvisos(sem);
   corpo.innerHTML = `<div class="vm-semana">${vis ? `<p class="vm-visita">${VM_VISITA_TITULO}</p>` : ""}<h3>${esc(String(sem.data).toUpperCase())} | ${esc(sem.leitura)}</h3>
     <table class="vm-tab"><colgroup><col style="width:.45rem"><col style="width:3.4rem"><col><col style="width:25%"><col style="width:25%"></colgroup><tbody>${linhas}</tbody></table>
-    <label class="vm-obs"><span>Observação (aparece ao lado da data, ex.: Assembleia de circuito)</span><input type="text" id="vm-obs" value="${esc(d.observacao || "")}"></label>
+    <label class="vm-obs"><span>Observação (aparece ao lado da data, ex.: Assembleia de circuito, Congresso regional)</span><input type="text" id="vm-obs" value="${esc(d.observacao || "")}"></label>
+    <div class="vm-obs-op">${["Assembleia de circuito","Congresso regional","Visita do superintendente de circuito"].map(t => `<button type="button" class="${(d.observacao || "") === t ? "on" : ""}" data-obs="${esc(t)}">${esc(t)}</button>`).join("")}${d.observacao ? `<button type="button" data-obs="">✕ Limpar</button>` : ""}</div>
     ${extrasHtml}
     ${visitaHtml}
     ${av.length ? `<ul class="vm-avisos">${av.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -2459,6 +2461,7 @@ function renderVmPrep(){
     S.vmSujo = true; renderVmPrep();
   }));
   $("#vm-obs").addEventListener("change", e => { S.vmEd.observacao = e.target.value.trim(); S.vmSujo = true; renderVmPrep(); });
+  document.querySelectorAll(".vm-obs-op [data-obs]").forEach(b => b.addEventListener("click", () => { S.vmEd.observacao = b.dataset.obs; S.vmSujo = true; renderVmPrep(); }));
   corpo.querySelectorAll("[data-nec]").forEach(i => i.addEventListener("change", e => {
     const t = e.target.value.trim().replace(/\s+/g, " ");
     if (t) S.vmEd.necessidades_tema = t; else delete S.vmEd.necessidades_tema;
