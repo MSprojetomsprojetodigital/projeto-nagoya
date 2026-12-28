@@ -406,7 +406,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228n';
+const VERSAO='20261228o';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -2392,7 +2392,7 @@ function listaAnunciosHTML(editar){
   const lista=[...ANUNCIOS].sort((a,b)=>(!a.data)-(!b.data)||b.data.localeCompare(a.data));
   return lista.length?lista.map(a=>`<div class="cartao"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
       <b>📅 ${a.data?'Semana de '+fmtData(a.data):'<span style="color:var(--ouro)">Sem data</span>'}</b>
-      ${editar?`<button class="btn" style="background:#b91c1c;padding:6px 12px;font-size:13px" onclick="pedirApagar(${a.id})">Apagar</button>`:''}</div>
+      ${editar?`<div style="display:flex;gap:8px"><button class="btn" style="background:var(--ouro);color:#1a1300;padding:6px 12px;font-size:13px" onclick="anEdita(${a.id})">✏️ Editar</button><button class="btn" style="background:#b91c1c;padding:6px 12px;font-size:13px" onclick="pedirApagar(${a.id})">Apagar</button></div>`:''}</div>
       ${editar?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;position:relative">
         <input type="date" id="d${a.id}" value="${a.data}" onchange="mudaData(${a.id},this.value)" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none">
         <button class="btn" style="padding:6px 12px;font-size:13px" onclick="abreCal(document.getElementById('d${a.id}'))">📅 Mudar data</button>
@@ -2429,11 +2429,13 @@ function telaCorpo(){
   if(!carregou){carregou=true;carregaAnuncios()}
   const topo=blocoJwhub()+`<h3 style="margin-bottom:4px">Anúncios para o final da reunião Vida e Ministério</h3>
     <p style="font-size:13px;color:var(--sub);margin-bottom:12px">Lidos no final de cada reunião do meio de semana. Só os anciãos veem — não aparecem no quadro de anúncios dos publicadores. Para apagar, são pedidos o PIN dos anciãos e a chave mestre.</p>`;
-  return topo+`<div class="cartao"><h3>Novo anúncio</h3>
+  const ed=AN_ED?ANUNCIOS.find(x=>x.id===AN_ED):null;if(AN_ED&&!ed){AN_ED=null;AN_ED_PDFS=[]}
+  const dIni=ed?(ed.data||''):proximaReuniao();
+  return topo+`<div class="cartao" id="cxAnuncio" ${ed?'style="border-color:var(--ouro)"':''}><h3>${ed?'✏️ Editando o anúncio'+(ed.data?' da semana de '+fmtData(ed.data):' (sem data)'):'Novo anúncio'}</h3>
     <label>Semana (data da reunião)</label>
-    <div style="display:flex;gap:8px"><input type="date" id="aData" value="${proximaReuniao()}" onclick="abreCal(this)" onchange="mostraDiaReuniao()" style="flex:1">
+    <div style="display:flex;gap:8px"><input type="date" id="aData" value="${dIni}" onclick="abreCal(this)" onchange="mostraDiaReuniao()" style="flex:1">
     <button class="btn cinza" style="padding:8px 12px;font-size:13px" onclick="document.getElementById('aData').value='';mostraDiaReuniao()">Sem data</button></div>
-    <p id="diaReuniao" style="font-size:13px;color:var(--sub);margin-top:4px">${textoDiaReuniao(proximaReuniao())}</p>
+    <p id="diaReuniao" style="font-size:13px;color:var(--sub);margin-top:4px">${textoDiaReuniao(dIni)}</p>
     <label>Anúncios</label>
     <div class="editor-barra">
       <select id="edFonte" title="Fonte" onchange="edCmd('fontName',this.value)">${['Arial','Helvetica','Georgia','Times New Roman','Verdana','Courier New'].map(f=>`<option ${f==='Arial'?'selected':''}>${f}</option>`).join('')}</select>
@@ -2450,7 +2452,7 @@ function telaCorpo(){
       <button type="button" title="Lista" onclick="edCmd('insertUnorderedList')">• ≡</button>
       <button type="button" title="Limpar formatação" onclick="edCmd('removeFormat')">✕ formato</button>
     </div>
-    <div id="aTexto" class="editor" contenteditable="true" data-ph="Digite os anúncios desta semana..."></div>
+    <div id="aTexto" class="editor" contenteditable="true" data-ph="Digite os anúncios desta semana...">${ed?(ed.html?limpaHTML(ed.html):esc(ed.texto||'').replace(/\n/g,'<br>')):''}</div>
     <div style="margin:8px 0 4px;font-size:13px;color:var(--sub)">⬇ Este final entra sozinho em todos os anúncios (não precisa digitar):</div>
     <div style="opacity:.85">${RODAPE_ANUNCIOS}</div>
     <label>Anexar cartas (PDF) — até 10</label>
@@ -2459,7 +2461,7 @@ function telaCorpo(){
     <input type="file" id="aPdf" accept="application/pdf" multiple style="display:none" onchange="addPdfs(this.files);this.value=''">
     <div id="listaPdf">${listaPend()}</div>
     <div class="erro" id="erroAn"></div>
-    <button class="btn" onclick="salvarAnuncio()">Salvar anúncio</button></div>
+    ${ed?`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="background:var(--ouro);color:#1a1300" onclick="salvarAnuncio()">💾 Salvar alterações</button><button class="btn cinza" onclick="anEditaSai()">Cancelar</button></div>`:`<button class="btn" onclick="salvarAnuncio()">Salvar anúncio</button>`}</div>
    <h3 style="margin:18px 0 10px">Anúncios salvos</h3>
    ${listaAnunciosHTML(true)}
 `;
@@ -2481,13 +2483,14 @@ function salvaMestre(){
 function entraEditor(){if(v('cmEntra')===CHAVE_MESTRE){editorLiberado=true;abrirAba('ancioes')}else msg('msgCm','Chave mestre incorreta.')}
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 let PEND=[];const MAX_PDF=10;
-function listaPend(){return PEND.map((f,i)=>`<div class="pdf-item"><span>📄 ${esc(f.name)}</span><button onclick="PEND.splice(${i},1);atualizaPend()" title="Tirar">✕</button></div>`).join('')+(PEND.length?`<small style="color:var(--sub)">${PEND.length} de ${MAX_PDF} PDFs</small>`:'')}
+let AN_ED=null,AN_ED_PDFS=[];   // anúncio salvo que está sendo editado (✏️ Editar) e os PDFs que ele já tinha
+function listaPend(){return AN_ED_PDFS.map((p,i)=>`<div class="pdf-item"><span>📄 ${esc(p.nome)} <small style="color:var(--sub)">(já anexado)</small></span><button onclick="AN_ED_PDFS.splice(${i},1);atualizaPend()" title="Tirar">✕</button></div>`).join('')+PEND.map((f,i)=>`<div class="pdf-item"><span>📄 ${esc(f.name)}</span><button onclick="PEND.splice(${i},1);atualizaPend()" title="Tirar">✕</button></div>`).join('')+((PEND.length+AN_ED_PDFS.length)?`<small style="color:var(--sub)">${PEND.length+AN_ED_PDFS.length} de ${MAX_PDF} PDFs</small>`:'')}
 function atualizaPend(){document.getElementById('listaPdf').innerHTML=listaPend()}
 function addPdfs(files){
   const e=document.getElementById('erroAn');e.textContent='';
   for(const f of files){
     if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name)){e.textContent='Só arquivos PDF: '+f.name+' foi ignorado.';continue}
-    if(PEND.length>=MAX_PDF){e.textContent='Limite de 10 PDFs por anúncio.';break}
+    if(PEND.length+AN_ED_PDFS.length>=MAX_PDF){e.textContent='Limite de 10 PDFs por anúncio.';break}
     PEND.push(f)}
   atualizaPend();
 }
@@ -2495,15 +2498,23 @@ function soltar(ev){ev.preventDefault();document.getElementById('zona').classLis
 function abreCal(el){try{el.showPicker()}catch(e){el.focus()}}
 function mudaData(id,d){const a=ANUNCIOS.find(x=>x.id===id);if(a&&nvSessao()){NV.db.ref('portal/anuncios/lista/'+id+'/data').set(d||null);return}if(a){a.data=d;dbSalva(a).then(carregaAnuncios)}}
 function fmtData(d){const [a,m,dd]=d.split('-');return `${dd}/${m}/${a}`}
+function anEdita(id){const a=ANUNCIOS.find(x=>x.id===id);if(!a)return;AN_ED=id;AN_ED_PDFS=[...(a.pdfs||[])];PEND=[];abrirAba('ancioes');
+  setTimeout(()=>{const c=document.getElementById('cxAnuncio');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},50)}
+function anEditaSai(){AN_ED=null;AN_ED_PDFS=[];PEND=[];abrirAba('ancioes')}
 function salvarAnuncio(){
   const d=document.getElementById('aData').value,ed=document.getElementById('aTexto'),html=limpaHTML(ed.innerHTML),t=ed.innerText.trim(),f=[...PEND];
-  if(!t&&!f.length){document.getElementById('erroAn').textContent='Digite um anúncio ou anexe um PDF.';return}
-  const a={id:Date.now(),data:d,texto:t,html:t?html:'',pdfs:f.map(x=>({nome:x.name,blob:x}))};
+  const velho=AN_ED?ANUNCIOS.find(x=>x.id===AN_ED):null,ficam=velho?[...AN_ED_PDFS]:[];
+  if(!t&&!f.length&&!ficam.length){document.getElementById('erroAn').textContent='Digite um anúncio ou anexe um PDF.';return}
+  const id=velho?velho.id:Date.now(),fim=()=>{PEND=[];AN_ED=null;AN_ED_PDFS=[]};
+  const a={id,data:d,texto:t,html:t?html:'',pdfs:ficam.concat(f.map(x=>({nome:x.name,blob:x})))};
   if(nvSessao()){const er=document.getElementById('erroAn');er.style.color='var(--sub)';er.textContent='Salvando na nuvem…';
-    (async()=>{const pdfs=[];for(let j=0;j<f.length;j++){const fid=a.id+'_'+j;await nvSobeArq('anuncios',fid,f[j]);pdfs.push({nome:f[j].name,fid,tipo:'application/pdf'})}
-      await NV.db.ref('portal/anuncios/lista/'+a.id).set({id:a.id,data:d||null,texto:t,html:a.html,pdfs});PEND=[];er.textContent='';abrirAba('ancioes')})()
+    (async()=>{const pdfs=[...ficam],base=Date.now();for(let j=0;j<f.length;j++){const fid=(velho?base:id)+'_'+j;await nvSobeArq('anuncios',fid,f[j]);pdfs.push({nome:f[j].name,fid,tipo:'application/pdf'})}
+      await NV.db.ref('portal/anuncios/lista/'+id).set({id,data:d||null,texto:t,html:a.html,pdfs});
+      // PDFs tirados na edição: apaga o arquivo da nuvem
+      if(velho){const upd={};(velho.pdfs||[]).forEach(p=>{if(p.fid&&!ficam.some(q=>q.fid===p.fid))upd['arq/'+p.fid]=null});if(Object.keys(upd).length)try{await NV.db.ref('portal/anuncios').update(upd)}catch(e){}}
+      fim();er.textContent='';abrirAba('ancioes')})()
       .catch(e=>{er.style.color='#ef4444';er.textContent='Não foi possível salvar na nuvem: '+(e.message||e)});return}
-  dbSalva(a).then(()=>{PEND=[];carregaAnuncios()}).catch(()=>{document.getElementById('erroAn').textContent='Não foi possível salvar neste aparelho.'});
+  dbSalva(a).then(()=>{fim();carregaAnuncios()}).catch(()=>{document.getElementById('erroAn').textContent='Não foi possível salvar neste aparelho.'});
 }
 function pedirApagar(id){
   const m=document.createElement('div');m.id='modal';
