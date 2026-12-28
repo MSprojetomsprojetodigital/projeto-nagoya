@@ -405,7 +405,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228l';
+const VERSAO='20261228m';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1272,7 +1272,8 @@ const pesqTitulo=c=>'Voluntários para a limpeza '+((c&&c.tipo)==='congresso'?'n
 const pesqVista=()=>!!PESQ&&ls('pesqVista_'+PESQ.id)==='1';
 // Aparece no quadro até a data marcada (se não tiver, até o último dia do evento); depois some sozinha
 const pesqAte=c=>(c&&(c.ate||(c.dias||[]).map(d=>d.data).filter(Boolean).sort().pop()))||'';
-const pesqNoAr=()=>{if(!PESQ||!PESQ.publicado)return false;const a=pesqAte(PESQ);return !a||new Date().toISOString().slice(0,10)<=a};
+const pesqNoAr=()=>{if(!PESQ||!PESQ.publicado)return false;const h=vsIso(new Date()),a=pesqAte(PESQ);return (!PESQ.de||PESQ.de<=h)&&(!a||h<=a)};
+const pesqEspera=()=>!!PESQ&&PESQ.publicado&&!!PESQ.de&&PESQ.de>vsIso(new Date());
 const pesqAlerta=()=>pesqNoAr()&&!pesqVista();
 function pesqModelo(tipo){return {tipo,dias:tipo==='congresso'?PESQ_DIAS.map(d=>({nome:d,data:'',de:'',ate:'',local:''})):[{nome:'Sábado',data:'',de:'',ate:'',local:''}]}}
 const pesqLista=()=>Object.entries(PESQ_RESP||{}).map(([k,v])=>Object.assign({rid:k},v)).filter(r=>PESQ&&r.pid===PESQ.id).sort((a,b)=>a.quando-b.quando);
@@ -1333,7 +1334,7 @@ function pesqLe(){const v=id=>{const e=document.getElementById(id);return e?e.va
   {const bs=pesqBlocos(c.dias),out=[];bs.forEach((bl,b)=>{const nome=v('pqbN'+b).trim()||bl.nome,data=v('pqbD'+b),resp=v('pqbR'+b).trim().slice(0,80);let n=0;
     for(let k=0;document.getElementById('pqh'+b+'_'+k+'De');k++){const de=v('pqh'+b+'_'+k+'De'),ate=v('pqh'+b+'_'+k+'Ate'),local=v('pqh'+b+'_'+k+'L').trim().slice(0,200);out.push({nome,data,resp,de,ate,local});n++}
     if(!n)out.push({nome,data,resp,de:'',ate:'',local:''})});c.dias=out}
-  c.ate=v('pqAte');c.linhas=Math.min(80,Math.max(5,parseInt(v('pqLinhas'))||20));{const ed=document.getElementById('pqNotas');if(ed){c.notasHtml=limpaHtml(ed.innerHTML).slice(0,8000);c.notas=(ed.innerText||'').trim().slice(0,2000)}}return c}
+  c.ate=v('pqAte');c.de=v('pqDe');c.linhas=Math.min(80,Math.max(5,parseInt(v('pqLinhas'))||20));{const ed=document.getElementById('pqNotas');if(ed){c.notasHtml=limpaHtml(ed.innerHTML).slice(0,8000);c.notas=(ed.innerText||'').trim().slice(0,2000)}}return c}
 function pesqTipo(t){pesqLe();const notas=pesqEd.notas,notasHtml=pesqEd.notasHtml,linhas=pesqEd.linhas,ate=pesqEd.ate;pesqEd=Object.assign({},pesqEd,pesqModelo(t),{notas,notasHtml,linhas,ate});abrirAba('ancioes')}
 function pesqHorario(b,tira){pesqLe();const bs=pesqBlocos(pesqEd.dias);let ini=0;for(let i=0;i<b;i++)ini+=bs[i].hs.length;const bl=bs[b];if(!bl)return;
   if(tira===undefined){if(bl.hs.length>=5)return;const novo=document.getElementById('pqh'+b+'_0De');pesqEd.dias.splice(ini+bl.hs.length,0,{nome:bl.nome,data:bl.data,resp:bl.resp||'',de:'',ate:'',local:''});
@@ -1341,7 +1342,7 @@ function pesqHorario(b,tira){pesqLe();const bs=pesqBlocos(pesqEd.dias);let ini=0
     if(bl.hs.length===1&&!bl.hs[0].de&&!bl.hs[0].ate&&!bl.hs[0].local)pesqEd.dias.splice(ini+1,1)}
   else if(bl.hs.length>1)pesqEd.dias.splice(ini+tira,1);abrirAba('ancioes')}
 function pesqDia(mais){pesqLe();if(mais)pesqEd.dias.push({nome:'Dia',data:'',de:'',ate:'',local:''});else{const bs=pesqBlocos(pesqEd.dias);if(bs.length>1){const n=bs.pop().hs.length;pesqEd.dias.splice(-n,n)}}abrirAba('ancioes')}
-async function pesqSalva(publicar){const c=pesqLe();{const bs=pesqBlocos(c.dias);c.dias=[].concat(...bs.map(bl=>{const hs=bl.hs.filter(h=>h.de||h.ate||h.local);return (hs.length?hs:[{de:'',ate:'',local:''}]).map(h=>Object.assign({nome:bl.nome,data:bl.data,resp:bl.resp||''},h))}))}const o={tipo:c.tipo,dias:c.dias,ate:c.ate||'',linhas:c.linhas,notas:c.notas,notasHtml:c.notasHtml||'',id:(PESQ&&PESQ.id)||Date.now(),
+async function pesqSalva(publicar){const c=pesqLe();{const bs=pesqBlocos(c.dias);c.dias=[].concat(...bs.map(bl=>{const hs=bl.hs.filter(h=>h.de||h.ate||h.local);return (hs.length?hs:[{de:'',ate:'',local:''}]).map(h=>Object.assign({nome:bl.nome,data:bl.data,resp:bl.resp||''},h))}))}const o={tipo:c.tipo,dias:c.dias,ate:c.ate||'',de:c.de||'',linhas:c.linhas,notas:c.notas,notasHtml:c.notasHtml||'',id:(PESQ&&PESQ.id)||Date.now(),
     publicado:publicar===undefined?!!(PESQ&&PESQ.publicado):publicar};
   try{await NV.db.ref('portal/geral/pesquisa').set(o);pesqEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');
     msg('msgPesqC',publicar===true?'✔ Publicada no quadro de anúncios (aba 📝 Pesquisa). Os irmãos vão ver o aviso amarelo.':publicar===false?'✔ Tirada do quadro de anúncios.':'✔ Salvo.',1)}
@@ -1365,10 +1366,10 @@ function pesqImprime(hid){const h=hid&&PESQ_HIST[hid],c=h||pesqLe(),lista=h?(h.r
    td.n{width:28px;color:#b91c1c;border-right:2px solid #f3a5a5;text-align:right}td.d{width:120px;font-size:12px}.notas{margin-top:12px;font-size:12px;white-space:pre-wrap}</style></head><body>
    <div class="cab">PESQUISA</div><div class="tit">${esc(pesqTitulo(c))}</div><div class="dias">${c.dias.map((d,i)=>`<div>${esc(d.nome)}${d.data?', '+pesqData(d.data):''}${d.resp&&!(i&&c.dias[i-1].nome===d.nome&&c.dias[i-1].data===d.data)?' — Responsável: '+esc(d.resp):''}${pesqHora(d)}${d.local?`<div style="margin-left:14px">Local: ${esc(d.local)}</div>`:''}</div>`).join('')}</div>
    <table>${ln.join('')}</table>${resumoPesq(c,lista,true)}${c.notas||c.notasHtml?`<div class="notas" style="white-space:normal">${pqNotasHtml(c)}</div>`:''}<script>onload=()=>print()<\/script></body></html>`);w.document.close()}
-function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!==PESQ.id){pesqGuardada=PESQ.id;pesqArquiva()}
+function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&!pesqEspera()&&pesqGuardada!==PESQ.id){pesqGuardada=PESQ.id;pesqArquiva()}
   if(!pesqEd)pesqEd=PESQ?JSON.parse(JSON.stringify(PESQ)):Object.assign(pesqModelo('assembleia'),{linhas:20,notas:''});const c=pesqEd,q=pesqLista().length;
   return `<div class="cartao"><h3>📝 Pesquisa — voluntários para a limpeza</h3>
-   <p class="vazio" style="margin:4px 0 10px">${pesqNoAr()?'🟢 No quadro de anúncios'+(pesqAte(PESQ)?' até '+pesqData(pesqAte(PESQ)):''):PESQ&&PESQ.publicado?'⏱️ Publicada, mas o prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${q} nome${q===1?'':'s'} na lista</p>
+   <p class="vazio" style="margin:4px 0 10px">${pesqEspera()?'🕒 Publicada: aparece no quadro de anúncios a partir de '+pesqData(PESQ.de):pesqNoAr()?'🟢 No quadro de anúncios'+(pesqAte(PESQ)?' até '+pesqData(pesqAte(PESQ)):''):PESQ&&PESQ.publicado?'⏱️ Publicada, mas o prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${q} nome${q===1?'':'s'} na lista</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['assembleia','🏛️ Assembleia de Circuito'],['congresso','🏟️ Congresso Regional']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="pesqTipo('${k}')">${t}</button>`).join('')}</div>
    <b>Dias e horário</b>
    ${pesqBlocos(c.dias).map((bl,b)=>`<div class="pq-bloco"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -1379,6 +1380,7 @@ function telaPesquisaCoord(){if(PESQ&&PESQ.publicado&&!pesqNoAr()&&pesqGuardada!
         <input id="pqh${b}_${k}L" value="${esc(h.local||'')}" maxlength="200" placeholder="📍 Local (ex.: Auditório)"></div>`).join('')}
         ${bl.hs.length<5?`<button type="button" class="btn cinza mini" onclick="pesqHorario(${b})">+ horário</button>`:'<span class="vazio" style="font-size:12px">máximo 5 horários</span>'}</div></div>`).join('')}
    <p class="vazio" style="font-size:13px;margin:6px 0 0">Toque em “+ horário” para acrescentar outro horário no mesmo dia (até 5). Cada horário vira uma opção para o publicador escolher.</p>
+   <label style="display:block;margin-top:10px">📅 Aparece no quadro a partir de <input id="pqDe" type="date" value="${esc(c.de||'')}" style="width:auto"> <span class="vazio" style="font-size:13px">(vazio = aparece na hora que publicar)</span></label>
    <label style="display:block;margin-top:10px">Aparece no quadro até <input id="pqAte" type="date" value="${esc(c.ate||'')}" style="width:auto"> <span class="vazio" style="font-size:13px">(vazio = até o último dia do evento${pesqAte(Object.assign({},c,{ate:''}))?': '+pesqData(pesqAte(Object.assign({},c,{ate:''}))):''})</span></label>
    <label style="display:block;margin-top:10px">Linhas para os nomes <input id="pqLinhas" type="number" min="5" max="80" value="${c.linhas||20}" style="width:90px"></label>
    <div style="margin-top:10px">Anotações do coordenador (aparecem embaixo da lista)
@@ -1599,7 +1601,8 @@ function telaVisitaCoord(){if(!vsEd)vsEd=VS?JSON.parse(JSON.stringify(VS)):{inic
    portal/geral/pesqLivre (anciãos) · portal/geral/pesqLivreResp (cada irmão põe e tira o próprio nome) · portal/anc/pesqLivreHist */
 let PL=null,PL_RESP={},PL_HIST={},plEd=null,plGuardada=null;
 const plAte=c=>(c&&c.ate)||'';
-const plNoAr=()=>{if(!PL||!PL.publicado)return false;const a=plAte(PL);return !a||new Date().toISOString().slice(0,10)<=a};
+const plNoAr=()=>{if(!PL||!PL.publicado)return false;const h=vsIso(new Date()),a=plAte(PL);return (!PL.de||PL.de<=h)&&(!a||h<=a)};
+const plEspera=()=>!!PL&&PL.publicado&&!!PL.de&&PL.de>vsIso(new Date());
 const plVista=()=>!!PL&&ls('plVista_'+PL.id)==='1';
 const plAlerta=()=>plNoAr()&&!plVista();
 const plLista=()=>Object.entries(PL_RESP||{}).map(([rid,r])=>Object.assign({rid},r)).filter(r=>PL&&r.pid===PL.id).sort((a,b)=>a.quando-b.quando);
@@ -1622,10 +1625,10 @@ async function plAssina(){const m=t=>{const e=document.getElementById('msgPL');i
   if(plLista().some(r=>semAcento(r.nome)===semAcento(nome)))return m('Esse nome já está na lista.');
   try{await NV.db.ref('portal/geral/pesqLivreResp').push({nome,uid:NV.user.uid,quando:Date.now(),pid:PL.id})}catch(e){return m('Não foi possível colocar o nome ('+(e.code||e.message||e)+').')}}
 async function plTira(rid){if(!confirm('Tirar este nome da lista?'))return;try{await NV.db.ref('portal/geral/pesqLivreResp/'+rid).remove()}catch(e){alert('Não foi possível tirar ('+(e.code||e.message||e)+').')}}
-function plLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};const c=plEd;c.titulo=v('plTit').trim().slice(0,120);c.aba=v('plAba').trim().slice(0,30);c.ate=v('plAte');
+function plLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};const c=plEd;c.titulo=v('plTit').trim().slice(0,120);c.aba=v('plAba').trim().slice(0,30);c.ate=v('plAte');c.de=v('plDe');
   c.linhas=Math.min(80,Math.max(5,parseInt(v('plLinhas'))||20));const ed=document.getElementById('pqNotas');if(ed)c.notasHtml=limpaHtml(ed.innerHTML).slice(0,20000);return c}
 async function plSalva(publicar){const c=plLe();if(!c.titulo)return msg('msgPLC','Digite o cabeçalho (o assunto da pesquisa).');if(publicar&&!c.ate)return msg('msgPLC','Coloque até que dia aparece no quadro antes de publicar.');
-  const o={id:(PL&&PL.id)||Date.now(),titulo:c.titulo,aba:c.aba||'',ate:c.ate||'',linhas:c.linhas,notasHtml:c.notasHtml||'',publicado:publicar===undefined?!!(PL&&PL.publicado):publicar};
+  const o={id:(PL&&PL.id)||Date.now(),titulo:c.titulo,aba:c.aba||'',ate:c.ate||'',de:c.de||'',linhas:c.linhas,notasHtml:c.notasHtml||'',publicado:publicar===undefined?!!(PL&&PL.publicado):publicar};
   try{await NV.db.ref('portal/geral/pesqLivre').set(o);plEd=Object.assign({},o);abrirAba('ancioes');msg('msgPLC',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 📋 e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
   catch(e){msg('msgPLC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
 async function plArquiva(){if(!PL||!nvSessao())return;try{await NV.db.ref('portal/anc/pesqLivreHist/'+PL.id).set(Object.assign({},PL,{resp:plLista().map(r=>({nome:r.nome,quando:r.quando})),guardado:Date.now()}))}catch(e){console.warn(e)}}
@@ -1640,14 +1643,15 @@ function plImprime(hid){const h=hid&&PL_HIST[hid],c=h||plLe(),lista=h?(h.resp||[
    .cab{background:#f5d3b3;text-align:center;font-weight:700;padding:6px;border:1px solid #333}.tit{text-align:center;font-weight:700;margin:6px 0 4px;font-size:17px}
    table{width:100%;border-collapse:collapse}td{border-bottom:1px solid #7aa7e0;height:26px;font-size:14px;padding:0 6px}td.n{width:28px;color:#b91c1c;border-right:2px solid #f3a5a5;text-align:right}.notas{margin:10px 0;font-size:13px}</style></head><body>
    <div class="cab">PESQUISA</div><div class="tit">${esc(plTitulo(c))}</div>${c.notasHtml?`<div class="notas">${limpaHtml(c.notasHtml)}</div>`:''}<table>${ln.join('')}</table><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
-function telaPesqLivreCoord(){if(PL&&PL.publicado&&!plNoAr()&&plGuardada!==PL.id){plGuardada=PL.id;plArquiva()}
+function telaPesqLivreCoord(){if(PL&&PL.publicado&&!plNoAr()&&!plEspera()&&plGuardada!==PL.id){plGuardada=PL.id;plArquiva()}
   if(!plEd)plEd=PL?Object.assign({},PL):{titulo:'',aba:'',ate:'',linhas:20,notasHtml:''};const c=plEd,lista=PL?plLista():[];
   const hs=Object.values(PL_HIST||{}).sort((a,b)=>b.id-a.id);
   return `<div class="cartao"><h3>📋 Pesquisa livre (qualquer assunto)</h3>
-   <p class="vazio" style="margin:4px 0 10px">${plNoAr()?'🟢 No quadro de anúncios até '+pesqData(plAte(PL)):PL&&PL.publicado?'⏱️ A data já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · 👥 <b>${lista.length}</b> pessoa${lista.length===1?' vai':'s vão'}</p>
+   <p class="vazio" style="margin:4px 0 10px">${plEspera()?'🕒 Publicada: aparece no quadro de anúncios a partir de '+pesqData(PL.de):plNoAr()?'🟢 No quadro de anúncios até '+pesqData(plAte(PL)):PL&&PL.publicado?'⏱️ A data já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · 👥 <b>${lista.length}</b> pessoa${lista.length===1?' vai':'s vão'}</p>
    <label style="display:block">Cabeçalho (assunto da pesquisa) <input id="plTit" maxlength="120" value="${esc(c.titulo||'')}" placeholder="Ex.: Voluntários para a manutenção do Salão do Reino"></label>
    <label style="display:block;margin-top:8px">Nome curto da aba (opcional) <input id="plAba" maxlength="30" value="${esc(c.aba||'')}" placeholder="Ex.: Manutenção" style="max-width:260px"></label>
-   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><label>Aparece no quadro até <input id="plAte" type="date" value="${esc(c.ate||'')}" style="width:auto"></label>
+   <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><label>📅 Aparece no quadro a partir de <input id="plDe" type="date" value="${esc(c.de||'')}" style="width:auto"> <span class="vazio" style="font-size:13px">(vazio = na hora que publicar)</span></label>
+    <label>Aparece no quadro até <input id="plAte" type="date" value="${esc(c.ate||'')}" style="width:auto"></label>
     <label>Linhas para os nomes <input id="plLinhas" type="number" min="5" max="80" value="${+c.linhas||20}" style="width:90px"></label></div>
    <div style="margin-top:10px"><b>Mensagem da pesquisa</b> <span class="vazio" style="font-size:13px">(dia, horário, local, o que vão fazer…)</span>
     <div class="pq-barra">
@@ -1712,7 +1716,8 @@ const ENQ_COLS=[['nome','Nome'],['tipoP','Pub./Est.'],['poltrona','Poltrona'],['
   ['alMot','Motorista'],['alTel','Telefone'],['alTipo','Tipo (alarme)'],['alPlaca','Placa'],['alFab','Fabricante'],['alModelo','Modelo'],['alCor','Cor'],['volunt','Voluntário'],['vol','Voluntários (nome / departamento)'],['carroEst','Carro de estudante'],['notas','Notas']];
 const enqTitulo=c=>'Enquete para '+((c&&c.tipo)==='assembleia'?'a Assembleia de Circuito':'o Congresso Regional');
 const enqJpTit=c=>((c&&c.tipo)==='assembleia'?'巡回大会':'地区大会')+'のアンケート';
-const enqNoAr=()=>{if(!ENQ||!ENQ.publicado)return false;return !ENQ.prazo||new Date().toISOString().slice(0,10)<=ENQ.prazo};
+const enqNoAr=()=>{if(!ENQ||!ENQ.publicado)return false;const h=vsIso(new Date());return (!ENQ.de||ENQ.de<=h)&&(!ENQ.prazo||h<=ENQ.prazo)};
+const enqEspera=()=>!!ENQ&&ENQ.publicado&&!!ENQ.de&&ENQ.de>vsIso(new Date());
 const enqVista=()=>!!ENQ&&ls('enqVista_'+ENQ.id)==='1';
 const enqAlerta=()=>enqNoAr()&&!enqVista()&&!Object.keys(ENQ_MINHAS||{}).length;
 const enqDataJp=d=>{if(!d)return '＿＿＿＿';const [a,m,di]=d.split('-');return a+'年'+(+m)+'月'+(+di)+'日'};
@@ -1834,8 +1839,8 @@ function enqImprime(c,lista){ENQ_VC=c;const w=window.open('','_blank');if(!w)ret
    <h2>${esc(enqTitulo(c))} — prazo ${pesqData(c.prazo)||'—'}</h2><div class="c">${enqContagem(lista).map(([t,v])=>`<div><b>${v}</b> ${t}</div>`).join('')}</div>${enqDetalhes(lista,true)}${busResumo(c,lista,true)}
    <table><tr><th>#</th>${ENQ_COLS.map(x=>`<th>${x[1]}</th>`).join('')}</tr>${lista.map((r,i)=>`<tr><td>${i+1}</td>${ENQ_COLS.map(x=>`<td>${esc(enqVal(r,x[0]))}</td>`).join('')}</tr>`).join('')}</table><script>onload=()=>print()<\/script></body></html>`);w.document.close()}
 function enqPrazoMuda(v){if(!enqEd)return;enqEd.prazo=v;document.querySelectorAll('#enqPrazo,.enq-prazo-in').forEach(e=>{if(e.value!==v)e.value=v});document.querySelectorAll('.enq-jpdata').forEach(e=>e.textContent=enqDataJp(v))}
-function enqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};enqEd.prazo=v('enqPrazo');return enqEd}
-async function enqSalva(publicar){const c=enqLe(),o={tipo:c.tipo,prazo:c.prazo||'',bus:(()=>{const b=busCfg(c),hd={};BUS_DIAS.forEach(d=>hd[d[0]]=busHs(c,d[0]));return Object.assign({},b,{hsDia:hd,hs:null})})(),id:(ENQ&&ENQ.id)||Date.now(),publicado:publicar===undefined?!!(ENQ&&ENQ.publicado):publicar};
+function enqLe(){const v=id=>{const e=document.getElementById(id);return e?e.value:''};enqEd.prazo=v('enqPrazo');enqEd.de=v('enqDe');return enqEd}
+async function enqSalva(publicar){const c=enqLe(),o={tipo:c.tipo,prazo:c.prazo||'',de:c.de||'',bus:(()=>{const b=busCfg(c),hd={};BUS_DIAS.forEach(d=>hd[d[0]]=busHs(c,d[0]));return Object.assign({},b,{hsDia:hd,hs:null})})(),id:(ENQ&&ENQ.id)||Date.now(),publicado:publicar===undefined?!!(ENQ&&ENQ.publicado):publicar};
   if(publicar&&!o.prazo)return msg('msgEnqC','Coloque a data do prazo antes de publicar.');
   try{await NV.db.ref('portal/geral/enquete').set(o);enqEd=Object.assign({},o);abrirAba('ancioes');msg('msgEnqC',publicar===true?'✔ Publicada. Os irmãos vão ver a aba 🚗 Enquete e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
   catch(e){msg('msgEnqC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
@@ -1844,12 +1849,13 @@ async function enqLimpaResp(id){for(const [uid,g] of Object.entries(ENQ_RESP||{}
 function enqNova(){pedeMestre('Guardar no histórico e começar nova enquete',async()=>{const id=ENQ&&ENQ.id;await enqArquiva();await enqLimpaResp(id);try{await NV.db.ref('portal/geral/enquete').remove()}catch(e){}enqEd=null;abrirAba('ancioes')},'A enquete atual vai para o histórico, com as respostas. Insira a chave mestre.')}
 function enqApaga(){pedeMestre('Apagar a enquete',async()=>{const id=ENQ&&ENQ.id;await enqLimpaResp(id);try{await NV.db.ref('portal/geral/enquete').remove()}catch(e){}enqEd=null;abrirAba('ancioes')},'A enquete e todas as respostas serão apagadas, sem ir para o histórico. Insira a chave mestre.')}
 function enqApagaHist(id){pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/enqHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta enquete e as respostas serão apagadas do histórico. Insira a chave mestre.')}
-function telaEnqueteCoord(){if(ENQ&&ENQ.publicado&&!enqNoAr()&&enqVista2!=='arq'+ENQ.id){enqVista2='arq'+ENQ.id;enqArquiva()}
+function telaEnqueteCoord(){if(ENQ&&ENQ.publicado&&!enqNoAr()&&!enqEspera()&&enqVista2!=='arq'+ENQ.id){enqVista2='arq'+ENQ.id;enqArquiva()}
   if(!enqEd)enqEd=ENQ?Object.assign({},ENQ):{tipo:'congresso',prazo:''};const c=enqEd,lista=ENQ?enqTodas(ENQ.id):[];
   const hs=Object.values(ENQ_HIST||{}).sort((a,b)=>b.id-a.id);
   return `<div class="cartao"><h3>🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia</h3>
-   <p class="vazio" style="margin:4px 0 10px">${enqNoAr()?'🟢 No quadro (aba 🚗 Enquete) até '+pesqData(ENQ.prazo):ENQ&&ENQ.publicado?'⏱️ O prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${lista.length} resposta${lista.length===1?'':'s'}</p>
+   <p class="vazio" style="margin:4px 0 10px">${enqEspera()?'🕒 Publicada: aparece no quadro a partir de '+pesqData(ENQ.de):enqNoAr()?'🟢 No quadro (aba 🚗 Enquete) até '+pesqData(ENQ.prazo):ENQ&&ENQ.publicado?'⏱️ O prazo já passou: não aparece mais no quadro':'⚪ Ainda não publicada'} · ${lista.length} resposta${lista.length===1?'':'s'}</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">${[['congresso','🏟️ Congresso Regional'],['assembleia','🏛️ Assembleia de Circuito']].map(([k,t])=>`<button class="btn ${c.tipo===k?'':'cinza'}" style="flex:1;min-width:180px" onclick="enqLe();if(enqEd.tipo!=='${k}'){busEdGarante();enqEd.bus.dias=busPadrao('${k}').dias}enqEd.tipo='${k}';abrirAba('ancioes')">${t}</button>`).join('')}</div>
+   <label style="display:block;margin-bottom:8px">📅 Aparece no quadro a partir de <input id="enqDe" type="date" value="${esc(c.de||'')}" style="width:auto"> <span class="vazio" style="font-size:13px">(vazio = aparece na hora que publicar)</span></label>
    <label style="display:block">Prazo para responder (a enquete some do quadro depois dessa data) <input id="enqPrazo" type="date" value="${esc(c.prazo||'')}" style="width:auto" oninput="enqPrazoMuda(this.value)" onchange="enqPrazoMuda(this.value)"></label>${busEditor(c)}
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
     <button class="btn" onclick="enqSalva()">💾 Salvar</button>
