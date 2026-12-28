@@ -40,6 +40,7 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);ba
 header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
 header h1{font-size:20px;letter-spacing:.6px;word-spacing:3px;line-height:1.35}header small{display:block;color:var(--sub);font-size:12px;letter-spacing:3px;word-spacing:4px;margin-top:6px}
 .usuario{font-size:14px;color:var(--sub)}
+.lemb-alerta .lemb-t{flex:1;min-width:200px}
 #relogio{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);cursor:pointer;vertical-align:middle}#relogio.fim{color:#fff;background:#b91c1c;border-color:#b91c1c}
 .globo-site{text-align:center;padding:10px 0 30px}
 .globo-mini{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 6px #4aa3ff88)}
@@ -198,7 +199,7 @@ body.claro .alerta-sec{background:#fee2e2;color:#991b1b;border-color:#dc2626}
 .modo-quadro-anc #abas button.quadro-anc{display:inline-block!important}
 .modo-quadro-anc #abas button[data-aba="anuncios"],.modo-quadro-anc #abas button[data-aba="pesquisa"],.modo-quadro-anc #abas button[data-aba="pesqlivre"],.modo-quadro-anc #abas button[data-aba="enquete"],.modo-quadro-anc #abas button[data-aba="visita"],
 .modo-quadro-anc #abas button[data-aba="discurso"],.modo-quadro-anc #abas button[data-aba="vida"],.modo-quadro-anc #abas button[data-aba="limpeza"],.modo-quadro-anc #abas button[data-aba="indicadores"],.modo-quadro-anc #abas button[data-aba="zoom"]{display:none!important}
-#avisosTopo:not(:empty){padding:18px 18px 0}#avisosTopo .pq-alerta{margin-bottom:0}
+#avisosTopo:not(:empty){padding:18px 18px 0}#avisosTopo .pq-alerta{margin-bottom:0}#avisosTopo .pq-alerta+.pq-alerta{margin-top:10px}
 .quadro-sub{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.quadro-sub button{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 .quadro-sub button.ativa{background:#f0c94a;color:#1a1a1a;border-color:#f0c94a;font-weight:700}
 .badge{display:inline-block;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:4px;font-weight:700}
@@ -405,7 +406,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228m';
+const VERSAO='20261228n';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -639,6 +640,7 @@ let LIMP_NV=null;
 function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nvPapel(),re=t=>{try{if(document.getElementById('site').classList.contains('ativa')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!(document.activeElement||{}).isContentEditable&&t())abrirAba(abaAtual,false)}catch(e){}};
   NV.db.ref('portal/geral/visita').on('value',s=>{VS=s.val();vsBadge();re(()=>['visita','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='visita'))});
   NV.db.ref('portal/geral/visitaResp').on('value',s=>{VS_RESP=s.val()||{};re(()=>abaAtual==='visita'||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='visita'))},()=>{});
+  NV.db.ref('portal/geral/lembrete').on('value',s=>{LEMB=s.val();lembMostra();re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='lembrete')},()=>{});
   NV.db.ref('portal/geral/pesqLivre').on('value',s=>{PL=s.val();plBadge();re(()=>['pesqlivre','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))});
   NV.db.ref('portal/geral/pesqLivreResp').on('value',s=>{PL_RESP=s.val()||{};re(()=>abaAtual==='pesqlivre'||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))},()=>{});
   NV.db.ref('portal/geral/enquete').on('value',s=>{ENQ=s.val();enqBadge();re(()=>['enquete','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='enquete'))});
@@ -978,12 +980,42 @@ const QUADRO_ABAS=[['anuncios','Anúncios Gerais'],['pesquisa','📝 Pesquisa',(
 const quadroAnc=()=>MODO==='anciao';
 let quadroUlt='anuncios';
 // O aviso amarelo aparece em cima de todas as páginas (menos onde ele já está dentro), sem recarregar o mapa
+
+/* ===== Lembrete do Relatório de Serviço de Campo: o coordenador publica; todos veem a tarja amarela com ✕ Fechar ===== */
+let LEMB=null;
+const MESES_PT=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const lembPadrao=()=>`Já estamos em ${MESES_PT[new Date().getMonth()]}. Por favor, não esqueçam de enviar o seu relatório de serviço de campo. Obrigado! 🙏`;
+const lembNoAr=()=>!!(LEMB&&LEMB.publicado&&LEMB.texto);
+// tarja amarela (como as pesquisas), em todas as abas, até a pessoa tocar em ✕ Fechar
+function lembMostra(){try{avisosTopo()}catch(e){}}
+function alertaLembrete(){if(!lembNoAr()||ls('lembFechado_'+LEMB.id)==='1')return '';
+  return `<div class="pq-alerta lemb-alerta">📨 <span class="lemb-t"><b>Relatório de Serviço de Campo:</b> ${esc(LEMB.texto).replace(/\n/g,'<br>')}</span><button class="btn" onclick="lembFecha(true)">📝 Enviar o relatório</button><button class="btn cinza" onclick="lembFecha()">✕ Fechar</button></div>`}
+function lembFecha(abrir){if(LEMB)ls('lembFechado_'+LEMB.id,'1');if(abrir)abrirAba('relatorio');else avisosTopo()}
+let lembEd=null;
+function telaLembrete(){const t=lembEd!=null?lembEd:(LEMB&&LEMB.texto)||lembPadrao();
+  return `<div class="cartao"><h2>📨 Lembrete do Relatório de Serviço de Campo</h2>
+   <p class="vazio" style="margin:4px 0 10px">${lembNoAr()?'🟢 Publicado: os irmãos veem a tarja amarela do lembrete no alto do site (até tocarem em ✕ Fechar)':'⚪ Não publicado'}</p>
+   <label class="rotulo" for="lembTxt">Mensagem</label>
+   <textarea id="lembTxt" rows="4" style="width:100%;font-size:16px" oninput="lembEd=this.value">${esc(t)}</textarea>
+   <p style="margin:6px 0 0"><button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="lembEd=lembPadrao();abrirAba('ancioes')">↺ Mensagem com o mês atual (${MESES_PT[new Date().getMonth()]})</button></p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" style="background:#16a34a;color:#fff" onclick="lembPublica(true)">📢 ${lembNoAr()?'Publicar de novo (todos veem outra vez)':'Publicar'}</button>
+    ${lembNoAr()?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="lembPublica(false)">🚫 Tirar o lembrete</button>`:''}</div>
+   <div id="msgLemb" style="margin-top:8px;font-size:14px"></div>
+   <p class="vazio" style="font-size:13px;margin-top:10px">Cada vez que publicar, a tarja aparece de novo para todos, inclusive para quem já tinha fechado.</p></div>`}
+async function lembPublica(pub){const e=document.getElementById('lembTxt'),t=((e&&e.value)||'').trim().slice(0,600);
+  if(pub&&!t)return msg('msgLemb','Escreva a mensagem.');
+  try{if(pub)await NV.db.ref('portal/geral/lembrete').set({id:Date.now(),texto:t,publicado:true});
+      else await NV.db.ref('portal/geral/lembrete').update({publicado:false});
+      lembEd=null;abrirAba('ancioes');msg('msgLemb',pub?'✔ Publicado. Os irmãos vão ver o lembrete quando entrarem no site.':'✔ Lembrete tirado. Não aparece mais para ninguém.',true)}
+  catch(x){msg('msgLemb','Não foi possível salvar: '+(x.code==='PERMISSION_DENIED'?'falta publicar as regras novas do Firebase (firebase-regras.json).':(x.message||x)))}}
 function avisosTopo(){const p=document.getElementById('painel');if(!p)return;let a=document.getElementById('avisosTopo');
   if(!a){a=document.createElement('div');a.id='avisosTopo'}
   // no celular, na aba Anciãos, fica antes da lista de botões (que é comprida), para ser visto logo
   const sb=document.getElementById('subbar'),antesSub=abaAtual==='ancioes'&&sb&&getComputedStyle(document.querySelector('.topo-fixo')).position==='static';
   const alvo=antesSub?sb:p;if(a.nextElementSibling!==alvo)alvo.parentNode.insertBefore(a,alvo)
   let h='';try{if(!['anuncios','discurso','vida','indicadores','pesquisa','pesqlivre','enquete','visita'].includes(abaAtual)&&document.getElementById('site').classList.contains('ativa'))h=alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()}catch(e){}
+  try{if(document.getElementById('site').classList.contains('ativa'))h=alertaLembrete()+h}catch(e){}
   if(a.innerHTML!==h)a.innerHTML=h}
 // Aviso amarelo no botão "📋 Quadro de anúncios" (anciãos) quando há pesquisa, enquete ou visita do SC ainda não vista
 function avisosQuadro(){const l=[];try{if(pesqAlerta())l.push('p')}catch(e){}try{if(plAlerta())l.push('l')}catch(e){}try{if(enqAlerta())l.push('e')}catch(e){}try{if(vsAlerta())l.push('v')}catch(e){}return l.length}
@@ -1058,8 +1090,8 @@ function telaAnciaos(){
   if(ancSub==='assist')return frameRel('s3-indicador.html','Assistência às reuniões — envio do indicador');
   if(ancSub==='fora')return frameDisc('discurso-fora.html','Discursos Fora — cada orador coloca o discurso quando é convidado (aparece no quadro do Discurso Público)');
   if(ancSub==='corpo'){const bt=(k,t)=>`<button class="btn ${corpoVista===k?'':'cinza'}" style="flex:1;min-width:200px" onclick="corpoVista='${k}';abrirAba('ancioes')">${t}</button>`;
-    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}${bt('pesqlivre','📋 Pesquisa livre (qualquer assunto)')}${bt('visita','🗓️ Programação da visita do superintendente de circuito')}${bt('enquete','🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia')}</div>`+
-      (corpoVista==='visita'?telaVisitaCoord():corpoVista==='pesqlivre'?telaPesqLivreCoord():corpoVista==='enquete'?telaEnqueteCoord():corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
+    return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${bt('reuniao','📢 Anúncios da reunião Vida e Ministério')}${bt('gerais','📣 Anúncios Gerais (quadro de anúncios)')}${bt('pesquisa','📝 Pesquisa de voluntários (limpeza)')}${bt('pesqlivre','📋 Pesquisa livre (qualquer assunto)')}${bt('visita','🗓️ Programação da visita do superintendente de circuito')}${bt('enquete','🚗 Enquete para o bilhete de estacionamento para Congresso e Assembleia')}${bt('lembrete','📨 Lembrete do Relatório de Serviço de Campo')}</div>`+
+      (corpoVista==='lembrete'?telaLembrete():corpoVista==='visita'?telaVisitaCoord():corpoVista==='pesqlivre'?telaPesqLivreCoord():corpoVista==='enquete'?telaEnqueteCoord():corpoVista==='pesquisa'?telaPesquisaCoord():corpoVista==='gerais'?frameDisc('coordenador.html#aba=ag&so=ag','Anúncios Gerais — aparecem para todos na aba Anúncios Gerais'):telaCorpo())}
   if(ancSub==='senhas')return telaSenhas();
   if(ancSub==='zoom')return telaZoomAnc();
   if(ancSub==='login'){if(!loginAberto)return `<div class="caixa" style="margin:0 auto;text-align:center"><h2>🔒 Lista do login</h2>
