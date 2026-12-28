@@ -406,7 +406,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228o';
+const VERSAO='20261228p';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -2159,12 +2159,53 @@ function telaContas(){
    <input type="file" id="contasArq" accept="application/pdf,image/*" multiple style="display:none" onchange="contasAdiciona(this.files)">
    <input type="file" id="contasFoto" accept="image/*" capture="environment" style="display:none" onchange="contasAdiciona(this.files)">
    <div id="msgContas"></div>
+   ${docs.length?`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding:10px 0">
+     <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:14px"><input type="checkbox" style="width:20px;height:20px" ${docs.every(d=>CONTAS_IMP.has(d.id))?'checked':''} onchange="contasImpTodos(this.checked)"> Marcar todos</label>
+     <button class="btn" style="margin-left:auto;background:#0f766e;color:#fff" onclick="contasImprime()">🖨️ Imprimir em A4${docs.some(d=>CONTAS_IMP.has(d.id))?' ('+docs.filter(d=>CONTAS_IMP.has(d.id)).length+')':''}</button></div>
+     <div id="msgImp" style="font-size:14px;margin-bottom:4px"></div>`:''}
    ${docs.length?docs.map(d=>`<div style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0">
+     <input type="checkbox" title="Escolher para imprimir" style="width:22px;height:22px;flex:none" ${CONTAS_IMP.has(d.id)?'checked':''} onchange="contasImpMarca(${d.id},this.checked)">
      <span style="font-size:22px">${/^image\//.test(d.tipo)?'🖼️':'📄'}</span>
      <a href="${urlDe(d,'ct-'+d.id)}" target="_blank" rel="noopener" style="flex:1;color:var(--ciano);word-break:break-all">${esc(d.nome)}</a>
      <button class="btn" style="background:#7a1f2b;color:#fff;padding:6px 10px" onclick="contasApaga(${d.id})">Apagar</button></div>`).join('')
      :'<p class="vazio">Nenhum documento nesta pasta ainda.</p>'}</div>`;
 }
+
+/* ---- Imprimir em A4: junta os documentos escolhidos (PDF e fotos) num PDF só, cada página no tamanho A4 ---- */
+const CONTAS_IMP=new Set();
+function contasImpMarca(id,v){v?CONTAS_IMP.add(id):CONTAS_IMP.delete(id);abrirAba('ancioes')}
+function contasImpTodos(v){contasDoMes(contasAno,contasMes).forEach(d=>v?CONTAS_IMP.add(d.id):CONTAS_IMP.delete(d.id));abrirAba('ancioes')}
+let PDFLIB=null;
+function carregaPdfLib(){if(PDFLIB)return PDFLIB;PDFLIB=new Promise((ok,no)=>{if(window.PDFLib)return ok(window.PDFLib);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+  sc.onload=()=>ok(window.PDFLib);sc.onerror=()=>{PDFLIB=null;no(new Error('não foi possível carregar a ferramenta de PDF (verifique a internet)'))};document.head.appendChild(sc)});return PDFLIB}
+function impJpeg(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);
+  c.toBlob(b=>b?b.arrayBuffer().then(ok,no):no(new Error('imagem')),'image/jpeg',.92)};im.onerror=()=>no(new Error('não consegui abrir a foto'));im.src=src})}
+async function contasImprime(){const m=t=>{const e=document.getElementById('msgImp');if(e)e.textContent=t};
+  const docs=contasDoMes(contasAno,contasMes).filter(d=>CONTAS_IMP.has(d.id));
+  if(!docs.length)return m('Marque ☑ os documentos que quer imprimir.');
+  const jan=window.open('','_blank');   // abre já (o navegador bloqueia janelas abertas depois de esperar)
+  if(jan)jan.document.write('<p style="font:18px system-ui;padding:30px">⏳ Preparando os documentos para imprimir em A4…</p>');
+  try{const L=await carregaPdfLib(),out=await L.PDFDocument.create(),A4=[595.28,841.89],M=18,falhas=[];
+    const poe=(w,h,desenha)=>{const pai=w>h,[PW,PH]=pai?[A4[1],A4[0]]:A4,esc=Math.min((PW-2*M)/w,(PH-2*M)/h),pg=out.addPage([PW,PH]);
+      desenha(pg,(PW-w*esc)/2,(PH-h*esc)/2,w*esc,h*esc)};
+    for(let n=0;n<docs.length;n++){const d=docs[n];m(`⏳ ${n+1} de ${docs.length}: ${d.nome}`);
+      try{const b=await contasBlob(d);if(!b)throw new Error('arquivo não encontrado');const bytes=new Uint8Array(await b.arrayBuffer());
+        const ehPdf=/pdf/i.test(d.tipo||b.type)||/\.pdf$/i.test(d.nome||'');
+        if(ehPdf){let ok=false;
+          try{const src=await L.PDFDocument.load(bytes,{ignoreEncryption:true}),pags=await out.embedPdf(src,src.getPageIndices());
+            pags.forEach(p=>poe(p.width,p.height,(pg,x,y,w,h)=>pg.drawPage(p,{x,y,width:w,height:h})));ok=true}catch(e){}
+          if(!ok){const pj=await carregaPdfJs(),doc=await pj.getDocument({data:bytes}).promise;   // PDF protegido: imprime como imagem
+            for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+              await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const jp=await out.embedJpg(await new Promise(r=>c.toBlob(x=>x.arrayBuffer().then(r),'image/jpeg',.9)));
+              poe(jp.width,jp.height,(p,x,y,w,h)=>p.drawImage(jp,{x,y,width:w,height:h}))}}}
+        else{const url=URL.createObjectURL(b);let im;try{im=/png/i.test(b.type)?await out.embedPng(bytes):/jpe?g/i.test(b.type)?await out.embedJpg(bytes):await out.embedJpg(await impJpeg(url))}
+          catch(e){im=await out.embedJpg(await impJpeg(url))}URL.revokeObjectURL(url);poe(im.width,im.height,(p,x,y,w,h)=>p.drawImage(im,{x,y,width:w,height:h}))}
+      }catch(e){falhas.push(d.nome)}}
+    if(!out.getPageCount())throw new Error('nenhum documento pôde ser aberto');
+    const url=URL.createObjectURL(new Blob([await out.save()],{type:'application/pdf'}));
+    if(jan)jan.location.href=url;else window.open(url,'_blank');
+    m(`✔ Pronto: ${out.getPageCount()} página${out.getPageCount()>1?'s':''} em A4 abertas em outra aba. Lá, toque em 🖨️ Imprimir (ou ⌘P / Ctrl+P).`+(falhas.length?' Não consegui abrir: '+falhas.join(', '):''));
+  }catch(e){if(jan)jan.close();m('Não foi possível preparar a impressão: '+(e.message||e))}}
 /* ---- Auditoria: marcar documentos (à mão ou procurando no nome e no texto dos PDFs) ---- */
 const AUD_VER=2;   // muda quando a regra de procura muda: os documentos são conferidos de novo
 const AUD_RE=/relat[óo]rio de auditoria|auditoria das contas|audit report|\bS-25[bc]\b|監査報告/i;   // texto de dentro do PDF (título do S-25b/S-25c)
