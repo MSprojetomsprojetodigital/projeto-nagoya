@@ -41,6 +41,15 @@ header{display:flex;justify-content:space-between;align-items:center;padding:14p
 header h1{font-size:20px;letter-spacing:.6px;word-spacing:3px;line-height:1.35}header small{display:block;color:var(--sub);font-size:12px;letter-spacing:3px;word-spacing:4px;margin-top:6px}
 .usuario{font-size:14px;color:var(--sub)}
 .lemb-alerta .lemb-t{flex:1;min-width:200px}
+.dg-duas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.dg-duas{grid-template-columns:1fr}}
+.dg-folha .dg-tit{font-size:26px;font-weight:600;margin-bottom:4px}.dg-folha .dg-desc{font-size:15px;margin-bottom:10px}.dg-folha .dg-g{border-top:1px solid #d6d3c4;padding:12px 0}.dg-folha .dg-gt{display:block;font-weight:600;font-size:16px;margin-bottom:8px;color:#1e293b}.dg-folha .dg-op span{color:#1e293b}.dg-folha .dg-op input:disabled+span{color:#334155}.dg-folha input#dgNome:disabled{background:#f1f5f9}
+.dg-folha .dg-op{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:16px;cursor:pointer}.dg-folha .dg-op input{width:22px;height:22px;flex:none;margin:0}.dg-folha input#dgNome{width:100%;max-width:420px;background:#fff;color:#111;border:0;border-bottom:1px solid #999;border-radius:0;padding:6px 2px;font-size:16px}
+.dg-ed-g{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px}.dg-ed-d{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.dg-prev{font-size:13px;color:var(--sub);flex:1;min-width:120px}
+.dg-chips{display:flex;flex-wrap:wrap;gap:6px}.dg-chip{background:var(--card2,#1e293b);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}.dg-chip button{background:none;border:0;color:#f87171;cursor:pointer;font-size:13px;padding:0 0 0 4px}
+#abas button.aba-amarela{background:#fde68a!important;color:#1a1a1a!important;border-radius:8px}
+@media(min-width:900px){body.dg-gav-on{padding-right:370px}}
+#dgGav{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:var(--card,#0f172a);border-left:2px solid #f59e0b;z-index:9000;overflow:auto;padding:14px;box-shadow:-6px 0 24px #0008}.dg-gav-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.dg-gav-abas{display:flex;gap:6px;margin-bottom:10px}.dg-gav-abas button{flex:1;font:inherit;font-size:13px;padding:6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}.dg-gav-abas button.ativa{background:#f59e0b;color:#1a1a1a;border-color:#f59e0b;font-weight:700}
 #relogio{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);cursor:pointer;vertical-align:middle}#relogio.fim{color:#fff;background:#b91c1c;border-color:#b91c1c}
 .globo-site{text-align:center;padding:10px 0 30px}
 .globo-mini{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 6px #4aa3ff88)}
@@ -365,6 +374,7 @@ body.claro .tema-btn{background:#e4f0fd}
     <button data-aba="enquete" style="display:none">🚗 Enquete</button>
     <button data-aba="pesqlivre" style="display:none">📋 Pesquisa</button>
     <button data-aba="visita" style="display:none">🗓️ Visita do SC</button>
+    <button data-aba="dirig" style="display:none">🚶 Dirigente do Serviço de Campo</button>
     <button data-aba="discurso">Discurso Público</button>
     <button data-aba="vida">Vida e Ministério</button>
     <button data-aba="limpeza">Limpeza do Salão</button>
@@ -408,7 +418,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231f';
+const VERSAO='20261231g';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -654,6 +664,13 @@ let LIMP_NV=null;
 function nvAtivaDados(){if(!nvSessao()||NV.dados)return;NV.dados=true;const p=nvPapel(),re=t=>{try{if(document.getElementById('site').classList.contains('ativa')&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')&&!(document.activeElement||{}).isContentEditable&&t())abrirAba(abaAtual,false)}catch(e){}};
   NV.db.ref('portal/geral/visita').on('value',s=>{VS=s.val();vsBadge();re(()=>['visita','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='visita'))});
   NV.db.ref('portal/geral/visitaResp').on('value',s=>{VS_RESP=s.val()||{};re(()=>abaAtual==='visita'||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='visita'))},()=>{});
+  {const reDg=()=>{re(()=>abaAtual==='dirig'||(abaAtual==='ancioes'&&ancSub==='servico'&&servVista==='dirig'));try{dgGavetaAtualiza()}catch(e){}};
+   NV.db.ref('portal/geral/dirig').on('value',s=>{DG=s.val();dgBadge();avisosTopo();reDg()},()=>{});
+   NV.db.ref('portal/geral/dirigLista').on('value',s=>{DG_LISTA=s.val()||{};dgBadge();avisosTopo();reDg()},()=>{});
+   // respostas: cada um lê só a sua; os anciãos (Sup. de Serviço) leem todas
+   if(p==='anciao')NV.db.ref('portal/dirigResp').on('value',s=>{DG_RESP=s.val()||{};dgBadge();avisosTopo();reDg()},()=>{});
+   else if(NV.user){const u=NV.user.uid;NV.db.ref('portal/dirigResp/'+u).on('value',s=>{const v=s.val();DG_RESP=v?{[u]:v}:{};dgBadge();avisosTopo();reDg()},()=>{})}
+   if(p==='anciao')NV.db.ref('portal/anc/dirigHist').on('value',s=>{DG_HIST=s.val()||{};reDg()},()=>{})}
   NV.db.ref('portal/geral/lembrete').on('value',s=>{LEMB=s.val();lembMostra();re(()=>abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='lembrete')},()=>{});
   NV.db.ref('portal/geral/pesqLivre').on('value',s=>{PL=s.val();plBadge();re(()=>['pesqlivre','anuncios','discurso','vida','indicadores'].includes(abaAtual)||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))});
   NV.db.ref('portal/geral/pesqLivreResp').on('value',s=>{PL_RESP=s.val()||{};re(()=>abaAtual==='pesqlivre'||(abaAtual==='ancioes'&&ancSub==='corpo'&&corpoVista==='pesqlivre'))},()=>{});
@@ -963,6 +980,7 @@ const ABAS={
   enquete:()=>telaEnquetePub(),
   pesqlivre:()=>telaPesqLivrePub(),
   visita:()=>telaVisitaPub(),
+  dirig:()=>telaDirigPub(),
   discurso:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()+frameDisc('index.html#aba=quadro','Discurso Público'),
   vida:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()+frameDisc('index.html#aba=vm','Vida e Ministério'),
   indicadores:()=>alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()+frameDisc('index.html#aba=ind','Indicadores / Som e Palco'),
@@ -1033,7 +1051,7 @@ function avisosTopo(){const p=document.getElementById('painel');if(!p)return;let
   const sb=document.getElementById('subbar'),antesSub=abaAtual==='ancioes'&&sb&&getComputedStyle(document.querySelector('.topo-fixo')).position==='static';
   const alvo=antesSub?sb:p;if(a.nextElementSibling!==alvo)alvo.parentNode.insertBefore(a,alvo)
   let h='';try{if(!['anuncios','discurso','vida','indicadores','pesquisa','pesqlivre','enquete','visita'].includes(abaAtual)&&document.getElementById('site').classList.contains('ativa'))h=alertaPesquisa()+alertaPesqLivre()+alertaEnquete()+alertaVisita()}catch(e){}
-  try{if(document.getElementById('site').classList.contains('ativa'))h=alertaLembrete()+h}catch(e){}
+  try{if(document.getElementById('site').classList.contains('ativa'))h=alertaLembrete()+alertaDirig()+h}catch(e){}
   if(a.innerHTML!==h)a.innerHTML=h}
 // Aviso amarelo no botão "📋 Quadro de anúncios" (anciãos) quando há pesquisa, enquete ou visita do SC ainda não vista
 function avisosQuadro(){const l=[];try{if(pesqAlerta())l.push('p')}catch(e){}try{if(plAlerta())l.push('l')}catch(e){}try{if(enqAlerta())l.push('e')}catch(e){}try{if(vsAlerta())l.push('v')}catch(e){}return l.length}
@@ -1046,7 +1064,7 @@ function abrirAba(aba,aberta){if(aba==='quadro')aba=quadroUlt;abaAtual=aba;
   document.body.classList.toggle('modo-quadro-anc',quadroAnc());
   document.querySelectorAll('#abas button').forEach(b=>b.classList.toggle('ativa',noQuadro?b.dataset.aba==='quadro':b.dataset.aba===aba));
   {const ab=document.querySelector('#abas button.anc'),nb=papel==='anciao'?idsBloq().length+avisosNovos():0;ab.style.display=MODO==='pub'?'none':'';ab.innerHTML=(MODO==='anciao'?'Anciãos':'Servos')+(nb?' <span class="badge">'+nb+'</span>':'')}
-  pesqBadge();enqBadge();plBadge();vsBadge();quadroBadge();
+  pesqBadge();enqBadge();plBadge();vsBadge();dgBadge();quadroBadge();setTimeout(()=>{try{dgGavetaAtualiza()}catch(e){}},0);
   const p=document.getElementById('painel'),sb=document.getElementById('subbar');
   sb.style.display=(aba==='ancioes'&&ancLiberado)?'':'none';
   if(aba==='ancioes'){if(ancLiberado){sb.innerHTML=barraAnciaos();p.innerHTML=telaAnciaos()}else{p.innerHTML=telaAdmin()}avisosTopo();return}
@@ -1118,7 +1136,8 @@ function telaAnciaos(){
     <div class="erro" id="erroKLogin"></div><button class="btn" style="width:100%" onclick="abreListaLogin()">Abrir</button></div>`;
     return `<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button class="btn cinza" style="padding:9px 16px" onclick="fechaListaLogin()">🔒 Fechar a Lista do login</button></div>`+telaAcessos()}
   if(ancSub==='secretario')return blocoBackup()+blocoJwhub()+telaS147()+frameRel('index.html?portal=1','Secretário — Relatório de Serviço (S-21, S-88, S-3, Resumo)');
-  if(ancSub==='servico')return `<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq(URL_TERRITORIO_ADMIN)}" title="Territórios — Anciãos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
+  if(ancSub==='servico'&&servVista==='dirig')return servBarra()+telaDirigCoord();
+  if(ancSub==='servico')return servBarra()+`<div class="terr-aviso">Territórios — Anciãos e Servos Ministeriais. Se não aparecer abaixo, <a href="${URL_TERRITORIO_ADMIN}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq(URL_TERRITORIO_ADMIN)}" title="Territórios — Anciãos" loading="lazy" onload="tituloTerr(this)"></iframe></div>`;
   if(!carregou){carregou=true;carregaAnuncios()}
   const s=SUBS[ancSub];
   return `<div class="cartao"><h3>${s[0]}</h3><ul style="margin:12px 0 0 20px;line-height:1.9">${s[1].map(i=>`<li>${i}</li>`).join('')}</ul>
@@ -1480,7 +1499,7 @@ function histPesquisas(){const hs=Object.values(PESQ_HIST||{}).sort((a,b)=>b.id-
 
 /* ===== Backup do site inteiro (Secretário): baixa um arquivo .json com tudo o que está na nuvem ===== */
 const BK_RTDB=['membros','config','s3','relatorios','s88','s21','inativos','contatos','remocoes','visitas61','acesso',
-  'portal/pessoas','portal/supers','portal/privado','portal/senhas','portal/uids','portal/geral','portal/anc','portal/anuncios','portal/contas','portal/visita','portal/bloqLogin','portal/enqResp'];
+  'portal/pessoas','portal/supers','portal/privado','portal/senhas','portal/uids','portal/geral','portal/anc','portal/anuncios','portal/contas','portal/visita','portal/bloqLogin','portal/enqResp','portal/dirigResp'];
 const BK_FS=['territorios','dp_programacao','dp_config','dp_notas','dp_inscricoes','vm_config','vm_semanas','vm_apostila','vm_designacoes','vm_privado','vm_entrada','vm_s89',
   'ag_anuncios','ag_arquivos','ind_programacao','ind_config','ind_nomes','ind_celebracao','portal_uids'];
 function bkValor(v){if(v===null||typeof v!=='object')return v;if(Array.isArray(v))return v.map(bkValor);
@@ -1647,6 +1666,128 @@ function telaVisitaCoord(){if(!vsEd)vsEd=VS?JSON.parse(JSON.stringify(VS)):{inic
    ${VS&&VS.concluido?'<p style="margin:8px 0 0;color:var(--verde);font-weight:700">✅ Concluída: os irmãos não colocam mais nomes. A programação foi colocada nos Anúncios Gerais (Visita do Superintendente).</p>':''}
    <p class="vazio" style="font-size:13px;margin-top:10px">${vsVer?'Formato original (A3), com os nomes que os irmãos colocaram: <b>✔</b> escolhe o nome (apaga os outros da mesma lista), <b>✕</b> apaga. Depois clique em <b>✅ Concluir</b> e <b>🖨️ Imprimir</b>.':'Os campos amarelos são digitáveis. Nas listas: <b>✕</b> apaga um nome, <b>✔</b> fica só com aquele nome e apaga os outros. Depois de mudar, clique em 💾 Salvar.'} 👉 Deslize para o lado para ver todos os dias.</p></div>
    <div class="vs-rolo">${vsVer?`<div class="vs-original">${vsTabela(c,'orig')}</div>`:vsTabela(c,'ed')}</div>`}
+
+/* ===== Pesquisa para Dirigentes do Serviço de Campo (Sup. de Serviço prepara; só quem está na lista responde)
+   portal/geral/dirig (a pesquisa) · portal/geral/dirigLista {extras:[nomes]} (anciãos e servos entram sozinhos)
+   portal/dirigResp/{uid} (cada um grava e vê só a sua; enviar de novo troca a anterior; os anciãos veem todas) · portal/anc/dirigHist ===== */
+let DG=null,DG_RESP={},DG_LISTA={},DG_HIST={},dgEd=null,servVista='terr';
+const DG_SEM=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const dgK=()=>Math.random().toString(36).slice(2,9);
+const dgNoAr=()=>!!(DG&&DG.publicado);
+const dgGrupos=c=>((c&&c.grupos)||[]).map(g=>Object.assign({titulo:'',dias:[]},g,{dias:(g&&g.dias)||[]}));
+function dgRotulo(d){let t='';if(d.data){const x=new Date(d.data+'T00:00:00');t=`${DG_SEM[x.getDay()]}, dia ${x.getDate()}`}if(d.hora)t+=(t?' ':'')+`(${d.hora})`;if(d.obs)t+=(t?' ':'')+d.obs;return t}
+const dgExtras=()=>Array.isArray(DG_LISTA&&DG_LISTA.extras)?DG_LISTA.extras:[];
+function dgPodeEu(){if(MODO!=='pub')return true;const e=NV.eu;if(!e)return false;if(e.papel==='servo'||e.papel==='anciao')return true;return dgExtras().some(n=>semAcento(n)===semAcento(e.nome||''))}
+const dgMinha=()=>{const u=NV.user&&NV.user.uid,r=u&&DG_RESP&&DG_RESP[u];return r&&DG&&r.pid===DG.id?r:null};
+const dgAlerta=()=>dgNoAr()&&dgPodeEu()&&!dgMinha();
+const dgResps=()=>Object.entries(DG_RESP||{}).map(([uid,r])=>Object.assign({uid},r)).filter(r=>DG&&r.pid===DG.id).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+function dgBadge(){const b=document.querySelector('#abas button[data-aba="dirig"]');if(!b)return;const ativo=document.getElementById('site').classList.contains('ativa');
+  b.style.display=ativo&&nvSessao()&&dgPodeEu()?'':'none';const al=dgAlerta();b.classList.toggle('aba-amarela',al);
+  const t='🚶 Dirigente do Serviço de Campo'+(al?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');if(b.innerHTML!==t)b.innerHTML=t}
+function alertaDirig(){if(!dgAlerta()||abaAtual==='dirig')return '';return `<div class="pq-alerta">🚶 <b>${esc(DG.titulo||'Dirigente do Serviço')}:</b> escolha os dias que gostaria de dirigir o serviço de campo.<button class="btn" onclick="abrirAba('dirig');window.scrollTo({top:0,behavior:'smooth'})">Abrir a pesquisa</button></div>`}
+function dgFolha(c,coord){const m=coord?null:dgMinha(),marc=(m&&m.dias)||{};
+  return `<div class="pq-folha dg-folha"><div class="dg-tit">${esc(c.titulo||'Dirigente do Serviço')}</div>${c.desc?`<div class="dg-desc">${esc(c.desc)}</div>`:''}
+   <div class="dg-g"><label class="dg-gt" for="dgNome">Nome do Publicador(a) <span style="color:#b91c1c">*</span></label><input id="dgNome" maxlength="60" placeholder="Seu nome" value="${esc(coord?'':(m?m.nome:quemLogado()||''))}" ${coord?'disabled':''}></div>
+   ${dgGrupos(c).map(g=>`<div class="dg-g"><div class="dg-gt">${esc(g.titulo||'')}</div>${g.dias.length?g.dias.map(d=>`<label class="dg-op"><input type="checkbox" data-dk="${esc(d.k)}" ${marc[d.k]?'checked':''} ${coord?'disabled':''}><span>${esc(dgRotulo(d))}</span></label>`).join(''):'<span class="vazio">(nenhum dia ainda)</span>'}</div>`).join('')}
+   ${coord?'':`<button class="btn" style="margin-top:12px;background:#16a34a;color:#fff" onclick="dgEnvia()">📨 ${m?'Enviar de novo (troca o anterior)':'Enviar'}</button><div id="msgDG" style="margin-top:6px"></div>
+     <p style="font-size:12px;margin:8px 0 0;color:#64748b">🔒 Só o superintendente de serviço vê as respostas.</p>
+     ${m?`<p style="font-size:13px;margin:8px 0 0;color:#15803d">✔ Você já enviou em ${new Date(m.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}. Se enviar de novo, fica só o último.</p>`:''}`}</div>`}
+function telaDirigPub(){if(!dgPodeEu())return '<p class="vazio">Esta pesquisa é só para os dirigentes do serviço de campo.</p>';
+  if(!dgNoAr())return '<p class="vazio">Nenhuma pesquisa para os dirigentes no momento.</p>';return dgFolha(DG,false)}
+async function dgEnvia(){const ms=(t,ok)=>msg('msgDG',t,ok);
+  if(!dgNoAr())return ms('A pesquisa não está mais aberta.');if(!nvSessao()||!NV.user)return ms('Entre no site pela nuvem para responder.');
+  const nome=(document.getElementById('dgNome').value||'').trim().replace(/\s+/g,' ').slice(0,60);if(!nome)return ms('Digite o seu nome.');
+  // cada dia guarda a hora em que a pessoa marcou: ao enviar de novo, os dias que continuam marcados não perdem o lugar na fila
+  const ant=(dgMinha()||{}).dias||{},ag=Date.now(),dias={};document.querySelectorAll('.dg-folha input[data-dk]:checked').forEach(c=>{const v=ant[c.dataset.dk];dias[c.dataset.dk]=typeof v==='number'?v:ag});
+  if(!Object.keys(dias).length)return ms('Marque pelo menos um dia.');
+  try{await NV.db.ref('portal/dirigResp/'+NV.user.uid).set({nome,uid:NV.user.uid,pid:DG.id,quando:Date.now(),dias});document.activeElement&&document.activeElement.blur&&document.activeElement.blur();abrirAba('dirig');msg('msgDG','✔ Enviado. Obrigado!',1)}
+  catch(e){ms('Não foi possível enviar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
+/* ---- Sup. de Serviço: preparar ---- */
+function servBarra(){const b=(k,t)=>`<button class="btn ${servVista===k?'':'cinza'}" onclick="servVista='${k}';abrirAba('ancioes')">${t}${k==='dirig'&&dgNoAr()?' 🟢':''}</button>`;
+  const n=DG?dgResps().length:0;
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px">${b('terr','🗺️ Territórios')}${b('dirig','🚶 Pesquisa para Dirigentes do Serviço de Campo')}
+   ${servVista==='terr'?`<button class="btn" style="background:#f59e0b;color:#1a1a1a" onclick="dgGaveta()">📋 Ver quem se ofereceu para dirigir${n?' ('+n+')':''}</button>`:''}</div>`}
+/* Gaveta do lado: o Sup. de Serviço vê as respostas (e o histórico) enquanto prepara a programação no território, sem recarregar o mapa */
+let dgGavAberta=false;
+function dgGaveta(abrir){dgGavAberta=abrir===undefined?!dgGavAberta:abrir;dgGavetaAtualiza()}
+function dgGavetaAtualiza(){let g=document.getElementById('dgGav');
+  const pode=dgGavAberta&&abaAtual==='ancioes'&&ancSub==='servico'&&servVista==='terr';
+  document.body.classList.toggle('dg-gav-on',!!pode);
+  if(!pode){if(g)g.remove();return}
+  if(!g){g=document.createElement('div');g.id='dgGav';document.body.appendChild(g)}
+  const resp=DG?dgResps():[],hs=Object.values(DG_HIST||{}).sort((a,b)=>b.id-a.id);
+  const h=`<div class="dg-gav-top"><b>🚶 Quem se ofereceu para dirigir</b><button class="btn cinza mini" onclick="dgGaveta(false)">✕ Fechar</button></div>
+    <div class="dg-gav-abas"><button class="${dgGavTab==='atual'?'ativa':''}" onclick="dgGavTab='atual';dgGavetaAtualiza()">Pesquisa atual (${resp.length})</button><button class="${dgGavTab==='hist'?'ativa':''}" onclick="dgGavTab='hist';dgGavetaAtualiza()">📚 Histórico (${hs.length})</button></div>
+    ${dgGavTab==='atual'?(DG?`<div class="vazio" style="font-size:13px;margin-bottom:6px">${esc(DG.titulo||'')}</div>`+dgPorDiaHtml(DG,resp):'<p class="vazio">Nenhuma pesquisa agora.</p>')
+      :(hs.length?hs.map(x=>`<details style="border-top:1px solid var(--line);padding:6px 0"><summary style="cursor:pointer"><b>${esc(x.titulo||'Dirigente do Serviço')}</b> — ${new Date(x.guardado||x.id).toLocaleDateString('pt-BR')}</summary>${dgPorDiaHtml(x,x.resp||[])}</details>`).join(''):'<p class="vazio">Nenhuma pesquisa no histórico.</p>')}`;
+  if(g.innerHTML!==h)g.innerHTML=h}
+let dgGavTab='atual';
+function dgNovoEd(){return {titulo:'Dirigente do Serviço',desc:'Faça um cheque nos dias que gostaria de participar',grupos:[{titulo:'Arranjo de Campo da Congregação',dias:[{k:dgK(),data:'',hora:'10:00',obs:''}]},{titulo:'Campo por Zoom',dias:[{k:dgK(),data:'',hora:'20:00',obs:'zoom'}]}]}}
+function dgMais(gi){const g=dgEd.grupos[gi],u=g.dias[g.dias.length-1]||{};let data='';if(u.data){const x=new Date(u.data+'T00:00:00');x.setDate(x.getDate()+7);data=vsIso(x)}
+  g.dias.push({k:dgK(),data,hora:u.hora||'',obs:u.obs||''});abrirAba('ancioes')}
+function dgTira(gi,di){dgEd.grupos[gi].dias.splice(di,1);abrirAba('ancioes')}
+function dgGrupoMais(){dgEd.grupos.push({titulo:'',dias:[{k:dgK(),data:'',hora:'',obs:''}]});abrirAba('ancioes')}
+function dgGrupoTira(gi){if(!confirm('Tirar este grupo e os dias dele?'))return;dgEd.grupos.splice(gi,1);abrirAba('ancioes')}
+async function dgSalva(pub){const c=dgEd,limpa=(t,n)=>String(t||'').trim().slice(0,n);
+  const grupos=c.grupos.map(g=>({titulo:limpa(g.titulo,80),dias:g.dias.filter(d=>d.data||limpa(d.obs,60)).map(d=>({k:d.k||dgK(),data:d.data||'',hora:d.hora||'',obs:limpa(d.obs,60)})).sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'))})).filter(g=>g.titulo||g.dias.length);
+  if(pub&&!grupos.some(g=>g.dias.length))return msg('msgDGC','Coloque pelo menos um dia antes de publicar.');
+  const o={id:(DG&&DG.id)||Date.now(),titulo:limpa(c.titulo,120)||'Dirigente do Serviço',desc:limpa(c.desc,300),grupos,publicado:pub===undefined?!!(DG&&DG.publicado):pub};
+  try{await NV.db.ref('portal/geral/dirig').set(o);dgEd=JSON.parse(JSON.stringify(o));dgEd.grupos=dgGrupos(dgEd);abrirAba('ancioes');
+    msg('msgDGC',pub===true?'✔ Publicada. Os dirigentes da lista vão ver a aba 🚶 e o aviso amarelo.':pub===false?'✔ Tirada: os dirigentes não veem mais a pesquisa.':'✔ Salvo.',1)}
+  catch(e){msg('msgDGC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
+async function dgTiraResp(uid){if(!confirm('Apagar a resposta deste irmão?'))return;try{await NV.db.ref('portal/dirigResp/'+uid).remove()}catch(e){alert('Não foi possível apagar ('+(e.code||e.message||e)+').')}}
+async function dgArquiva(){if(!DG)return;try{await NV.db.ref('portal/anc/dirigHist/'+DG.id).set(Object.assign({},DG,{resp:dgResps().map(r=>({nome:r.nome,dias:r.dias||{},quando:r.quando})),guardado:Date.now()}))}catch(e){console.warn(e)}}
+async function dgLimpa(){for(const uid of Object.keys(DG_RESP||{}))try{await NV.db.ref('portal/dirigResp/'+uid).remove()}catch(e){}try{await NV.db.ref('portal/geral/dirig').remove()}catch(e){}dgEd=null}
+function dgNova(){pedeMestre('Guardar no histórico e começar nova',async()=>{await dgArquiva();await dgLimpa();abrirAba('ancioes')},'A pesquisa atual vai para o histórico, com as respostas. Insira a chave mestre.')}
+function dgApagaHist(id){pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/dirigHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta pesquisa será apagada do histórico. Insira a chave mestre.')}
+// por dia, na ordem de chegada (quem marcou primeiro aquele dia vem primeiro), com dia e hora
+function dgPorDia(c,resp){const out=[];dgGrupos(c).forEach(g=>g.dias.forEach(d=>{
+    const ns=resp.filter(r=>r.dias&&r.dias[d.k]).map(r=>({nome:r.nome,t:typeof r.dias[d.k]==='number'?r.dias[d.k]:(r.quando||0)})).sort((a,b)=>a.t-b.t);out.push({g:g.titulo,rot:dgRotulo(d),ns})}));return out}
+const dgQuando=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+function dgPorDiaHtml(c,resp){const l=dgPorDia(c,resp);if(!l.length)return '<p class="vazio">Nenhum dia.</p>';let g0=null;
+  return l.map(x=>{const cab=x.g!==g0?`<div style="font-weight:700;margin:10px 0 4px;color:var(--ouro)">${esc(x.g||'')}</div>`:'';g0=x.g;
+    return cab+`<div style="border-top:1px solid var(--line);padding:6px 0"><b>${esc(x.rot)}</b> <span class="vazio">· ${x.ns.length}</span><div style="font-size:14px">${x.ns.length?x.ns.map((n,i)=>`<div style="padding:2px 0">${i+1}. ${esc(n.nome)} <span class="vazio" style="font-size:12px">— ${dgQuando(n.t)}</span></div>`).join(''):'<span class="vazio">ninguém</span>'}</div></div>`}).join('')}
+async function dgListaSalva(extras){try{await NV.db.ref('portal/geral/dirigLista').set({extras})}catch(e){alert('Não foi possível salvar a lista ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
+function dgListaAdd(){const e=document.getElementById('dgAdd'),n=(e&&e.value||'').trim().replace(/\s+/g,' ').slice(0,60);if(!n)return;
+  const ex=dgExtras();if(ex.some(x=>semAcento(x)===semAcento(n))){e.value='';return}const ok=PUBLICADORES.find(p=>semAcento(p)===semAcento(n));dgListaSalva(ex.concat([ok||n]).sort((a,b)=>a.localeCompare(b)))}
+function dgListaTira(i){const ex=dgExtras().slice();ex.splice(i,1);dgListaSalva(ex)}
+function dgListaHtml(){const auto=PUBLICADORES.filter(n=>PAPEL[n]==='anciao'||PAPEL[n]==='servo').sort((a,b)=>a.localeCompare(b)),ex=dgExtras();
+  const outros=PUBLICADORES.filter(n=>PAPEL[n]!=='anciao'&&PAPEL[n]!=='servo'&&!ex.some(x=>semAcento(x)===semAcento(n))).sort((a,b)=>a.localeCompare(b));
+  return `<div class="cartao"><h3>👥 Quem pode dirigir o serviço de campo</h3>
+   <p class="vazio" style="font-size:13px;margin:0 0 8px">Só estes irmãos veem a aba 🚶 e o aviso amarelo.</p>
+   <div style="font-weight:700;margin:6px 0 4px">Anciãos e servos ministeriais <span class="vazio">(entram sozinhos · ${auto.length})</span></div>
+   <div class="dg-chips">${auto.map(n=>`<span class="dg-chip">${esc(n)}</span>`).join('')||'<span class="vazio">Abra a Lista do login para carregar os nomes.</span>'}</div>
+   <div style="font-weight:700;margin:12px 0 4px">Publicadores que também dirigem <span class="vazio">(${ex.length})</span></div>
+   <div class="dg-chips">${ex.map((n,i)=>`<span class="dg-chip">${esc(n)} <button title="Tirar da lista" onclick="dgListaTira(${i})">✕</button></span>`).join('')||'<span class="vazio">Nenhum ainda.</span>'}</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="dgAdd" list="dgAddLista" maxlength="60" placeholder="Digite o nome do publicador" style="flex:1;min-width:200px;margin:0" onkeydown="if(event.key==='Enter')dgListaAdd()">
+    <datalist id="dgAddLista">${outros.map(n=>`<option value="${esc(n)}">`).join('')}</datalist><button class="btn" onclick="dgListaAdd()">＋ Adicionar</button></div></div>`}
+function telaDirigCoord(){if(!dgEd){dgEd=DG?JSON.parse(JSON.stringify(DG)):dgNovoEd();dgEd.grupos=dgGrupos(dgEd)}const c=dgEd,resp=DG?dgResps():[];
+  const hs=Object.values(DG_HIST||{}).sort((a,b)=>b.id-a.id);
+  const ed=`<div class="cartao"><h3>🚶 Pesquisa para Dirigentes do Serviço de Campo</h3>
+   <p class="vazio" style="margin:4px 0 10px">${dgNoAr()?'🟢 Publicada: os dirigentes da lista veem a aba 🚶 e o aviso amarelo':DG?'⚪ Salva, ainda não publicada':'⚪ Ainda não publicada'} · ✍️ <b>${resp.length}</b> resposta${resp.length===1?'':'s'}</p>
+   <label style="display:block">Título <input maxlength="120" value="${esc(c.titulo||'')}" oninput="dgEd.titulo=this.value"></label>
+   <label style="display:block;margin-top:8px">Explicação <input maxlength="300" value="${esc(c.desc||'')}" oninput="dgEd.desc=this.value"></label>
+   ${c.grupos.map((g,gi)=>`<div class="dg-ed-g"><div style="display:flex;gap:8px;align-items:center"><input class="dg-ed-gt" maxlength="80" value="${esc(g.titulo||'')}" placeholder="Nome do grupo (ex.: Campo por Zoom)" oninput="dgEd.grupos[${gi}].titulo=this.value" style="flex:1;margin:0">
+      <button class="pq-x" title="Tirar este grupo" onclick="dgGrupoTira(${gi})">✕</button></div>
+     ${g.dias.map((d,di)=>`<div class="dg-ed-d"><input type="date" value="${esc(d.data||'')}" onchange="dgEd.grupos[${gi}].dias[${di}].data=this.value;this.parentNode.querySelector('.dg-prev').textContent=dgRotulo(dgEd.grupos[${gi}].dias[${di}])" style="width:auto;margin:0">
+       <input type="time" value="${esc(d.hora||'')}" onchange="dgEd.grupos[${gi}].dias[${di}].hora=this.value;this.parentNode.querySelector('.dg-prev').textContent=dgRotulo(dgEd.grupos[${gi}].dias[${di}])" style="width:auto;margin:0">
+       <input maxlength="60" value="${esc(d.obs||'')}" placeholder="obs. (ex.: zoom)" oninput="dgEd.grupos[${gi}].dias[${di}].obs=this.value;this.parentNode.querySelector('.dg-prev').textContent=dgRotulo(dgEd.grupos[${gi}].dias[${di}])" style="width:130px;margin:0">
+       <span class="dg-prev">${esc(dgRotulo(d))}</span><button class="pq-x" title="Tirar este dia" onclick="dgTira(${gi},${di})">✕</button></div>`).join('')}
+     <button class="btn cinza mini" style="margin-top:6px" onclick="dgMais(${gi})">＋ mais dias</button></div>`).join('')}
+   <button class="btn cinza" style="margin-top:10px" onclick="dgGrupoMais()">＋ outro grupo</button>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+    <button class="btn" onclick="dgSalva()">💾 Salvar</button>
+    ${dgNoAr()?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="dgSalva(false)">🚫 Tirar a pesquisa</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="dgSalva(true)">📢 Publicar</button>`}
+    ${DG?`<button class="btn cinza" onclick="dgNova()">📚 Guardar no histórico e começar nova</button>`:''}</div><div id="msgDGC" style="margin-top:8px"></div>
+   <p class="vazio" style="font-size:13px;margin-top:10px">Data e horário podem ser digitados ou escolhidos. <b>＋ mais dias</b> já coloca a semana seguinte com o mesmo horário. Depois de mudar, toque em <b>💾 Salvar</b> (os irmãos veem na hora).</p></div>
+   <h3 style="margin:14px 0 6px">Como os dirigentes veem</h3>${dgFolha(c,true)}`;
+  const lado=`<div class="cartao"><h3>📊 Respostas desta pesquisa <span class="vazio">(${resp.length})</span></h3>
+     ${resp.length?`<div style="margin-bottom:10px">${resp.map(r=>`<div style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:5px 0"><span style="flex:1"><b>${esc(r.nome)}</b> <span class="vazio" style="font-size:12px">· ${Object.keys(r.dias||{}).length} dia(s) · ${new Date(r.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></span><button class="pq-x" title="Apagar esta resposta" onclick="dgTiraResp('${esc(r.uid)}')">✕</button></div>`).join('')}</div>
+       <div style="font-weight:700;margin-top:6px">Por dia <span class="vazio" style="font-weight:400;font-size:13px">(na ordem de chegada)</span></div>${dgPorDiaHtml(DG,resp)}`:'<p class="vazio">Ninguém respondeu ainda.</p>'}</div>
+   ${dgListaHtml()}
+   <div class="cartao"><h3>📚 Histórico das pesquisas</h3>${hs.length?hs.map(h=>{const r=h.resp||[];return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(h.titulo||'Dirigente do Serviço')}</b> — ${new Date(h.guardado||h.id).toLocaleDateString('pt-BR')} · ✍️ <b>${r.length}</b></summary>
+     ${dgPorDiaHtml(h,r)}<div style="margin-top:8px"><button class="btn mini" style="background:#7a1f2b;color:#fff" onclick="dgApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join(''):'<p class="vazio">Quando você começar uma nova, a pesquisa vem para cá com as respostas.</p>'}</div>`;
+  return `<div class="dg-duas"><div>${ed}</div><div>${lado}</div></div>`}
 /* ===== Pesquisa livre (qualquer assunto: ex. voluntários para a manutenção do Salão do Reino)
    portal/geral/pesqLivre (anciãos) · portal/geral/pesqLivreResp (cada irmão põe e tira o próprio nome) · portal/anc/pesqLivreHist */
 let PL=null,PL_RESP={},PL_HIST={},plEd=null,plGuardada=null;
