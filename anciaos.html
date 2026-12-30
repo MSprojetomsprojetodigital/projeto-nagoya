@@ -408,7 +408,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231d';
+const VERSAO='20261231e';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -915,17 +915,20 @@ function entrarDono(){if(!NV.dono)return;papel='anciao';ancLiberado=true;ancSub=
    Enquanto estiver mexendo, continua aberto; se ficar 30 min sem mexer, fecha sozinho. ---- */
 const SESS_MIN=30;let sessTimer=null,sessTentou=false;
 function sessLe(){try{const x=JSON.parse(ls('sessao_'+MODO)||'null');return x&&x.ate>Date.now()?x:null}catch(e){return null}}
-function sessGrava(uid){ls('sessao_'+MODO,JSON.stringify({uid,ate:Date.now()+SESS_MIN*60000}));sessRelogio()}
+// Publicadores: ficam dentro 30 dias (sem reloginho); depois pede só a senha. Servos e anciãos: 30 minutos sem mexer.
+const SESS_PUB_DIAS=30,sessDur=()=>MODO==='pub'?SESS_PUB_DIAS*864e5:SESS_MIN*60000;
+function sessGrava(uid){ls('sessao_'+MODO,JSON.stringify({uid,ate:Date.now()+sessDur()}));sessRelogio()}
 function sessRenova(){const x=sessLe();if(x)sessGrava(x.uid)}
-let sessUlt=0;function sessMexeu(){const t=Date.now();if(t-sessUlt<5000)return;sessUlt=t;const x=sessLe();if(x&&document.getElementById('site').classList.contains('ativa')){x.ate=t+SESS_MIN*60000;ls('sessao_'+MODO,JSON.stringify(x))}}
+let sessUlt=0;function sessMexeu(){if(MODO==='pub')return;const t=Date.now();if(t-sessUlt<5000)return;sessUlt=t;const x=sessLe();if(x&&document.getElementById('site').classList.contains('ativa')){x.ate=t+sessDur();ls('sessao_'+MODO,JSON.stringify(x))}}
 function sessOuve(d){if(!d||d.__sessOuve)return;d.__sessOuve=1;['pointerdown','keydown','scroll','touchstart','input','wheel'].forEach(ev=>d.addEventListener(ev,sessMexeu,{passive:true,capture:true}))}
 sessOuve(document);
 function sessOuveFrames(){document.querySelectorAll('iframe').forEach(f=>{try{sessOuve(f.contentDocument)}catch(e){}})}
 function sessPara(){clearInterval(sessTimer);sessTimer=null;const el=document.getElementById('relogio');if(el)el.style.display='none'}
 function sessRelogio(){clearInterval(sessTimer);const el=document.getElementById('relogio');
   const tick=()=>{const x=sessLe();
-    if(!x){sessPara();if(document.getElementById('site').classList.contains('ativa')){fechar();const e=document.getElementById('erroLogin');if(e)e.textContent='⏱ O site ficou 30 minutos sem uso e fechou sozinho. Entre de novo.'}return}
+    if(!x){sessPara();if(document.getElementById('site').classList.contains('ativa')){fechar();const e=document.getElementById('erroLogin');if(e)e.textContent=(MODO==='pub'?'🔒 Passaram 30 dias: digite a senha de novo para continuar.':'⏱ O site ficou 30 minutos sem uso e fechou sozinho. Entre de novo.')}return}
     sessOuveFrames();const r=Math.max(0,Math.ceil((x.ate-Date.now())/1000));
+    if(MODO==='pub'){el.style.display='none';return}
     el.textContent='⏱ '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0');el.style.display='';el.classList.toggle('fim',r<=120)};
   tick();sessTimer=setInterval(tick,1000)}
 async function sessRestaura(u){if(sessTentou)return;sessTentou=true;const x=sessLe();
