@@ -1385,6 +1385,8 @@ const DB = {
     if (this.modo !== "firebase") return;
     firebase.initializeApp(CONFIG.firebase);
     this.fs = firebase.firestore();
+    // iPhone/iPad: a conexão normal do Firestore às vezes demora muito (principalmente dentro do portal); a simples responde logo
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) try { this.fs.settings({ experimentalForceLongPolling: true, merge: true }); } catch (e) { console.warn("Firestore settings:", e); }
     this.auth = firebase.auth();
   },
 

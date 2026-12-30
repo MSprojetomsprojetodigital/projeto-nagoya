@@ -1420,7 +1420,10 @@ const DB = {
     this.fs = firebase.firestore();
     // Aberto pelo ícone na tela: usa a conexão simples (long polling) desde o começo.
     // Em alguns celulares a conexão normal trava muito tempo antes de mudar sozinha.
-    if (abertoPeloIcone()) try { this.fs.settings({ experimentalForceLongPolling: true, merge: true }); } catch (e) { console.warn("Firestore settings:", e); }
+    // iPhone/iPad: a conexão normal do Firestore às vezes demora muito para responder (principalmente dentro do portal);
+    // a conexão simples (long polling) responde logo.
+    const ehIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (abertoPeloIcone() || ehIOS) try { this.fs.settings({ experimentalForceLongPolling: true, merge: true }); } catch (e) { console.warn("Firestore settings:", e); }
     this.auth = firebase.auth();
   },
 
@@ -5236,6 +5239,29 @@ if (PAGINA === "publico"){
   window.addEventListener("afterprint", () => { if (tituloTela) document.title = tituloTela; });
 }
 
+
+/* ---- Cópia do quadro neste aparelho: abre na hora com o que já tinha e depois atualiza sozinho ---- */
+const QCACHE = "dp_quadro_cache_v1";
+function qcApaga(){ try { localStorage.removeItem(QCACHE); } catch {} }
+function qcGrava(){
+  try {
+    const ini = segundaDaSemana(hoje());
+    localStorage.setItem(QCACHE, JSON.stringify({ t: Date.now(), temas: S.temas, prog: S.prog, nomes: S.nomes, fora: S.fora, insc: S.insc,
+      lembretes: S.lembretes, aparencia: S.aparencia, vmData: S.vmData, vm: (S.vm || []).filter(x => x.id >= ini), ag: S.ag || [] }));
+  } catch {}
+}
+function qcMostra(){
+  let c; try { c = JSON.parse(localStorage.getItem(QCACHE) || "null"); } catch { c = null; }
+  if (!c || !Array.isArray(c.prog) || Date.now() - (c.t || 0) > 30 * 864e5) return false;
+  try {
+    Object.assign(S, { temas: c.temas || [], prog: c.prog, nomes: c.nomes || {}, fora: c.fora || [], insc: c.insc || [], lembretes: c.lembretes || [], aparencia: c.aparencia || {},
+      vmData: c.vmData || null, vm: c.vm || [], ag: c.ag || [] });
+    document.body.classList.add("publico");
+    aplicarAparencia(); ordenarFora(); PAPEIS.forEach(([k]) => S.nomes[k] = S.nomes[k] || [...(NOMES_PADRAO[k] || [])]);
+    ordenarTemas(); ordenarProg(); render();
+    return true;
+  } catch (e){ console.warn("cópia do quadro:", e); return false; }
+}
 /* =========================================================
    7. INÍCIO
    ========================================================= */
@@ -5246,7 +5272,9 @@ if (PAGINA === "publico"){
   if (TOPO_AREAS[PAGINA]) $("#cong-nome").innerHTML = TOPO_AREAS[PAGINA].map(a => `<span>${esc(a)}</span>`).join(" · ");
   try {
     await DB.iniciar();
-    if (DB.modo === "firebase" && !(await portalAuth())) { const el = document.getElementById("lista-quadro") || document.body; el.innerHTML = '<p class="vazio" style="padding:20px">Entre pelo portal da congregação para ver esta página.</p>'; return; }
+    // Mostra na hora o quadro da última vez (guardado neste aparelho) enquanto busca o atualizado
+    if (PAGINA === "publico" && !AG_PREVIA) qcMostra();
+    if (DB.modo === "firebase" && !(await portalAuth())) { qcApaga(); const el = document.getElementById("lista-quadro") || document.body; el.innerHTML = '<p class="vazio" style="padding:20px">Entre pelo portal da congregação para ver esta página.</p>'; return; }
     [S.temas, S.prog, S.nomes, S.fora, S.insc, S.lembretes, S.aparencia] = await Promise.all([DB.temas(), DB.programacao(), DB.nomes(), DB.fora(), DB.inscricoes().catch(() => []), DB.lembretes().catch(() => []), DB.aparencia().catch(() => ({}))]);
     aplicarAparencia();
     ordenarFora();
@@ -5276,6 +5304,7 @@ if (PAGINA === "publico"){
     // Mostra logo o que já chegou (discursos); Vida e Ministério, Anúncios e Indicadores aparecem cada um quando terminar
     render();
     await Promise.all([carregarVm().then(render), carregarAg().then(render), window.IND && PAGINA === "publico" ? IND.carregar().then(render) : null]);
+    if (PAGINA === "publico" && !AG_PREVIA) qcGrava();
     return;
   }
   S.aba = "prog";

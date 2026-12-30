@@ -406,7 +406,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261228p';
+const VERSAO='20261231a';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -927,7 +927,7 @@ async function sessRestaura(u){if(sessTentou)return;sessTentou=true;const x=sess
   sessRelogio()}
 // ✕ Fechar: o aparelho lembra a pessoa; na próxima vez só pede a senha.
 // Sair: esquece a pessoa neste aparelho; na próxima vez pede o ID, a senha e o número pessoal.
-function sair(){ls('adm_'+MODO,null);try{if(NV.ok&&NV.user)NV.auth.signOut()}catch(e){}if(MODO==='pub')NV.dados=false;fechar()}
+function sair(){ls('adm_'+MODO,null);try{localStorage.removeItem('dp_quadro_cache_v1')}catch(e){}try{if(NV.ok&&NV.user)NV.auth.signOut()}catch(e){}if(MODO==='pub')NV.dados=false;fechar()}
 function fechar(){ls('sessao_'+MODO,null);sessPara();NV.uidSessao=null;loginAberto=false;if(MODO==='pub')NV.dados=false;NV.eu=null;nvPapelLocal();VISITA_DOCS=null;VISITA_GER=[];VISITA_MESES=[];VISITA_INFO={};document.getElementById('senha').value='';papel=null;escolhaAdm=null;ancLiberado=false;editorLiberado=false;terrModo='pub';asiLiberado=false;foraLiberado=false;mostra('login');preparaLogin()}
 document.getElementById('senha').addEventListener('keydown',ev=>{if(ev.key==='Enter')entrar()});
 
