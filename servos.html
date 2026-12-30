@@ -42,7 +42,7 @@ header h1{font-size:20px;letter-spacing:.6px;word-spacing:3px;line-height:1.35}h
 .usuario{font-size:14px;color:var(--sub)}
 .lemb-alerta .lemb-t{flex:1;min-width:200px}
 .dg-duas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.dg-duas{grid-template-columns:1fr}}
-.dg-folha .dg-tit{font-size:26px;font-weight:600;margin-bottom:4px}.dg-folha .dg-desc{font-size:15px;margin-bottom:10px}.dg-folha .dg-g{border-top:1px solid #d6d3c4;padding:12px 0}.dg-folha .dg-gt{display:block;font-weight:600;font-size:16px;margin-bottom:8px;color:#1e293b}.dg-folha .dg-op span{color:#1e293b}.dg-folha .dg-op input:disabled+span{color:#334155}.dg-folha input#dgNome:disabled{background:#f1f5f9}
+.dg-folha .dg-tit{font-size:26px;font-weight:600;margin-bottom:4px}.dg-folha .dg-mes{font-size:18px;font-weight:700;color:#1d4ed8;margin-bottom:6px}.dg-folha .dg-desc{font-size:15px;margin-bottom:10px}.dg-folha .dg-g{border-top:1px solid #d6d3c4;padding:12px 0}.dg-folha .dg-gt{display:block;font-weight:600;font-size:16px;margin-bottom:8px;color:#1e293b}.dg-folha .dg-op span{color:#1e293b}.dg-folha .dg-op input:disabled+span{color:#334155}.dg-folha input#dgNome:disabled{background:#f1f5f9}
 .dg-folha .dg-op{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:16px;cursor:pointer}.dg-folha .dg-op input{width:22px;height:22px;flex:none;margin:0}.dg-folha input#dgNome{width:100%;max-width:420px;background:#fff;color:#111;border:0;border-bottom:1px solid #999;border-radius:0;padding:6px 2px;font-size:16px}
 .dg-ed-g{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px}.dg-ed-d{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.dg-prev{font-size:13px;color:var(--sub);flex:1;min-width:120px}
 .dg-chips{display:flex;flex-wrap:wrap;gap:6px}.dg-chip{background:var(--card2,#1e293b);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}.dg-chip button{background:none;border:0;color:#f87171;cursor:pointer;font-size:13px;padding:0 0 0 4px}
@@ -418,7 +418,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231j';
+const VERSAO='20261231k';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1673,6 +1673,9 @@ function telaVisitaCoord(){if(!vsEd)vsEd=VS?JSON.parse(JSON.stringify(VS)):{inic
 let DG=null,DG_RESP={},DG_LISTA={},DG_HIST={},dgEd=null,servVista='terr';
 const DG_SEM=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const dgK=()=>Math.random().toString(36).slice(2,9);
+const DG_MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const dgMesProx=()=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};   // a pesquisa sai no fim do mês para o mês seguinte
+const dgMesTxt=m=>{const x=/^(\d{4})-(\d{2})$/.exec(m||'');return x?DG_MESES[+x[2]-1]+' de '+x[1]:''};
 const dgNoAr=()=>!!(DG&&DG.publicado);
 const dgGrupos=c=>((c&&c.grupos)||[]).map(g=>Object.assign({titulo:'',dias:[]},g,{dias:(g&&g.dias)||[]}));
 function dgRotulo(d){let t='';if(d.data){const x=new Date(d.data+'T00:00:00');t=`${DG_SEM[x.getDay()]}, dia ${x.getDate()}`}if(d.hora)t+=(t?' ':'')+`(${d.hora})`;if(d.obs)t+=(t?' ':'')+d.obs;return t}
@@ -1684,9 +1687,9 @@ const dgResps=()=>Object.entries(DG_RESP||{}).map(([uid,r])=>Object.assign({uid}
 function dgBadge(){const b=document.querySelector('#abas button[data-aba="dirig"]');if(!b)return;const ativo=document.getElementById('site').classList.contains('ativa');
   b.style.display=ativo&&nvSessao()&&dgPodeEu()?'':'none';const al=dgAlerta();b.classList.toggle('aba-amarela',al);
   const t='🚶 Dirigente do Serviço de Campo'+(al?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');if(b.innerHTML!==t)b.innerHTML=t}
-function alertaDirig(){if(!dgAlerta()||abaAtual==='dirig')return '';return `<div class="pq-alerta">🚶 <b>${esc(DG.titulo||'Dirigente do Serviço')}:</b> escolha os dias que gostaria de dirigir o serviço de campo.<button class="btn" onclick="abrirAba('dirig');window.scrollTo({top:0,behavior:'smooth'})">Abrir a pesquisa</button></div>`}
+function alertaDirig(){if(!dgAlerta()||abaAtual==='dirig')return '';return `<div class="pq-alerta">🚶 <b>${esc(DG.titulo||'Dirigente do Serviço')}${DG.mes?' — '+esc(dgMesTxt(DG.mes)):''}:</b> escolha os dias que gostaria de dirigir o serviço de campo.<button class="btn" onclick="abrirAba('dirig');window.scrollTo({top:0,behavior:'smooth'})">Abrir a pesquisa</button></div>`}
 function dgFolha(c,coord){const m=coord?null:dgMinha(),marc=(m&&m.dias)||{};
-  return `<div class="pq-folha dg-folha"><div class="dg-tit">${esc(c.titulo||'Dirigente do Serviço')}</div>${c.desc?`<div class="dg-desc">${esc(c.desc)}</div>`:''}
+  return `<div class="pq-folha dg-folha"><div class="dg-tit">${esc(c.titulo||'Dirigente do Serviço')}</div>${c.mes?`<div class="dg-mes">📅 ${esc(dgMesTxt(c.mes))}</div>`:''}${c.desc?`<div class="dg-desc">${esc(c.desc)}</div>`:''}
    <div class="dg-g"><label class="dg-gt" for="dgNome">Nome do Publicador(a) <span style="color:#b91c1c">*</span></label><input id="dgNome" maxlength="60" placeholder="Dirigente" value="${esc(coord||!m?'':m.nome)}" ${coord?'disabled':''}></div>
    ${dgGrupos(c).map(g=>`<div class="dg-g"><div class="dg-gt">${esc(g.titulo||'')}</div>${g.dias.length?g.dias.map(d=>`<label class="dg-op"><input type="checkbox" data-dk="${esc(d.k)}" ${marc[d.k]?'checked':''} ${coord?'disabled':''}><span>${esc(dgRotulo(d))}</span></label>`).join(''):'<span class="vazio">(nenhum dia ainda)</span>'}</div>`).join('')}
    ${coord?'':`<button class="btn" style="margin-top:12px;background:#16a34a;color:#fff" onclick="dgEnvia()">📨 ${m?'Enviar de novo (troca o anterior)':'Enviar'}</button><div id="msgDG" style="margin-top:6px"></div>
@@ -1719,19 +1722,21 @@ function dgGavetaAtualiza(){let g=document.getElementById('dgGav');
   const h=`<div class="dg-gav-top"><b>📋 Histórico de quem se ofereceu para dirigir</b><button class="btn cinza mini" onclick="dgGaveta(false)">✕ Fechar</button></div>
     <div class="dg-gav-abas"><button class="${dgGavTab==='atual'?'ativa':''}" onclick="dgGavTab='atual';dgGavetaAtualiza()">Pesquisa atual (${resp.length})</button><button class="${dgGavTab==='hist'?'ativa':''}" onclick="dgGavTab='hist';dgGavetaAtualiza()">📚 Histórico (${hs.length})</button></div>
     ${dgGavTab==='atual'?(DG?`<div class="vazio" style="font-size:13px;margin-bottom:6px">${esc(DG.titulo||'')}</div>`+dgPorDiaHtml(DG,resp):'<p class="vazio">Nenhuma pesquisa agora.</p>')
-      :(hs.length?hs.map(x=>`<details style="border-top:1px solid var(--line);padding:6px 0"><summary style="cursor:pointer"><b>${esc(x.titulo||'Dirigente do Serviço')}</b> — ${new Date(x.guardado||x.id).toLocaleDateString('pt-BR')}</summary>${dgPorDiaHtml(x,x.resp||[])}</details>`).join(''):'<p class="vazio">Nenhuma pesquisa no histórico.</p>')}`;
+      :(hs.length?hs.map(x=>`<details style="border-top:1px solid var(--line);padding:6px 0"><summary style="cursor:pointer"><b>${esc(x.titulo||'Dirigente do Serviço')}</b>${x.mes?' — '+esc(dgMesTxt(x.mes)):' — '+new Date(x.guardado||x.id).toLocaleDateString('pt-BR')}</summary>${dgPorDiaHtml(x,x.resp||[])}</details>`).join(''):'<p class="vazio">Nenhuma pesquisa no histórico.</p>')}`;
   if(g.innerHTML!==h)g.innerHTML=h}
 let dgGavTab='atual';
-function dgNovoEd(){return {titulo:'Dirigente do Serviço',desc:'Faça um cheque nos dias que gostaria de participar',grupos:[{titulo:'Arranjo de Campo da Congregação',dias:[{k:dgK(),data:'',hora:'10:00',obs:''}]},{titulo:'Campo por Zoom',dias:[{k:dgK(),data:'',hora:'20:00',obs:'zoom'}]}]}}
-function dgMais(gi){const g=dgEd.grupos[gi],u=g.dias[g.dias.length-1]||{};let data='';if(u.data){const x=new Date(u.data+'T00:00:00');x.setDate(x.getDate()+7);data=vsIso(x)}
+function dgNovoEd(){return {mes:dgMesProx(),titulo:'Dirigente do Serviço',desc:'Faça um cheque nos dias que gostaria de participar',grupos:[{titulo:'Arranjo de Campo da Congregação',dias:[{k:dgK(),data:'',hora:'10:00',obs:''}]},{titulo:'Campo por Zoom',dias:[{k:dgK(),data:'',hora:'20:00',obs:'zoom'}]}]}}
+function dgMais(gi){const g=dgEd.grupos[gi],u=g.dias[g.dias.length-1]||{};let data='';if(u.data){const x=new Date(u.data+'T00:00:00');x.setDate(x.getDate()+7);data=vsIso(x)}else if(dgEd.mes)data='';
   g.dias.push({k:dgK(),data,hora:u.hora||'',obs:u.obs||''});abrirAba('ancioes')}
+function dgMinMax(m){if(!/^\d{4}-\d{2}$/.test(m||''))return '';const [a,b]=m.split('-').map(Number),fim=new Date(a,b,0).getDate();return `min="${m}-01" max="${m}-${String(fim).padStart(2,'0')}"`}
+function dgMesMuda(m,a){const cur=(dgEd.mes||dgMesProx()).split('-');if(m)cur[1]=String(m).padStart(2,'0');if(a)cur[0]=String(a);dgEd.mes=cur[0]+'-'+cur[1];abrirAba('ancioes')}
 function dgTira(gi,di){dgEd.grupos[gi].dias.splice(di,1);abrirAba('ancioes')}
 function dgGrupoMais(){dgEd.grupos.push({titulo:'',dias:[{k:dgK(),data:'',hora:'',obs:''}]});abrirAba('ancioes')}
 function dgGrupoTira(gi){if(!confirm('Tirar este grupo e os dias dele?'))return;dgEd.grupos.splice(gi,1);abrirAba('ancioes')}
 async function dgSalva(pub){const c=dgEd,limpa=(t,n)=>String(t||'').trim().slice(0,n);
   const grupos=c.grupos.map(g=>({titulo:limpa(g.titulo,80),dias:g.dias.filter(d=>d.data||limpa(d.obs,60)).map(d=>({k:d.k||dgK(),data:d.data||'',hora:d.hora||'',obs:limpa(d.obs,60)})).sort((a,b)=>(a.data||'9').localeCompare(b.data||'9'))})).filter(g=>g.titulo||g.dias.length);
   if(pub&&!grupos.some(g=>g.dias.length))return msg('msgDGC','Coloque pelo menos um dia antes de publicar.');
-  const o={id:(DG&&DG.id)||Date.now(),titulo:limpa(c.titulo,120)||'Dirigente do Serviço',desc:limpa(c.desc,300),grupos,publicado:pub===undefined?!!(DG&&DG.publicado):pub};
+  const o={id:(DG&&DG.id)||Date.now(),mes:/^\d{4}-\d{2}$/.test(c.mes||'')?c.mes:'',titulo:limpa(c.titulo,120)||'Dirigente do Serviço',desc:limpa(c.desc,300),grupos,publicado:pub===undefined?!!(DG&&DG.publicado):pub};
   try{await NV.db.ref('portal/geral/dirig').set(o);dgEd=JSON.parse(JSON.stringify(o));dgEd.grupos=dgGrupos(dgEd);abrirAba('ancioes');
     msg('msgDGC',pub===true?'✔ Publicada. Os dirigentes da lista vão ver a aba 🚶 e o aviso amarelo.':pub===false?'✔ Tirada: os dirigentes não veem mais a pesquisa.':'✔ Salvo.',1)}
   catch(e){msg('msgDGC','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
@@ -1740,6 +1745,7 @@ async function dgArquiva(){if(!DG)return;try{await NV.db.ref('portal/anc/dirigHi
 async function dgLimpa(){for(const uid of Object.keys(DG_RESP||{}))try{await NV.db.ref('portal/dirigResp/'+uid).remove()}catch(e){}try{await NV.db.ref('portal/geral/dirig').remove()}catch(e){}dgEd=null}
 // guardar no histórico não pede chave mestre (nada se perde: vai tudo para o histórico, que todos os anciãos veem)
 async function dgNova(){if(!confirm('Guardar esta pesquisa no histórico (com as respostas) e começar uma nova?'))return;await dgArquiva();await dgLimpa();abrirAba('ancioes')}
+async function dgApaga(){if(!confirm('Apagar a pesquisa'+(DG&&DG.mes?' de '+dgMesTxt(DG.mes):'')+' e as respostas? Ela NÃO vai para o histórico.'))return;await dgLimpa();abrirAba('ancioes')}
 function dgApagaHist(id){pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/dirigHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta pesquisa será apagada do histórico. Insira a chave mestre.')}
 // por dia, na ordem de chegada (quem marcou primeiro aquele dia vem primeiro), com dia e hora
 function dgPorDia(c,resp){const out=[];dgGrupos(c).forEach(g=>g.dias.forEach(d=>{
@@ -1766,11 +1772,15 @@ function telaDirigCoord(){if(!dgEd){dgEd=DG?JSON.parse(JSON.stringify(DG)):dgNov
   const hs=Object.values(DG_HIST||{}).sort((a,b)=>b.id-a.id);
   const ed=`<div class="cartao"><h3>🚶 Pesquisa para Dirigentes do Serviço de Campo</h3>
    <p class="vazio" style="margin:4px 0 10px">${dgNoAr()?'🟢 Publicada: os dirigentes da lista veem a aba 🚶 e o aviso amarelo':DG?'⚪ Salva, ainda não publicada':'⚪ Ainda não publicada'} · ✍️ <b>${resp.length}</b> resposta${resp.length===1?'':'s'}</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px"><label>📅 Mês da pesquisa
+     <select onchange="dgMesMuda(this.value,null)" style="width:auto">${DG_MESES.map((n,i)=>`<option value="${i+1}" ${+((c.mes||'').slice(5))===i+1?'selected':''}>${n}</option>`).join('')}</select></label>
+     <label>Ano <input type="number" min="2025" max="2100" value="${esc((c.mes||dgMesProx()).slice(0,4))}" onchange="dgMesMuda(null,this.value)" style="width:100px"></label>
+     <span class="vazio" style="font-size:13px">Aparece embaixo do título. As datas novas já começam neste mês.</span></div>
    <label style="display:block">Título <input maxlength="120" value="${esc(c.titulo||'')}" oninput="dgEd.titulo=this.value"></label>
    <label style="display:block;margin-top:8px">Explicação <input maxlength="300" value="${esc(c.desc||'')}" oninput="dgEd.desc=this.value"></label>
    ${c.grupos.map((g,gi)=>`<div class="dg-ed-g"><div style="display:flex;gap:8px;align-items:center"><input class="dg-ed-gt" maxlength="80" value="${esc(g.titulo||'')}" placeholder="Nome do grupo (ex.: Campo por Zoom)" oninput="dgEd.grupos[${gi}].titulo=this.value" style="flex:1;margin:0">
       <button class="pq-x" title="Tirar este grupo" onclick="dgGrupoTira(${gi})">✕</button></div>
-     ${g.dias.map((d,di)=>`<div class="dg-ed-d"><input type="date" value="${esc(d.data||'')}" onchange="dgEd.grupos[${gi}].dias[${di}].data=this.value;this.parentNode.querySelector('.dg-prev').textContent=dgRotulo(dgEd.grupos[${gi}].dias[${di}])" style="width:auto;margin:0">
+     ${g.dias.map((d,di)=>`<div class="dg-ed-d"><input type="date" value="${esc(d.data||'')}" ${dgMinMax(c.mes)} onchange="dgEd.grupos[${gi}].dias[${di}].data=this.value;this.parentNode.querySelector('.dg-prev').textContent=dgRotulo(dgEd.grupos[${gi}].dias[${di}])" style="width:auto;margin:0">
        <input type="time" value="${esc(d.hora||'')}" onchange="dgEd.grupos[${gi}].dias[${di}].hora=this.value;this.parentNode.querySelector('.dg-prev').textContent=dgRotulo(dgEd.grupos[${gi}].dias[${di}])" style="width:auto;margin:0">
        <input maxlength="60" value="${esc(d.obs||'')}" placeholder="obs. (ex.: zoom)" oninput="dgEd.grupos[${gi}].dias[${di}].obs=this.value;this.parentNode.querySelector('.dg-prev').textContent=dgRotulo(dgEd.grupos[${gi}].dias[${di}])" style="width:130px;margin:0">
        <span class="dg-prev">${esc(dgRotulo(d))}</span><button class="pq-x" title="Tirar este dia" onclick="dgTira(${gi},${di})">✕</button></div>`).join('')}
@@ -1779,14 +1789,14 @@ function telaDirigCoord(){if(!dgEd){dgEd=DG?JSON.parse(JSON.stringify(DG)):dgNov
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
     <button class="btn" onclick="dgSalva()">💾 Salvar</button>
     ${dgNoAr()?`<button class="btn" style="background:#7a1f2b;color:#fff" onclick="dgSalva(false)">🚫 Tirar a pesquisa</button>`:`<button class="btn" style="background:#16a34a;color:#fff" onclick="dgSalva(true)">📢 Publicar</button>`}
-    ${DG?`<button class="btn cinza" onclick="dgNova()">📚 Guardar no histórico e começar nova</button>`:''}</div><div id="msgDGC" style="margin-top:8px"></div>
+    ${DG?`<button class="btn cinza" onclick="dgNova()">📚 Guardar no histórico e começar nova</button><button class="btn" style="background:#7a1f2b;color:#fff" onclick="dgApaga()">🗑️ Apagar a pesquisa</button>`:''}</div><div id="msgDGC" style="margin-top:8px"></div>
    <p class="vazio" style="font-size:13px;margin-top:10px">Data e horário podem ser digitados ou escolhidos. <b>＋ mais dias</b> já coloca a semana seguinte com o mesmo horário. Depois de mudar, toque em <b>💾 Salvar</b> (os irmãos veem na hora).</p></div>
    <h3 style="margin:14px 0 6px">Como os dirigentes veem</h3>${dgFolha(c,true)}`;
   const lado=`<div class="cartao"><h3>📊 Respostas desta pesquisa <span class="vazio">(${resp.length})</span></h3>
      ${resp.length?`<div style="margin-bottom:10px">${resp.map(r=>`<div style="display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:5px 0"><span style="flex:1"><b>${esc(r.nome)}</b> <span class="vazio" style="font-size:12px">· ${Object.keys(r.dias||{}).length} dia(s) · ${new Date(r.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span></span><button class="pq-x" title="Apagar esta resposta" onclick="dgTiraResp('${esc(r.uid)}')">✕</button></div>`).join('')}</div>
        <div style="font-weight:700;margin-top:6px">Por dia <span class="vazio" style="font-weight:400;font-size:13px">(na ordem de chegada)</span></div>${dgPorDiaHtml(DG,resp)}`:'<p class="vazio">Ninguém respondeu ainda.</p>'}</div>
    ${dgListaHtml()}
-   <div class="cartao"><h3>📚 Histórico das pesquisas</h3>${hs.length?hs.map(h=>{const r=h.resp||[];return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(h.titulo||'Dirigente do Serviço')}</b> — ${new Date(h.guardado||h.id).toLocaleDateString('pt-BR')} · ✍️ <b>${r.length}</b></summary>
+   <div class="cartao"><h3>📚 Histórico das pesquisas</h3>${hs.length?hs.map(h=>{const r=h.resp||[];return `<details style="border-top:1px solid var(--line);padding:8px 0"><summary style="cursor:pointer"><b>${esc(h.titulo||'Dirigente do Serviço')}</b>${h.mes?' — '+esc(dgMesTxt(h.mes)):''} <span class="vazio" style="font-size:12px">(guardada em ${new Date(h.guardado||h.id).toLocaleDateString('pt-BR')})</span> · ✍️ <b>${r.length}</b></summary>
      ${dgPorDiaHtml(h,r)}<div style="margin-top:8px"><button class="btn mini" style="background:#7a1f2b;color:#fff" onclick="dgApagaHist(${h.id})">🗑️ Apagar do histórico</button></div></details>`}).join(''):'<p class="vazio">Quando você começar uma nova, a pesquisa vem para cá com as respostas.</p>'}</div>`;
   return `<div class="dg-duas"><div>${ed}</div><div>${lado}</div></div>`}
 /* ===== Pesquisa livre (qualquer assunto: ex. voluntários para a manutenção do Salão do Reino)
