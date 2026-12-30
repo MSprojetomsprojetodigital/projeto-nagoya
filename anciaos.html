@@ -408,7 +408,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231e';
+const VERSAO='20261231f';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -917,7 +917,7 @@ const SESS_MIN=30;let sessTimer=null,sessTentou=false;
 function sessLe(){try{const x=JSON.parse(ls('sessao_'+MODO)||'null');return x&&x.ate>Date.now()?x:null}catch(e){return null}}
 // Publicadores: ficam dentro 30 dias (sem reloginho); depois pede só a senha. Servos e anciãos: 30 minutos sem mexer.
 const SESS_PUB_DIAS=30,sessDur=()=>MODO==='pub'?SESS_PUB_DIAS*864e5:SESS_MIN*60000;
-function sessGrava(uid){ls('sessao_'+MODO,JSON.stringify({uid,ate:Date.now()+sessDur()}));sessRelogio()}
+function sessGrava(uid){ls('sessao_'+MODO,JSON.stringify({uid,ate:Date.now()+sessDur(),v:2}));sessRelogio()}
 function sessRenova(){const x=sessLe();if(x)sessGrava(x.uid)}
 let sessUlt=0;function sessMexeu(){if(MODO==='pub')return;const t=Date.now();if(t-sessUlt<5000)return;sessUlt=t;const x=sessLe();if(x&&document.getElementById('site').classList.contains('ativa')){x.ate=t+sessDur();ls('sessao_'+MODO,JSON.stringify(x))}}
 function sessOuve(d){if(!d||d.__sessOuve)return;d.__sessOuve=1;['pointerdown','keydown','scroll','touchstart','input','wheel'].forEach(ev=>d.addEventListener(ev,sessMexeu,{passive:true,capture:true}))}
@@ -937,7 +937,8 @@ async function sessRestaura(u){if(sessTentou)return;sessTentou=true;const x=sess
   if(u.uid===window.CONFIG_DONO_UID){if(MODO==='anciao'&&NV.dono)entrarDono();return}
   const eu=await nvMeu(u);if(!eu||eu.negado){ls('sessao_'+MODO,null);return}
   if(MODO==='pub'){NV.eu=eu;NV.uidSessao=u.uid;nvVigiaEu(u);nvPapelLocal();nvAtivaDados();
-    document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false)}
+    document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('territorios',false);
+    if(!x.v){sessGrava(u.uid);return}}   // publicador que entrou antes da mudança: já passa para os 30 dias
   else{if(!papelServe(eu.papel,MODO))return;NV.eu=eu;NV.uidSessao=u.uid;nvPapelLocal();nvAtivaDados();
     papel=MODO;ancLiberado=true;ancSub=MODO==='anciao'?'corpo':subsDoPapel()[0];if(eu.papel==='anciao')nvAtivaAnc();
     document.getElementById('quem').textContent='👤 '+eu.nome;mostra('site');abrirAba('ancioes')}
