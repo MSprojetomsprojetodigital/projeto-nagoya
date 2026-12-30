@@ -406,7 +406,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231b';
+const VERSAO='20261231c';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -572,8 +572,14 @@ function nvFs(){try{return NV.app.firestore()}catch(e){return null}}
 // devolve quantas contas foram copiadas, ou o erro (mostrado no botão "Atualizar acesso aos quadros")
 async function nvEspelho(apagar){const fs=nvFs();if(!fs||!NV.on)return {erro:'não está na nuvem'};let tot=0;
   try{let b=fs.batch(),n=0;const vai=async()=>{if(n){await b.commit();b=fs.batch();n=0}};
-    for(const p of Object.values(NVP))if(p&&p.uid&&typeof p.uid==='string'){   // nada "undefined": o Firestore recusaria o lote inteiro
-      b.set(fs.doc('portal_uids/'+p.uid),{papel:String(p.papel||'pub'),negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP,nome:String(p.nome||'')});tot++;if(++n>=400)await vai()}
+    // a conta com que a pessoa entra está em portal/uids (Realtime Database); junta com a Lista do login (portal/pessoas)
+    let U=NVU&&Object.keys(NVU).length?NVU:null;if(!U)try{U=(await NV.db.ref('portal/uids').once('value')).val()||{}}catch(e){U={}}
+    const docs={};
+    for(const [uid,v] of Object.entries(U||{})){if(!v||!v.pid||uid===window.CONFIG_DONO_UID)continue;const p=NVP[v.pid]||{};
+      docs[uid]={papel:String(p.papel||v.papel||'pub'),negado:!!(p.negado||v.negado),bloqTerr:!!(p.bloqTerr||v.bloqTerr),coordDP:!!(p.coordDP||v.coordDP),nome:String(p.nome||v.nome||'')}}
+    for(const p of Object.values(NVP))if(p&&p.uid&&typeof p.uid==='string'&&!docs[p.uid])   // nada "undefined": o Firestore recusaria o lote inteiro
+      docs[p.uid]={papel:String(p.papel||'pub'),negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP,nome:String(p.nome||'')};
+    for(const [uid,d] of Object.entries(docs)){b.set(fs.doc('portal_uids/'+uid),d);tot++;if(++n>=400)await vai()}
     for(const u of (apagar||[])){if(!u)continue;b.delete(fs.doc('portal_uids/'+u));if(++n>=400)await vai()}
     await vai();return {n:tot}}catch(e){console.warn('espelho',e);return {erro:(e&&(e.code||e.message))||String(e)}}}
 async function nvEspelhoBotao(){const m=document.getElementById('msgEspelho');if(m){m.style.color='var(--sub)';m.textContent='⏳ Atualizando…'}
