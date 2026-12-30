@@ -418,7 +418,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231k';
+const VERSAO='20261231l';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1746,7 +1746,7 @@ async function dgLimpa(){for(const uid of Object.keys(DG_RESP||{}))try{await NV.
 // guardar no histórico não pede chave mestre (nada se perde: vai tudo para o histórico, que todos os anciãos veem)
 async function dgNova(){if(!confirm('Guardar esta pesquisa no histórico (com as respostas) e começar uma nova?'))return;await dgArquiva();await dgLimpa();abrirAba('ancioes')}
 async function dgApaga(){if(!confirm('Apagar a pesquisa'+(DG&&DG.mes?' de '+dgMesTxt(DG.mes):'')+' e as respostas? Ela NÃO vai para o histórico.'))return;await dgLimpa();abrirAba('ancioes')}
-function dgApagaHist(id){pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/dirigHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta pesquisa será apagada do histórico. Insira a chave mestre.')}
+function dgApagaHist(id){pedeChavesTerr('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/dirigHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta pesquisa será apagada do histórico. Digite as mesmas chaves que você usa para preparar a programação do território.')}
 // por dia, na ordem de chegada (quem marcou primeiro aquele dia vem primeiro), com dia e hora
 function dgPorDia(c,resp){const out=[];dgGrupos(c).forEach(g=>g.dias.forEach(d=>{
     const ns=resp.filter(r=>r.dias&&r.dias[d.k]).map(r=>({nome:r.nome,t:typeof r.dias[d.k]==='number'?r.dias[d.k]:(r.quando||0)})).sort((a,b)=>a.t-b.t);out.push({g:g.titulo,rot:dgRotulo(d),ns})}));return out}
@@ -2942,6 +2942,24 @@ function pedeMestre(titulo,acao,texto){
   const ir=()=>{if(!CHAVE_MESTRE)return document.getElementById('erroCM').textContent='A chave mestre ainda não foi criada (na aba Senhas).';
     if(k.value!==CHAVE_MESTRE)return document.getElementById('erroCM').textContent='Chave mestre incorreta.';m.remove();acao()};
   document.getElementById('okCM').onclick=ir;k.onkeydown=e=>{if(e.key==='Enter')ir()};
+}
+/* As mesmas duas chaves do responsável do território (chave mestra + senha), as que o Sup. de Serviço usa para preparar a programação */
+async function terrHash(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('t7:'+p));return Array.from(new Uint8Array(b)).map(x=>('0'+x.toString(16)).slice(-2)).join('')}
+function pedeChavesTerr(titulo,acao,texto){
+  const m=document.createElement('div');m.id='modalCT';
+  m.style.cssText='position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:60;padding:20px';
+  m.innerHTML=`<div class="caixa"><h2>${titulo}</h2><p>${texto||''}</p>
+   <input id="kCT" type="password" placeholder="Chave mestra do território" autocomplete="off" style="margin-bottom:8px">
+   <input id="pCT" type="password" placeholder="Senha do território" autocomplete="off"><div class="erro" id="erroCT"></div>
+   <div style="display:flex;gap:10px"><button class="btn cinza" style="flex:1" onclick="document.getElementById('modalCT').remove()">Cancelar</button>
+   <button class="btn" style="flex:1" id="okCT">Confirmar</button></div></div>`;
+  document.body.appendChild(m);const k=document.getElementById('kCT'),p=document.getElementById('pCT'),er=t=>document.getElementById('erroCT').textContent=t;k.focus();
+  const ir=async()=>{if(!k.value||!p.value)return er('Digite a chave mestra e a senha do território.');er('Conferindo…');
+    try{const fs=nvFs();if(!fs)return er('Entre pela nuvem para conferir.');const c=(await fs.doc('territorios/config').get()).data()||{};
+      if(!c.master||!c.pin)return er('As chaves do território ainda não foram criadas.');
+      if(await terrHash('mk:'+k.value)!==c.master||await terrHash(p.value)!==c.pin){p.value='';return er('Chave mestra ou senha incorreta.')}
+      m.remove();acao()}catch(e){er('Não foi possível conferir ('+(e.code||e.message||e)+').')}};
+  document.getElementById('okCT').onclick=ir;p.onkeydown=e=>{if(e.key==='Enter')ir()};k.onkeydown=e=>{if(e.key==='Enter')p.focus()};
 }
 function trocaSrv(){if(!okMestre('srvAtual','msgSrv'))return;
   if(!/^\d{6}$/.test(v('srvNova')))return msg('msgSrv','A nova senha precisa ter exatamente 6 números.');
