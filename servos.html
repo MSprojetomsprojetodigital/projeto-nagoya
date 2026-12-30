@@ -418,7 +418,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231g';
+const VERSAO='20261231h';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1738,7 +1738,8 @@ async function dgSalva(pub){const c=dgEd,limpa=(t,n)=>String(t||'').trim().slice
 async function dgTiraResp(uid){if(!confirm('Apagar a resposta deste irmão?'))return;try{await NV.db.ref('portal/dirigResp/'+uid).remove()}catch(e){alert('Não foi possível apagar ('+(e.code||e.message||e)+').')}}
 async function dgArquiva(){if(!DG)return;try{await NV.db.ref('portal/anc/dirigHist/'+DG.id).set(Object.assign({},DG,{resp:dgResps().map(r=>({nome:r.nome,dias:r.dias||{},quando:r.quando})),guardado:Date.now()}))}catch(e){console.warn(e)}}
 async function dgLimpa(){for(const uid of Object.keys(DG_RESP||{}))try{await NV.db.ref('portal/dirigResp/'+uid).remove()}catch(e){}try{await NV.db.ref('portal/geral/dirig').remove()}catch(e){}dgEd=null}
-function dgNova(){pedeMestre('Guardar no histórico e começar nova',async()=>{await dgArquiva();await dgLimpa();abrirAba('ancioes')},'A pesquisa atual vai para o histórico, com as respostas. Insira a chave mestre.')}
+// guardar no histórico não pede chave mestre (nada se perde: vai tudo para o histórico, que todos os anciãos veem)
+async function dgNova(){if(!confirm('Guardar esta pesquisa no histórico (com as respostas) e começar uma nova?'))return;await dgArquiva();await dgLimpa();abrirAba('ancioes')}
 function dgApagaHist(id){pedeMestre('Apagar do histórico',async()=>{try{await NV.db.ref('portal/anc/dirigHist/'+id).remove()}catch(e){}abrirAba('ancioes')},'Esta pesquisa será apagada do histórico. Insira a chave mestre.')}
 // por dia, na ordem de chegada (quem marcou primeiro aquele dia vem primeiro), com dia e hora
 function dgPorDia(c,resp){const out=[];dgGrupos(c).forEach(g=>g.dias.forEach(d=>{
