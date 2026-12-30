@@ -406,7 +406,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231a';
+const VERSAO='20261231b';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -569,11 +569,17 @@ async function nvImportaS21(){if(!NV.on)return;const m=document.getElementById('
   await nvSync()}
 /* ===== Firestore: espelho das funções (as regras dos territórios leem daqui) e cópia dos territórios do site antigo ===== */
 function nvFs(){try{return NV.app.firestore()}catch(e){return null}}
-async function nvEspelho(apagar){const fs=nvFs();if(!fs||!NV.on)return;
+// devolve quantas contas foram copiadas, ou o erro (mostrado no botão "Atualizar acesso aos quadros")
+async function nvEspelho(apagar){const fs=nvFs();if(!fs||!NV.on)return {erro:'não está na nuvem'};let tot=0;
   try{let b=fs.batch(),n=0;const vai=async()=>{if(n){await b.commit();b=fs.batch();n=0}};
-    for(const p of Object.values(NVP))if(p.uid){b.set(fs.doc('portal_uids/'+p.uid),{papel:p.papel||'pub',negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP,nome:p.nome});if(++n>=400)await vai()}
-    for(const u of (apagar||[])){b.delete(fs.doc('portal_uids/'+u));if(++n>=400)await vai()}
-    await vai()}catch(e){console.warn('espelho',e)}}
+    for(const p of Object.values(NVP))if(p&&p.uid&&typeof p.uid==='string'){   // nada "undefined": o Firestore recusaria o lote inteiro
+      b.set(fs.doc('portal_uids/'+p.uid),{papel:String(p.papel||'pub'),negado:!!p.negado,bloqTerr:!!p.bloqTerr,coordDP:!!p.coordDP,nome:String(p.nome||'')});tot++;if(++n>=400)await vai()}
+    for(const u of (apagar||[])){if(!u)continue;b.delete(fs.doc('portal_uids/'+u));if(++n>=400)await vai()}
+    await vai();return {n:tot}}catch(e){console.warn('espelho',e);return {erro:(e&&(e.code||e.message))||String(e)}}}
+async function nvEspelhoBotao(){const m=document.getElementById('msgEspelho');if(m){m.style.color='var(--sub)';m.textContent='⏳ Atualizando…'}
+  const r=await nvEspelho();if(!m)return;
+  if(r&&r.erro){m.style.color='#ef4444';m.textContent='✕ Não foi possível atualizar: '+r.erro+(String(r.erro).includes('permission')?' (falta publicar as regras do Firestore, ou esta conta não é de ancião)':'')}
+  else{m.style.color='var(--verde)';m.textContent=`✔ Acesso aos quadros atualizado para ${r.n} contas. Peça para a pessoa tocar em Sair e entrar de novo.`}}
 const CFG_TERR_ANTIGO={apiKey:"AIzaSyC0wbLVSgI2CBscVRS6em3Z3FDU7WPnqas",authDomain:"territorio-global.firebaseapp.com",projectId:"territorio-global",storageBucket:"territorio-global.firebasestorage.app",messagingSenderId:"460360691680",appId:"1:460360691680:web:0b8edeb1f13901ab870585"};
 async function terrMigrar(){const fs=nvFs(),m=document.getElementById('msgTerrMig'),st=(t,c)=>{if(m){m.style.color=c||'var(--verde)';m.textContent=t}};
   if(!fs||!NV.on)return st('Entre pela nuvem (responsável ou ancião) para copiar.','#ef4444');
@@ -2728,6 +2734,8 @@ function telaAcessos(){nvVigiaUids();
      <span style="font-size:13px;color:var(--sub);margin-left:6px">Traz todos os nomes do Relatório, com a função marcada no S-21 (ancião / servo).</span><div id="msgImp" style="margin-top:6px;font-size:14px"></div></div>`:''}
    <p style="color:var(--sub);font-size:14px;margin:6px 0 10px">Todos os nomes (ID) que podem entrar no site. <b>Bloquear</b> nega o acesso da pessoa. Depois de 3 erros no login, o ID também fica bloqueado até um ancião desbloquear aqui. No site real, os nomes vêm dos cartões S-21.</p>
    ${resumoEnvio()}
+   ${NV.on?`<div style="margin:8px 0 12px"><button class="btn cinza" style="padding:6px 12px;font-size:13px" onclick="nvEspelhoBotao()">🔄 Atualizar acesso aos quadros (Território, Discurso, Anúncios)</button> <span id="msgEspelho" style="font-size:13px"></span>
+     <div style="font-size:12px;color:var(--sub);margin-top:4px">Use se um irmão vê "permission-denied" ou "Missing or insufficient permissions" ao abrir os quadros.</div></div>`:''}
    <div class="s3wrap"><table class="s3" style="min-width:0"><thead><tr><th style="text-align:left;padding-left:12px">Nome (ID)</th><th>Número pessoal</th><th>Situação</th><th>Mudou de<br>congregação</th></tr></thead><tbody>
    ${[...PUBLICADORES].filter(n=>!filtroLogin||(filtroLogin==='falta'?!ENVIADOS[pidDe(n)]&&!entrouEm(n):filtroLogin==='entrou'?!!entrouEm(n):!entrouEm(n))).sort((a,b)=>bl.includes(b)-bl.includes(a)||negados().includes(b)-negados().includes(a)||a.localeCompare(b)).map(n=>`<tr class="${bl.includes(n)?'linha-bloq':negados().includes(n)?'linha-neg':''}"><td class="nome">${esc(n)}${ehSuper(n)?`<br><span class="tag" style="margin-left:0">${rotSuper(n)}</span>`
        :`<br><select style="margin-top:6px;padding:4px 6px;font-size:13px;width:auto" onchange="setPapel('${esc(n)}',this.value)">${[['pub','Publicador'],['servo','Servo ministerial'],['anciao','Ancião']].map(([k,t])=>`<option value="${k}" ${(PAPEL[n]||'pub')===k?'selected':''}>${t}</option>`).join('')}</select>`}
