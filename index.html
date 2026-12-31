@@ -58,6 +58,7 @@ header h1{font-size:20px;letter-spacing:.6px;word-spacing:3px;line-height:1.35}h
 @media(min-width:900px){body.dg-gav-on{padding-right:370px}}
 #dgGav{position:fixed;top:0;right:0;bottom:0;width:min(360px,92vw);background:var(--card,#0f172a);border-left:2px solid #f59e0b;z-index:9000;overflow:auto;padding:14px;box-shadow:-6px 0 24px #0008}.dg-gav-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .dg-gav-abas{display:flex;gap:6px;margin-bottom:10px}.dg-gav-abas button{flex:1;font:inherit;font-size:13px;padding:6px;border-radius:8px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}.dg-gav-abas button.ativa{background:#f59e0b;color:#1a1a1a;border-color:#f59e0b;font-weight:700}
+.vs-opc{font-size:11px;color:#92400e;font-style:italic;margin-bottom:2px}
 #relogio{font:inherit;font-size:12px;font-variant-numeric:tabular-nums;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);cursor:pointer;vertical-align:middle}#relogio.fim{color:#fff;background:#b91c1c;border-color:#b91c1c}
 .globo-site{text-align:center;padding:10px 0 30px}
 .globo-mini{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 6px #4aa3ff88)}
@@ -426,7 +427,7 @@ let terrModo='pub';
 const URL_PREPARACAO="discursos/coordenador.html"; // (antes: site antigo dispu-8b465) // site atual de Discurso Público / Vida e Ministério (Preparação)
 /* Páginas reais do Relatório de Serviço (pasta relatorio/, ligadas ao Firebase projeto-nagoya) */
 // Versão das páginas de dentro: muda a cada atualização para o celular não usar a página velha guardada
-const VERSAO='20261231n';
+const VERSAO='20270101a';
 function vq(u){const i=u.indexOf('#'),a=i<0?u:u.slice(0,i),h=i<0?'':u.slice(i);return a+(a.includes('?')?'&':'?')+'v='+VERSAO+h}
 function frameDisc(pag,titulo,semAviso){return `${semAviso?'':`<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="discursos/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div>`}<div class="terr-frame"><iframe src="${vq('discursos/'+pag)}" title="${titulo}"></iframe></div>`}
 function frameRel(pag,titulo,abrir){return `<div class="terr-aviso">${titulo}. Se não aparecer abaixo, <a href="relatorio/${pag}" target="_blank" rel="noopener">toque aqui para abrir</a>.</div><div class="terr-frame"><iframe src="${vq('relatorio/'+pag)}" title="${titulo}"></iframe></div>`}
@@ -1568,12 +1569,13 @@ const VS_MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov',
 const X={x:1};
 const VS_GRADE={
  ter:[X,X,{k:'ter_t',hora:'13:00',tit:'Verificação do Arquivo dos registros',local:'(Na hospedagem de Itinomiya)'},{k:'ter_j',hora:'18:00',tit:'Reunião com um ancião local'},{k:'ter_n',hora:'19:30',tit:'Reunião de meio de semana',local:'Salão do Reino de MINATO',cor:'am'}],
- qua:[X,X,{k:'qua_rev',lista:1,rev:1,tit:'Revisita / Estudo'},{k:'qua_jan',lista:1,hora:'17:30',tit:'(Janta)'},{k:'qua_n',hora:'19:00',tit:'Arranjo de Campo',local:'Casa da Família ',cor:'vd'}],
+ qua:[X,X,{k:'qua_rev',lista:1,rev:1,tit:'Revisita / Estudo'},{k:'qua_jan',lista:1,hora:'17:30',tit:'(Janta)'},{duplo:[{k:'qua_n',hora:'19:00',tit:'Arranjo de Campo',local:'Casa da Família ',cor:'vd'},{k:'qua_extra',opc:1,ph:{hora:'Horário',tit:'Reunião com os pioneiros',local:'Local'},cor:'am'}]}],
  qui:[X,X,{k:'qui_rev',lista:1,rev:1,tit:'Revisita / Estudo'},{k:'qui_jan',lista:1,hora:'17:30',tit:'(Janta)'},{k:'qui_n',hora:'19:00',tit:'Arranjo de Campo',local:'Casa da Família ',cor:'vd'}],
  sex:[{k:'sex_m',hora:'10:00',tit:'Casa em casa / Público',local:'Salão do Reino'},{k:'sex_alm',lista:1,hora:'12:00',tit:'(Almoço)'},X,X,{k:'sex_n',hora:'19:30',tit:'Reunião dos AN e SM',local:'Salão do Reino de DOUTOKU',cor:'am'}],
  sab:[X,X,{duplo:[{k:'sab_p',hora:'13:30',tit:'Reunião com Pioneiros',local:'Salão do Reino de MINATO',cor:'am'},{k:'sab_c',hora:'15:00',tit:'Arranjo de Campo',local:'',cor:'vd'}]},{k:'sab_jan',lista:1,hora:'17:00',tit:'(Janta)'},{k:'sab_n',hora:'19:30',tit:'Reunião do fim de semana',local:'Salão do Reino de MINATO',cor:'am'}],
  dom:[{k:'dom_m',hora:'10:00',tit:'Reunião de Campo',local:'Casa da Família ',nota:'Cada grupo se reúne no seu local de encontro e fará seu próprio território. A consideração será transmitida pelo Zoom.',cor:'vd'},{k:'dom_alm',lista:1,hora:'12:00',tit:'(Almoço)'},{x:1,span:3}]};
 const VS_LISTAS=['qua_rev','qua_jan','qui_rev','qui_jan','sex_alm','sab_jan','dom_alm'];
+const vsVazio=(c,b)=>{const v=vsCel(c,b);return !String(v.hora||'').trim()&&!String(v.tit||'').trim()&&!String(v.local||'').trim()};   // parte opcional (ex.: Reunião com os pioneiros) sem nada digitado
 const vsCel=(c,b)=>Object.assign({hora:b.hora||'',tit:b.tit||'',local:b.local||'',nota:b.nota||''},(c&&c.cel&&c.cel[b.k])||{});
 const vsDiaData=(c,i)=>{if(!c||!c.inicio)return null;const d=new Date(c.inicio+'T12:00:00');d.setDate(d.getDate()+i);return d};
 const vsIso=d=>d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
@@ -1598,6 +1600,7 @@ function vsBloco(c,b,modo){const v=vsCel(c,b),ed=modo==='ed';
     if(modo==='orig')lin=l.length?l.map((r,i)=>`<div class="vs-on">${l.length>1?`<span class="vs-ln">${i+1}</span>`:''}<span>${b.rev&&r.hora?esc(r.hora)+' — ':''}${esc(r.nome)}</span>${l.length>1?`<button class="vs-ok" title="Escolher este (apaga os outros)" onclick="vsEscolhe('${b.k}','${r.rid}')">✔</button>`:''}<button class="pq-x" title="Apagar este nome" onclick="vsTira('${r.rid}')">✕</button></div>`).join(''):'<div class="vs-vazio">ninguém ainda</div>';
     const form=(modo==='ed'||(modo==='pub'&&vsNoAr()&&!(VS&&VS.concluido)))&&l.length<12?`<div class="vs-form"><input id="vsN_${b.k}" maxlength="60" placeholder="Nome">${b.rev?`<input id="vsH_${b.k}" maxlength="20" placeholder="Horário" style="width:74px">`:''}<button class="btn mini" onclick="vsAssina('${b.k}')">${b.rev?'Colocar':'Oferecer'}</button></div>`:'';
     return `<div class="vs-b">${ed?`${b.rev?'':vsIn(b.k,'hora',v.hora,'17:30')}${vsIn(b.k,'tit',v.tit,b.tit)}`:`<div class="vs-hora">${esc(v.hora)}${v.hora&&v.tit&&!b.rev?' - ':''}${b.rev?'':esc(v.tit)}</div>${b.rev?`<div class="vs-tp">${esc(v.tit)}</div>`:''}`}<div class="vs-lst">${lin}</div>${form}</div>`}
+  if(ed&&b.opc)return `<div class="vs-b"><div class="vs-opc">Opcional (se ficar vazio, não aparece)</div>${vsIn(b.k,'hora',v.hora,b.ph.hora)}${vsIn(b.k,'tit',v.tit,b.ph.tit)}${vsIn(b.k,'local',v.local,b.ph.local,1)}</div>`;
   if(ed)return `<div class="vs-b">${vsIn(b.k,'hora',v.hora,'19:00')}${vsIn(b.k,'tit',v.tit,'Título')}${vsIn(b.k,'local',v.local,'Local',1)}${'nota' in b?vsIn(b.k,'nota',v.nota,'Observação',1)+`<input class="vs-in vs-zoomin" placeholder="🔗 Link do Zoom" value="${esc(c.zoom||'')}" oninput="vsEd.zoom=this.value;document.querySelectorAll('.vs-zoomin').forEach(e=>{if(e!==this)e.value=this.value})">`:''}</div>`;
   return `<div class="vs-b"><div class="vs-hora"><i>${esc(v.hora)}</i></div><div class="vs-tit">${esc(v.tit)}</div>${v.local?`<div class="vs-local">${b.cor==='am'?'Local:<br>':''}${esc(v.local).replace(/\n/g,'<br>')}</div>`:''}${v.nota?`<div class="vs-nota">${esc(v.nota).replace(/\n/g,'<br>')}</div>`:''}${'nota' in b?vsZoomHtml(c,modo==='orig'?'pub':modo):''}</div>`}
 function vsTabela(c,modo){const lin=[];
@@ -1605,7 +1608,9 @@ function vsTabela(c,modo){const lin=[];
   const pul={};
   for(let r=0;r<5;r++){let tds='';VS_DIAS.forEach(([k])=>{if(pul[k]>0){pul[k]--;return}const b=VS_GRADE[k][r];if(!b)return tds+='<td></td>';
       if(b.x){if(b.span)pul[k]=b.span-1;return tds+=`<td class="vs-x ${r===1||r===3?'vs-x2':''}" ${b.span?`rowspan="${b.span}"`:''}></td>`}
-      if(b.duplo)return tds+=`<td class="vs-duplo vs-c-${b.duplo[b.duplo.length-1].cor||''}">${b.duplo.map(bb=>`<div class="vs-c-${bb.cor||''}">${vsBloco(c,bb,modo)}</div>`).join('')}</td>`;
+      if(b.duplo){const bs=b.duplo.filter(bb=>modo==='ed'||!bb.opc||!vsVazio(c,bb));
+        if(bs.length===1)return tds+=`<td class="vs-c-${bs[0].cor||''}">${vsBloco(c,bs[0],modo)}</td>`;
+        return tds+=`<td class="vs-duplo vs-c-${bs[bs.length-1].cor||''}">${bs.map(bb=>`<div class="vs-c-${bb.cor||''}">${vsBloco(c,bb,modo)}</div>`).join('')}</td>`}
       tds+=`<td class="vs-c-${b.cor||''}">${vsBloco(c,b,modo)}</td>`});lin.push(`<tr class="vs-r${r}">${tds}</tr>`)}
   return `<table class="vs-tab vs-${modo==='orig'?'imp vs-orig':modo}">${lin.join('')}</table><div class="vs-rod"><div class="vs-hosp">Hospedagem: ${modo==='ed'?`<input class="vs-in" style="width:260px" value="${esc(c.hosp||'')}" oninput="vsEd.hosp=this.value" placeholder="Nesta vez não há necessidade">`:esc(c.hosp||'')}</div><div class="vs-cong">${esc(vsIso(new Date()).replace(/-/g,'/'))}<br>Congregação de Nagoya</div></div>`}
 function telaVisitaPub(){if(!vsNoAr())return '<p class="vazio">Nenhuma programação no momento.</p>';if(!vsVista()){ls('vsVista_'+VS.id,'1');setTimeout(vsBadge,0)}
@@ -1625,7 +1630,7 @@ async function vsSalva(publicar){const c=vsEd;const ini=(document.getElementById
   try{await NV.db.ref('portal/geral/visita').set(o);if(o.concluido)vsSincAG(o).catch(e=>console.warn(e));vsEd=JSON.parse(JSON.stringify(o));abrirAba('ancioes');msg('msgVS',publicar===true?'✔ Publicada. A partir de '+pesqData(o.de)+' os irmãos vão ver a aba 🗓️ Visita do SC e o aviso amarelo.':publicar===false?'✔ Tirada do quadro.':'✔ Salvo.',1)}
   catch(e){msg('msgVS','⚠️ Não foi possível salvar ('+(e.code||e.message||e)+'). Confira se as regras novas do Firebase foram publicadas.')}}
 // Concluir: fecha as listas e coloca a programação nos Anúncios Gerais (seção Visita do Superintendente)
-function vsTextoAG(c){const out=[];VS_DIAS.forEach(([k,nome],i)=>{const it=[];VS_GRADE[k].forEach(b=>{(b.duplo||[b]).forEach(bb=>{if(!bb.k)return;const v=vsCel(c,bb);
+function vsTextoAG(c){const out=[];VS_DIAS.forEach(([k,nome],i)=>{const it=[];VS_GRADE[k].forEach(b=>{(b.duplo||[b]).forEach(bb=>{if(!bb.k||(bb.opc&&vsVazio(c,bb)))return;const v=vsCel(c,bb);
     if(bb.lista){const l=vsLista(bb.k);if(!l.length&&!v.hora)return;it.push((bb.rev?esc(v.tit):'<b>'+esc(v.hora)+'</b> '+esc(v.tit))+(l.length?': '+l.map(r=>(bb.rev&&r.hora?esc(r.hora)+' — ':'')+esc(r.nome)).join(', '):''))}
     else it.push('<b>'+esc(v.hora)+'</b> '+esc(v.tit)+(v.local?' — '+esc(v.local.replace(/\n/g,' ')):'')+(v.nota?'<br><i>'+esc(v.nota)+'</i>':''))})});
     if(it.length)out.push(`<div><b><u>${vsCab(c,i)}</u></b></div><div>${it.join('<br>')}</div><br>`)});
