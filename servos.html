@@ -44,6 +44,14 @@ header h1{font-size:20px;letter-spacing:.6px;word-spacing:3px;line-height:1.35}h
 .dg-duas{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:900px){.dg-duas{grid-template-columns:1fr}}
 .dg-folha .dg-tit{font-size:26px;font-weight:600;margin-bottom:4px}.dg-folha .dg-mes{font-size:18px;font-weight:700;color:#1d4ed8;margin-bottom:6px}.dg-folha .dg-desc{font-size:15px;margin-bottom:10px}.dg-folha .dg-g{border-top:1px solid #d6d3c4;padding:12px 0}.dg-folha .dg-gt{display:block;font-weight:600;font-size:16px;margin-bottom:8px;color:#1e293b}.dg-folha .dg-op span{color:#1e293b}.dg-folha .dg-op input:disabled+span{color:#334155}.dg-folha input#dgNome:disabled{background:#f1f5f9}
 .dg-folha .dg-op{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:16px;cursor:pointer}.dg-folha .dg-op input{width:22px;height:22px;flex:none;margin:0}.dg-folha input#dgNome{width:100%;max-width:420px;background:#fff;color:#111;border:0;border-bottom:1px solid #999;border-radius:0;padding:6px 2px;font-size:16px}
+.dg-folha{container-type:inline-size}.dg-corpo{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
+.dg-lado{border-top:1px solid #d6d3c4;padding-top:12px}.dg-calcx{position:sticky;top:calc(var(--dgtopo,0px) + 8px);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.dg-calbt{font:inherit;font-size:14px;font-weight:600;min-height:44px;min-width:44px;padding:6px 10px;border-radius:10px;border:1px solid #1d4ed8;background:#eff6ff;color:#1d4ed8;cursor:pointer}
+.dg-cal{width:266px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px;color:#1e293b;box-sizing:border-box}.dg-cal b.m{display:block;text-align:center;font-size:14px;margin-bottom:4px}
+.dg-cal .q{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center;font-size:14px}.dg-cal .q>*{height:30px;line-height:30px;border-radius:6px}.dg-cal .q i{font-style:normal;font-size:11px;font-weight:700;color:#64748b;height:20px;line-height:20px}
+.dg-cal .dom{color:#b91c1c}.dg-cal .tem{background:#dbeafe;color:#1e3a8a;font-weight:700}.dg-cal .dg-sim{background:#15803d;color:#fff;font-weight:700}.dg-cal .hoje{box-shadow:inset 0 0 0 2px #f59e0b}
+.dg-calleg{font-size:12px;color:#475569;margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 10px}.dg-calleg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:#dbeafe;border:1px solid #93c5fd;box-sizing:border-box}.dg-calleg .v::before{background:#15803d;border-color:#15803d}
+@container (max-width:560px){.dg-corpo{column-gap:8px}.dg-calbt .tx{display:none}.dg-cal{width:184px;padding:5px}.dg-cal .q{gap:1px;font-size:13px}.dg-cal .q>*{height:26px;line-height:26px}}
 .dg-ed-g{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px}.dg-ed-d{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.dg-prev{font-size:13px;color:var(--sub);flex:1;min-width:120px}
 .dg-chips{display:flex;flex-wrap:wrap;gap:6px}.dg-chip{background:var(--card2,#1e293b);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px}.dg-chip button{background:none;border:0;color:#f87171;cursor:pointer;font-size:13px;padding:0 0 0 4px}
 #abas button.aba-amarela{background:#fde68a!important;color:#1a1a1a!important;border-radius:8px}
@@ -1688,10 +1696,25 @@ function dgBadge(){const b=document.querySelector('#abas button[data-aba="dirig"
   b.style.display=ativo&&nvSessao()&&dgPodeEu()?'':'none';const al=dgAlerta();b.classList.toggle('aba-amarela',al);
   const t='🚶 Dirigente do Serviço de Campo'+(al?' <span class="badge" style="background:#f59e0b;color:#1a1a1a">1</span>':'');if(b.innerHTML!==t)b.innerHTML=t}
 function alertaDirig(){if(!dgAlerta()||abaAtual==='dirig')return '';return `<div class="pq-alerta">🚶 <b>${esc(DG.titulo||'Dirigente do Serviço')}${DG.mes?' — '+esc(dgMesTxt(DG.mes)):''}:</b> escolha os dias que gostaria de dirigir o serviço de campo.<button class="btn" onclick="abrirAba('dirig');window.scrollTo({top:0,behavior:'smooth'})">Abrir a pesquisa</button></div>`}
+/* Calendário do lado direito da pesquisa: só para olhar (azul = tem arranjo, verde = marcado). No celular começa fechado; a lista fica ao lado, nunca embaixo dele */
+let dgCalAb=null;
+const dgCalOn=()=>dgCalAb===null?matchMedia('(min-width:700px)').matches:dgCalAb;
+function dgCalHtml(c,marc){const tem={},ok={};dgGrupos(c).forEach(g=>g.dias.forEach(d=>{if(d.data){tem[d.data]=1;if(marc[d.k])ok[d.data]=1}}));
+  const ms=[...new Set([c.mes].concat(Object.keys(tem).map(x=>x.slice(0,7))))].filter(m=>dgMesTxt(m)).sort(),hj=vsIso(new Date());
+  return ms.map(m=>{const [a,b]=m.split('-').map(Number),n=new Date(a,b,0).getDate(),ini=new Date(a,b-1,1).getDay();let h='<u></u>'.repeat(ini);
+    for(let i=1;i<=n;i++){const k=m+'-'+String(i).padStart(2,'0');h+=`<span class="${(ini+i-1)%7===0?'dom ':''}${ok[k]?'dg-sim':tem[k]?'tem':''}${k===hj?' hoje':''}">${i}</span>`}
+    return `<div class="dg-cal"><b class="m">${esc(dgMesTxt(m))}</b><div class="q">${['D','S','T','Q','Q','S','S'].map(x=>`<i>${x}</i>`).join('')}${h}</div><div class="dg-calleg"><span>tem arranjo</span><span class="v">marcado</span></div></div>`}).join('')}
+function dgCalLado(c,coord,marc){const cal=dgCalHtml(c,marc);if(!cal)return '';const on=dgCalOn();setTimeout(dgCalTopo,0);
+  return `<div class="dg-lado"><div class="dg-calcx"><button type="button" class="dg-calbt" aria-expanded="${on}" aria-label="Calendário" onclick="dgCalTroca(this)">${dgCalBt(on)}</button><div class="dg-cals" ${on?'':'hidden'}>${cal}</div></div></div>`}
+const dgCalBt=on=>on?'✕<span class="tx"> Fechar calendário</span>':'📅<span class="tx"> Calendário</span>';
+function dgCalTroca(b){dgCalAb=!dgCalOn();b.innerHTML=dgCalBt(dgCalAb);b.setAttribute('aria-expanded',dgCalAb);b.nextElementSibling.hidden=!dgCalAb;dgCalTopo()}
+function dgCalTopo(){const t=document.querySelector('.topo-fixo');document.documentElement.style.setProperty('--dgtopo',(t&&getComputedStyle(t).position==='sticky'?t.offsetHeight:0)+'px')}
+addEventListener('resize',dgCalTopo);
+function dgCalMarca(el){const f=el.closest('.dg-folha'),a=f&&f.querySelector('.dg-cals');if(!a)return;const m={};f.querySelectorAll('input[data-dk]:checked').forEach(x=>m[x.dataset.dk]=1);a.innerHTML=dgCalHtml(DG,m)}
 function dgFolha(c,coord){const m=coord?null:dgMinha(),marc=(m&&m.dias)||{};
   return `<div class="pq-folha dg-folha"><div class="dg-tit">${esc(c.titulo||'Dirigente do Serviço')}</div>${c.mes?`<div class="dg-mes">📅 ${esc(dgMesTxt(c.mes))}</div>`:''}${c.desc?`<div class="dg-desc">${esc(c.desc)}</div>`:''}
    <div class="dg-g"><label class="dg-gt" for="dgNome">Nome do Publicador(a) <span style="color:#b91c1c">*</span></label><input id="dgNome" maxlength="60" placeholder="Dirigente" value="${esc(coord||!m?'':m.nome)}" ${coord?'disabled':''}></div>
-   ${dgGrupos(c).map(g=>`<div class="dg-g"><div class="dg-gt">${esc(g.titulo||'')}</div>${g.dias.length?g.dias.map(d=>`<label class="dg-op"><input type="checkbox" data-dk="${esc(d.k)}" ${marc[d.k]?'checked':''} ${coord?'disabled':''}><span>${esc(dgRotulo(d))}</span></label>`).join(''):'<span class="vazio">(nenhum dia ainda)</span>'}</div>`).join('')}
+   <div class="dg-corpo"><div>${dgGrupos(c).map(g=>`<div class="dg-g"><div class="dg-gt">${esc(g.titulo||'')}</div>${g.dias.length?g.dias.map(d=>`<label class="dg-op"><input type="checkbox" data-dk="${esc(d.k)}" ${marc[d.k]?'checked':''} ${coord?'disabled':'onchange="dgCalMarca(this)"'}><span>${esc(dgRotulo(d))}</span></label>`).join(''):'<span class="vazio">(nenhum dia ainda)</span>'}</div>`).join('')}</div>${dgCalLado(c,coord,marc)}</div>
    ${coord?'':`<button class="btn" style="margin-top:12px;background:#16a34a;color:#fff" onclick="dgEnvia()">📨 ${m?'Enviar de novo (troca o anterior)':'Enviar'}</button><div id="msgDG" style="margin-top:6px"></div>
      <p style="font-size:12px;margin:8px 0 0;color:#64748b">🔒 Só o superintendente de serviço vê as respostas.</p>
      ${m?`<p style="font-size:13px;margin:8px 0 0;color:#15803d">✔ Você já enviou em ${new Date(m.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}. Se enviar de novo, fica só o último.</p>`:''}`}</div>`}
