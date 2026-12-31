@@ -660,6 +660,18 @@ dialog.ag-dlg-quadro[open]{display:flex}
 .topo-areas h1{text-wrap:balance}
 .topo-areas #cong-nome{text-wrap:balance;line-height:1.7}
 .topo-areas #cong-nome span{white-space:nowrap}
+
+/* ===== Histórico ao lado (consulta sem sair da preparação): no computador fica à direita; no celular, na metade de baixo ===== */
+#hl-abrir{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;min-height:46px;border-radius:999px;box-shadow:0 3px 12px #0005}
+#hl{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:61;display:flex;flex-direction:column;background:var(--superficie);border-left:3px solid var(--salvia);box-shadow:-4px 0 18px #0003}
+.hl-topo{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem .3rem;font:600 1.1rem var(--serif)}
+.hl-topo .btn{padding:.35rem .8rem;min-height:40px;font-family:var(--sans);font-size:.95rem}
+.hl-busca{padding:.2rem .9rem .6rem;border-bottom:1px solid var(--linha)}.hl-busca input{width:100%;font-size:16px}
+#hl-lista{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 .9rem 1rem}
+.hl-i{padding:.65rem 0;border-bottom:1px solid var(--linha);font-size:.95rem;line-height:1.4}.hl-i .d{font-weight:600}.hl-i .t{font-family:var(--serif)}.hl-i small{display:block;color:var(--suave);font-size:.84rem}
+@media (min-width:900px){body.hl-on{padding-right:380px}}
+@media (max-width:899px){#hl{top:auto;left:0;width:auto;height:50vh;border-left:0;border-top:3px solid var(--salvia);box-shadow:0 -4px 18px #0004}body.hl-on{padding-bottom:50vh}}
+@media print{#hl,#hl-abrir{display:none!important}body.hl-on{padding:0!important}}
 </style>
 </head>
 <body>
@@ -1039,6 +1051,13 @@ dialog.ag-dlg-quadro[open]{display:flex}
     </div>
   </section>
 </main>
+
+<button type="button" class="btn" id="hl-abrir" hidden>📚 Abrir histórico</button>
+<aside id="hl" aria-label="Histórico" hidden>
+  <div class="hl-topo"><span>Histórico <span class="estado" id="hl-qtd"></span></span><button type="button" class="btn sec" id="hl-fechar">✕ Fechar</button></div>
+  <div class="hl-busca"><input id="hl-busca" type="search" placeholder="Nome, número ou tema" aria-label="Procurar no histórico"></div>
+  <div id="hl-lista"></div>
+</aside>
 
 <datalist id="l-nomes"></datalist>
 <datalist id="l-orador"></datalist>
@@ -1771,6 +1790,7 @@ function render(){
   document.querySelectorAll("[data-aba]").forEach(b => b.setAttribute("aria-current", b.dataset.aba === S.aba ? "page" : "false"));
   $("#faixa-demo").hidden = DB.modo !== "teste";
   for (const id of ["quadro","prog","fora","nomes","temas","carta","s99","hist","vm","ag","ind"]) $("#v-" + id).hidden = !liberado || S.aba !== id;
+  histLado(coord && liberado);
   if (!liberado) return;
   ({ quadro: renderQuadro, prog: renderProg, fora: renderFora, nomes: renderNomes, carta: renderCarta, s99: renderS99, temas: renderTemas, hist: renderHist, vm: renderVm, ag: renderAg, ind: () => IND.renderEditor($("#v-ind")) })[S.aba]();
 }
@@ -4019,12 +4039,33 @@ function renderS99(){
 }
 
 /* ---- Histórico ---- */
+function histFiltra(texto){
+  const q = busca(texto).trim(), h = hoje();
+  return S.prog.filter(s => s.id < h).reverse()
+    .filter(s => !q || busca(`${s.c} ${s.tema} ${s.concludente || ""} ${s.orador} ${s.pres} ${s.leitor} ${s.dirig} ${s.refeicao} ${s.cong} ${s.visitar} ${s.nota}`).includes(q));
+}
+/* Histórico ao lado: fica fora do <main>, então abrir, procurar e fechar não redesenha a preparação */
+let hlAberto = false;
+function histLado(pode){
+  const ok = !!pode && ["prog","fora","nomes","temas","carta","s99"].includes(S.aba), on = ok && hlAberto;
+  $("#hl-abrir").hidden = !ok || on;
+  $("#hl").hidden = !on;
+  document.body.classList.toggle("hl-on", on);
+  if (on) histLadoLista();
+}
+function histLadoLista(){
+  const lista = histFiltra($("#hl-busca").value);
+  $("#hl-qtd").textContent = `(${lista.length})`;
+  $("#hl-lista").innerHTML = lista.map(s => `<div class="hl-i"><span class="d">${fmt(s.id)}</span>${s.c ? ` · nº ${esc(s.c)}` : ""}
+    <div class="t">${esc(s.tema)}</div>${s.orador ? `<div><b>${esc(s.orador)}</b>${s.cong ? ` — Congr. ${esc(s.cong)}` : ""}</div>` : ""}
+    <small>${[["Presidente", s.pres], ["Leitor", s.leitor], ["Dirigente", s.dirig], ["Refeição", s.refeicao]].filter(x => x[1]).map(x => `${x[0]}: ${esc(x[1])}`).join(" · ")}</small></div>`).join("") || `<p class="vazio">Nada encontrado.</p>`;
+}
+$("#hl-abrir").addEventListener("click", () => { hlAberto = true; histLado(true); });
+$("#hl-fechar").addEventListener("click", () => { hlAberto = false; histLado(true); });
+$("#hl-busca").addEventListener("input", histLadoLista);
 function renderHist(){
   mostrarUltimaCopia();
-  const q = busca($("#busca-hist").value);
-  const h = hoje();
-  const lista = S.prog.filter(s => s.id < h).reverse()
-    .filter(s => !q || busca(`${s.c} ${s.tema} ${s.concludente || ""} ${s.orador} ${s.pres} ${s.leitor} ${s.dirig} ${s.refeicao} ${s.cong} ${s.visitar} ${s.nota}`).includes(q));
+  const lista = histFiltra($("#busca-hist").value);
   $("#lista-hist").innerHTML = lista.map(s => `<tr>
     <td style="white-space:nowrap">${fmt(s.id)}</td><td class="c">${esc(s.c)}</td><td>${esc(s.tema)}</td>
     <td>${esc(s.orador)}${s.cong ? `<span class="cong">Congr. ${esc(s.cong)}</span>` : ""}</td>
