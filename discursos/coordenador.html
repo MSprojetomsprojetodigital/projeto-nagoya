@@ -662,7 +662,8 @@ dialog.ag-dlg-quadro[open]{display:flex}
 .topo-areas #cong-nome span{white-space:nowrap}
 
 /* ===== Histórico ao lado (consulta sem sair da preparação): no computador fica à direita; no celular, na metade de baixo ===== */
-#hl-abrir{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;min-height:46px;border-radius:999px;box-shadow:0 3px 12px #0005}
+#hl-barra{position:sticky;top:0;z-index:60;max-width:1240px;margin:0 auto;padding:.6rem 1.25rem 0;display:flex;justify-content:flex-end;pointer-events:none}
+#hl-abrir{pointer-events:auto;min-height:46px;border-radius:999px;background:#f59e0b;border-color:#f59e0b;color:#1a1a1a;box-shadow:0 3px 12px #0003}
 #hl{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:61;display:flex;flex-direction:column;background:var(--superficie);border-left:3px solid var(--salvia);box-shadow:-4px 0 18px #0003}
 .hl-topo{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem .3rem;font:600 1.1rem var(--serif)}
 .hl-topo .btn{padding:.35rem .8rem;min-height:40px;font-family:var(--sans);font-size:.95rem}
@@ -671,7 +672,7 @@ dialog.ag-dlg-quadro[open]{display:flex}
 .hl-i{padding:.65rem 0;border-bottom:1px solid var(--linha);font-size:.95rem;line-height:1.4}.hl-i .d{font-weight:600}.hl-i .t{font-family:var(--serif)}.hl-i small{display:block;color:var(--suave);font-size:.84rem}
 @media (min-width:900px){body.hl-on{padding-right:380px}}
 @media (max-width:899px){#hl{top:auto;left:0;width:auto;height:50vh;border-left:0;border-top:3px solid var(--salvia);box-shadow:0 -4px 18px #0004}body.hl-on{padding-bottom:50vh}}
-@media print{#hl,#hl-abrir{display:none!important}body.hl-on{padding:0!important}}
+@media print{#hl,#hl-barra{display:none!important}body.hl-on{padding:0!important}}
 </style>
 </head>
 <body>
@@ -701,6 +702,7 @@ dialog.ag-dlg-quadro[open]{display:flex}
   <button type="button" data-aba="s99">S-99</button>
   <button type="button" data-aba="hist">Histórico</button>
 </nav>
+<div id="hl-barra" hidden><button type="button" class="btn" id="hl-abrir" aria-expanded="false">📚 Abrir histórico ao lado</button></div>
 
 <main>
   <div class="instalar" id="caixa-instalar" hidden>
@@ -1052,7 +1054,6 @@ dialog.ag-dlg-quadro[open]{display:flex}
   </section>
 </main>
 
-<button type="button" class="btn" id="hl-abrir" hidden>📚 Abrir histórico</button>
 <aside id="hl" aria-label="Histórico" hidden>
   <div class="hl-topo"><span>Histórico <span class="estado" id="hl-qtd"></span></span><button type="button" class="btn sec" id="hl-fechar">✕ Fechar</button></div>
   <div class="hl-busca"><input id="hl-busca" type="search" placeholder="Nome, número ou tema" aria-label="Procurar no histórico"></div>
@@ -4048,7 +4049,9 @@ function histFiltra(texto){
 let hlAberto = false;
 function histLado(pode){
   const ok = !!pode && ["prog","fora","nomes","temas","carta","s99"].includes(S.aba), on = ok && hlAberto;
-  $("#hl-abrir").hidden = !ok || on;
+  $("#hl-barra").hidden = !ok;
+  $("#hl-abrir").style.visibility = on ? "hidden" : "";
+  $("#hl-abrir").setAttribute("aria-expanded", on);
   $("#hl").hidden = !on;
   document.body.classList.toggle("hl-on", on);
   if (on) histLadoLista();
@@ -4060,7 +4063,11 @@ function histLadoLista(){
     <div class="t">${esc(s.tema)}</div>${s.orador ? `<div><b>${esc(s.orador)}</b>${s.cong ? ` — Congr. ${esc(s.cong)}` : ""}</div>` : ""}
     <small>${[["Presidente", s.pres], ["Leitor", s.leitor], ["Dirigente", s.dirig], ["Refeição", s.refeicao]].filter(x => x[1]).map(x => `${x[0]}: ${esc(x[1])}`).join(" · ")}</small></div>`).join("") || `<p class="vazio">Nada encontrado.</p>`;
 }
-$("#hl-abrir").addEventListener("click", () => { hlAberto = true; histLado(true); });
+$("#hl-abrir").addEventListener("click", () => {
+  hlAberto = !hlAberto; histLado(true);
+  // dentro do portal: traz o quadro inteiro para a tela, para o histórico não ficar abaixo do que se vê
+  if (hlAberto) try { if (window.frameElement) window.frameElement.scrollIntoView({ block: "end", behavior: "smooth" }); } catch (e) {}
+});
 $("#hl-fechar").addEventListener("click", () => { hlAberto = false; histLado(true); });
 $("#hl-busca").addEventListener("input", histLadoLista);
 function renderHist(){
