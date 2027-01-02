@@ -833,7 +833,7 @@ VA.onclick=function(e){var id=e.target.id;
  if(lt&&e.target.dataset.lcol){LW[lt][li].p=!LW[lt][li].p;renderAdm();}
  if(lt&&e.target.dataset.ldel){LW[lt].splice(li,1);renderAdm();}
  if(id==="lrs"){LW=null;renderAdm();}
- if(id==="lsv"){var bad="";var nl={};Object.keys(LW).forEach(function(k){nl[k]=LW[k].map(function(o){return{n:o.n.trim(),p:!!o.p,u:/^https?:\/\//i.test((o.u||"").trim())?o.u.trim():""};}).filter(function(o){return o.n;});LW[k].forEach(function(o){if(o.u&&!/^https?:\/\//i.test(o.u.trim()))bad=o.n;});});
+ if(id==="lsv"){var bad="";var nl={};Object.keys(LW).forEach(function(k){nl[k]=LW[k].map(function(o){return{n:o.n.trim(),p:!!o.p,u:/^(https?:\/\/)?[^\s\/]+\.[^\s]+$/i.test((o.u||"").trim())?nurl(o.u):""};}).filter(function(o){return o.n;});LW[k].forEach(function(o){if(o.u&&!/^https?:\/\//i.test(o.u.trim()))bad=o.n;});});
   LE=nl;LW=null;saveGen();renderIdx();renderAdm();var q=document.getElementById("lsm");if(q){q.className=bad?"mg":"ok";q.textContent="Locais de encontro salvos."+(bad?" O link de \""+bad+"\" não começa com https:// e foi ignorado.":"");}}
  if(id==="dls"){DL=document.getElementById("dll").value.split(/\n/).map(function(x){return x.trim();}).filter(Boolean);saveGen();renderAdm();var q=document.getElementById("dlm");if(q)q.textContent="Lista salva. "+DL.length+" dirigente(s).";}
  if(e.target.dataset.rb!==undefined)restore(e.target.dataset.rb);
@@ -862,7 +862,7 @@ function wkCell(k,e0,f){var e=e0;if(!PE&&e0.tr)e=Object.assign({},e0,{terr:e0.tr
  if(f==="terr"){var i=tinfo(e.terr);return'<td class="pc" style="background:'+(i?GC[i.g]:"#fff")+'">'+(PE?(function(){var gs=e.terr==="zoom"?"zoom":(i?i.g:(e.grp||""));return'<select class="pin2" data-pk="'+k+'" data-pf="grp"><option value="">Grupo…</option>'+GRP.map(function(g){return'<option value="'+g+'"'+(g===gs?" selected":"")+'>'+g.charAt(0)+g.slice(1).toLowerCase()+'</option>';}).join("")+'<option value="zoom"'+(gs==="zoom"?" selected":"")+'>Zoom</option></select>'+(gs&&gs!=="zoom"?'<select class="pin2" data-pk="'+k+'" data-pf="terr">'+tOptsAll(e.terr,gs)+'</select>':'');})():(e.terr==="zoom"?'<span class="zm">Zoom</span>':tLink(e.terr))+trNote(k,e0,""))+(PE&&e0.tr?trNote(k,e0,""):"")+'</td>';}
  var LS=(e.terr&&e.terr!=="zoom")?locs(e.terr):[],cur=e.loc||"",fo=LS.filter(function(o){return o.n===cur;})[0];
  if(e.terr==="zoom")return'<td class="pc pl2 pz">'+(PE?'<input class="pin2" data-pk="'+k+'" data-pf="loc" value="'+esc(cur)+'" placeholder="ID da reunião"><input class="pin2 zmat" data-pk="'+k+'" data-pf="mat" value="'+esc(e.mat||"")+'" placeholder="📖 Link da matéria (opcional)">':(cur?'ID da reunião:<br>'+esc(cur):'')+(e.mat?'<br><a class="zmlk" href="'+esc(e.mat)+'" target="_blank" rel="noopener">📖 Matéria</a>':''))+'</td>';
- var cx=e.locx||(cur&&!fo),href=cx?(e.lurl||mapq(cur)):(fo?lhref(fo):mapq(cur));
+ var cx=e.locx||(cur&&!fo),href=cx?(nurl(e.lurl)||mapq(cur)):(fo?lhref(fo):mapq(cur));
  var opts='<option value="">—</option>'+LS.map(function(o){return'<option'+(!cx&&o.n===cur?" selected":"")+'>'+esc(o.n)+'</option>';}).join("")+'<option value="__outro"'+(cx?" selected":"")+'>Outro local…</option>';
  return'<td class="pc pl2'+(cur?(cx?" px":fo&&fo.p?" pk":" bu"):"")+'">'+(PE?'<select class="pin2" data-pk="'+k+'" data-pf="loc">'+opts+'</select>'+(cx?'<input class="pin2" data-pk="'+k+'" data-pf="locn" value="'+esc(cur)+'" placeholder="Nome do local"><input class="pin2" data-pk="'+k+'" data-pf="lurl" value="'+esc(e.lurl||"")+'" placeholder="Link do Google Maps (opcional)">':''):(cur?'<a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(cur)+'</a>':""))+'</td>';
 }
@@ -942,7 +942,7 @@ VP.onchange=function(e){var t=e.target;
  else if(f==="loc"){if(t.value==="__outro"){o.locx=true;o.loc="";o.lurl="";}else{o.locx=false;o.loc=t.value;o.lurl="";}}
  else if(f==="locn"){o.loc=t.value.trim();}
  else if(f==="mat"){var um=t.value.trim();o.mat=/^https?:\/\//i.test(um)?um:"";if(um&&!o.mat){t.value="";alert("Cole um link que comece com https://");}}
- else if(f==="lurl"){var u=t.value.trim();o.lurl=/^https?:\/\//i.test(u)?u:"";}
+ else if(f==="lurl"){var u=t.value.trim();o.lurl=/^(https?:\/\/)?[^\s\/]+\.[^\s]+$/i.test(u)?nurl(u):"";}
  else{o[f]=t.value;if(f==="terr"){delete o.tr;var i=tinfo(t.value);o.locx=false;o.lurl="";var L0=locs(t.value);o.loc=L0.length?L0[0].n:"";}}
  savePG();renderProg();
 };
@@ -1032,7 +1032,9 @@ document.querySelector(".nv").onclick=function(e){var v=e.target.dataset.v;if(v)
 document.getElementById("vi").onclick=function(e){var v=e.target.dataset.open;if(v)openT(v);};
 function defLocs(tid){var r=[];TL.forEach(function(gr){gr[1].forEach(function(t){if(t[0]===tid)r=t[4].map(function(l){return{n:lname(l),p:l[0]==="*",u:""};});});});return r;}
 function locs(tid){return(LE&&LE[tid])?LE[tid]:defLocs(tid);}
-function lhref(o){return o.u||mapq(o.n);}
+// link digitado sem "https://" (ex.: maps.app.goo.gl/abc) abria uma página errada: completa o endereço
+function nurl(u){u=String(u||"").trim();if(!u)return"";if(/^(javascript|data):/i.test(u))return"";if(!/^https?:\/\//i.test(u))u="https://"+u.replace(/^\/+/,"");return u;}
+function lhref(o){return nurl(o.u)||mapq(o.n);}
 var GC={MINATO:"#cfe2f3",DOUTOKU:"#fff2cc",NAKAGAWA:"#d9ead3",INAZAWA:"#f4cccc"};
 function lname(l){return l.replace(/^\*/,"");}
 function renderIdx(){var NC=4;TL.forEach(function(gr){gr[1].forEach(function(t){NC=Math.max(NC,locs(t[0]).length);});});
