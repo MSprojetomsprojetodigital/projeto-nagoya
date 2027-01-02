@@ -375,6 +375,7 @@ table.pg th,body.fx table.pg th{color:#111!important;font-weight:700;text-shadow
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="locais-mapa.js?v=20270102"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* ===== Tema futurista suave  ===== */
@@ -849,7 +850,7 @@ function ym(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);}
 function pickPM(){var c=ym(new Date());if(PG[c])return c;var ks=Object.keys(PG).filter(function(x){return/^\d{4}-\d\d$/.test(x);}).sort();return ks.length?ks[ks.length-1]:c;}
 PM=pickPM();
 function tinfo(n){var r=null;TL.forEach(function(gr){gr[1].forEach(function(t){if(t[0]===n)r={g:gr[0],t:t};});});return r;}
-function mapq(n){return"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" 愛知県");}
+function mapq(n){return(window.localMapa&&localMapa(n))||"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(n+" 愛知県");}
 function pmonth(){return PG[PM]=PG[PM]||{d:{}};}
 function savePG(){PUBD=true;var v=JSON.stringify(PG);LAST.pg=v;try{if(pdoc)pdoc.set({data:v}).catch(function(e){alert("Não foi possível salvar ("+(e.code||e)+"). Avise o responsável.");});else localStorage.setItem("tprog",v);}catch(e){}}
 function tOptsAll(sel,grp){var o='<option value="">—</option>',L2=TL.slice();if(grp)L2.sort(function(x,y){return(x[0]===grp?0:1)-(y[0]===grp?0:1);});L2.forEach(function(gr){o+='<optgroup label="'+gr[0]+'">'+gr[1].map(function(t){return'<option value="'+t[0]+'"'+(t[0]===sel?" selected":"")+'>'+t[0]+' '+t[1]+'</option>';}).join("")+'</optgroup>';});return o;}

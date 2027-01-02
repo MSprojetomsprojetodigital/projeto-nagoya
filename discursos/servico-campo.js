@@ -57,7 +57,7 @@
   // ---- links (só abrem o mapa, o Zoom ou a matéria, em outra aba) ----
   const seguro = u => /^https?:\/\//i.test(texto(u)) ? texto(u) : "";
   const link = (url, html) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
-  const mapa = nome => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(nome + " 愛知県");
+  const mapa = nome => (window.localMapa && localMapa(nome)) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(nome + " 愛知県");
   const zoom = id => { const n = texto(id).replace(/\D/g, ""); return /^\d{9,11}$/.test(n) ? "https://zoom.us/j/" + n : ""; };
 
   // ---- meses ----
