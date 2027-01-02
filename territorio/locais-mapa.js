@@ -15,6 +15,7 @@
     "Sun Drug Kamimoriten": "5916210208437109925",
     "Piago Sayaten": "5191909384148108231",
     "Parque de Arakogawa": "13077224547937463370",
+    "Parque de Todagawa": "13667205788836865154",
     "Valor Sennonjiten": "5884180173376116666",
     "Aeon de Nanyou": "5937600518655277412",
     "Feel Tomida 2F": "13898951974149456904",
