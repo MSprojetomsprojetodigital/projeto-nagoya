@@ -35,6 +35,7 @@
     "Aoki Super Oharu-minami": "1232666711721741891",
     "Nafco Tomida Shippo": "4126697303585974849",
     "Aeon Yatomi": "17467641769640825640",
+    "O segundo estacionamento de Paddy": "988216193610978951", // abre no shopping: o 2o estacionamento nao esta cadastrado no Maps
     "DONKI de Jyushiyama": "17692910062793614707",
     "Biblioteca de Kanie": "6215742382159746766",
     "Aoki Tomiyoshi 2F": "13592717241042741090"
